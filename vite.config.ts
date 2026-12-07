@@ -1,4 +1,5 @@
-// Vite + Vitest configuration: GitHub Pages base path, demo-content flag and test settings.
+// Vite + Vitest configuration: Svelte plugin, GitHub Pages base path, demo-content flag and test settings.
+import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig } from 'vitest/config';
 
 // The GitHub Pages site lives at https://<user>.github.io/decorped/
@@ -8,6 +9,7 @@ export default defineConfig(({ mode }) => {
   // DEMO_CONTENT=1 (or `--mode demo`) lets placeholder puzzles into a build and shows a banner.
   const demoContent = process.env.DEMO_CONTENT === '1' || mode === 'demo';
   return {
+    plugins: [svelte()],
     base: `/${REPO_NAME}/`,
     define: {
       __DEMO_CONTENT__: JSON.stringify(demoContent),

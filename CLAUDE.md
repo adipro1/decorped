@@ -46,7 +46,7 @@ Puzzle #1 is on 10 December 2026 (player's local date). Hackathon: Meltdown Hack
 
 ## Tech stack
 
-Vite + TypeScript (strict), vanilla DOM, no framework, no backend: static files on GitHub Pages. Vitest for tests, ESLint + Prettier. Node 22+ (see `.nvmrc`).
+Vite + TypeScript (strict) + **Svelte 5** (runes: `$state`, `$derived`, `$props`, `$effect`). No backend, no SvelteKit: Svelte compiles to plain JS and the site is static files on GitHub Pages. Vitest for tests, ESLint + Prettier. Node 22+ (see `.nvmrc`).
 
 ## Folder structure
 
@@ -54,9 +54,10 @@ Vite + TypeScript (strict), vanilla DOM, no framework, no backend: static files 
 src/shared/types.ts     THE CONTRACT: shared types, constants, function signatures
 src/game/               engine (pure logic): puzzle number, puzzle choice, state machine,
                         comparison, search, reveal steps, scoring. index.ts = public API
-src/ui/                 screens, autocomplete, comparison rows, end screen, stats dialog, archive
+src/ui/                 Svelte components: App (screens/phases), Autocomplete, ComparisonRows,
+                        EndScreen, StatsDialog, Archive
 src/share/              share text, stats and streaks, localStorage
-src/main.ts             entry point
+src/main.ts             entry point: mounts App.svelte
 content/                puzzles.json, companies.json, companies.example.json, CONTENT_GUIDE.md
 scripts/                validate-content.ts (CLI) + content-rules.ts (the rules, tested)
 tests/                  Vitest unit tests; fixtures.ts has fictional test data
@@ -86,7 +87,9 @@ This file is the contract between the engine and the UI. **Never change it witho
 - TypeScript strict; **no `any`** (lint error). Use `unknown` and narrow it.
 - Game logic (`src/game/`) is **small pure functions**: state in, new state out, no DOM, no `localStorage`, no `Date.now()` inside logic (pass dates in).
 - Each module starts with a one-line comment saying what it does.
-- Build DOM with the `h()` helper in `src/ui/dom.ts`; never put quote or user text into `innerHTML`.
+- UI is Svelte 5 components in `src/ui/` (`<script lang="ts">`, runes mode; no Svelte 4 syntax like `export let` or `$:`). Each component starts with a one-line comment in its `<script>`.
+- Components stay thin: game rules live in `src/game/` as pure functions with tests, and components call them. Use `$state.raw` for engine state (it is replaced, never mutated).
+- Never use `{@html}` with quote or user text.
 - **No new dependencies without asking** both people first.
 - Prettier formats everything (`npm run format`); line endings are LF on every OS.
 
