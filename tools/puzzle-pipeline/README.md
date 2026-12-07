@@ -11,10 +11,10 @@ The cycle, all run by hand from the GitHub **Actions** tab:
 1. **Suggest puzzles** searches recent announcements and adds new suggestions to the list. The run's
    summary page shows every waiting suggestion with its id, quote, source, answer options and
    company facts.
-2. **Add puzzles** takes the ids you pick (run it with both id fields empty to list the waiting
-   suggestions again) (for example `3 5 8`), appends those puzzles to the end of
+2. **Add puzzles** takes the ids you pick (for example `3 5 8`), appends those puzzles to the end of
    `content/puzzles.json` in that order, adds their companies to `content/companies.json` and opens a
    pull request. It can also drop suggestions you do not want, which are then never suggested again.
+   Run it with both id fields empty to list the waiting suggestions again.
 3. You review the pull request with the [content guide](../../content/CONTENT_GUIDE.md) checklist
    and merge it.
 
