@@ -76,6 +76,7 @@ This file is the contract between the engine and the UI. **Never change it witho
 - **One branch per task**, named `<name>/<task>` (e.g. `adi/autocomplete-keyboard`, `manuel/end-screen`), linked to its issue: put `Closes #<n>` in the PR description. Names: `adi`, `manuel`.
 - **`content/puzzles.json` is edited by both of us**: add new puzzles **at the end of the list only**, and merge content pull requests quickly.
 - **Small pull requests.** One task each; split anything big.
+- **If one of us is away, the other is never blocked.** Anyone may merge their own PR once CI is green (no approval needed). Decisions that normally need both people (new dependencies, `[contract]` changes, picking up an issue the away person claimed more than a day ago) can go ahead: explain the decision in the PR description so the other person can catch up, and keep it easy to revert. Puzzle verification should still be done by someone other than the person who added it when possible; if working alone, re-check the quote against the source on a different day before setting `verified: true`.
 - **Run `npm run check` before every push.**
 - **`git pull --rebase origin main` before starting work each day** (and before opening a PR).
 - **Write or update a test for every logic change.**
@@ -87,7 +88,7 @@ This file is the contract between the engine and the UI. **Never change it witho
 - Game logic (`src/game/`) is **small pure functions**: state in, new state out, no DOM, no `localStorage`, no `Date.now()` inside logic (pass dates in).
 - Each module starts with a one-line comment saying what it does.
 - Build DOM with the `h()` helper in `src/ui/dom.ts`; never put quote or user text into `innerHTML`.
-- **No new dependencies without asking** both people first.
+- **No new dependencies without asking** both people first (if one is away, see below).
 - Prettier formats everything (`npm run format`); line endings are LF on every OS.
 
 ## Commands
