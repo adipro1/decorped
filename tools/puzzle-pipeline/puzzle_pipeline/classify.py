@@ -59,7 +59,9 @@ class ZeroShotClassifier:
     def __call__(self, text: str, labels: list[str], multi_label: bool) -> dict[str, float]:
         if self._pipe is None:
             from transformers import pipeline
+            from transformers.utils import logging as hf_logging
 
+            hf_logging.disable_progress_bar()
             self._pipe = pipeline("zero-shot-classification", model=self.model, device=-1)
         out = self._pipe(text, labels, multi_label=multi_label, hypothesis_template=HYPOTHESIS)
         return dict(zip(out["labels"], out["scores"]))

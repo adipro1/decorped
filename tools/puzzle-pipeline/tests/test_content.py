@@ -31,15 +31,6 @@ def test_add_puzzle_numbers_after_the_last(repo):
     assert [p["number"] for p in read(repo / "content" / "puzzles.json")] == [1, 2]
 
 
-def test_carry_over_renumbers_and_skips_merged_puzzles(repo, tmp_path):
-    previous = tmp_path / "previous.json"
-    write_json(previous, [{**PUZZLE, "number": 1}, {**PUZZLE, "number": 2, "quote": "Kept.", "sourceUrl": "https://example.com/b"}])
-    write_json(repo / "content" / "puzzles.json", [{**PUZZLE, "number": 1}])
-    content = Content(repo)
-    assert [p["quote"] for p in content.carry_over(previous, None)] == ["Kept."]
-    assert [(p["number"], p["quote"]) for p in content.puzzles] == [(1, PUZZLE["quote"]), (2, "Kept.")]
-
-
 def test_company_for_matches_names_and_aliases(repo):
     write_json(repo / "content" / "companies.json", [COMPANY])
     assert Content(repo).company_for(Brand("ExA", "tech"))["id"] == "example-corp-a"

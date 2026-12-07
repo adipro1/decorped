@@ -89,7 +89,8 @@ BOILERPLATE = re.compile(
     r"risk factors|annual report on form|undertakes no obligation",
     re.I,
 )
-_PATTERNS = [(re.compile(r"\b" + p, re.I), w) for p, w in LEXICON.items()]
+# Each match runs on to the end of its word, so reports show "streamline", not the stem "streamlin".
+_PATTERNS = [(re.compile(r"\b" + p + r"[\w-]*", re.I), w) for p, w in LEXICON.items()]
 
 MIN_WORDS, MAX_WORDS, MAX_QUOTE_WORDS = 8, 45, 60
 MIN_SCORE = 4.0

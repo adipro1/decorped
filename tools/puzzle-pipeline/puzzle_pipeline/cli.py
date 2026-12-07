@@ -1,4 +1,4 @@
-"""Command line: `python -m puzzle_pipeline run` (daily search) and `from-url` (one announcement)."""
+"""Command line: `suggest` and `from-url` build suggestions; `list`, `add` and `drop` manage them."""
 from __future__ import annotations
 
 import argparse
@@ -9,59 +9,62 @@ from pathlib import Path
 
 from puzzle_pipeline import classify, http
 from puzzle_pipeline.build import Builder, Built, Skip
-from puzzle_pipeline.config import DEFAULT_BRANDS_FILE, DEFAULT_REPO_ROOT, load_config
-from puzzle_pipeline.content import Content
+from puzzle_pipeline.config import DEFAULT_BRANDS_FILE, DEFAULT_REPO_ROOT, PIPELINE_DIR, load_config
+from puzzle_pipeline.content import Content, problems
 from puzzle_pipeline.documents import Document, clean, html_to_paragraphs
 from puzzle_pipeline.sources import edgar, news, rss
+from puzzle_pipeline.suggestions import DEFAULT_SUGGESTIONS_FILE, Suggestions, markdown
 
 log = logging.getLogger("puzzle_pipeline")
 SOURCES = ("edgar", "rss", "news")
+DEFAULT_PROPOSED_FILE = PIPELINE_DIR / "proposed.txt"
 
-CHECKLIST = """\
-## Review checklist (per puzzle)
 
-Every puzzle here has `verified: false`. Before setting `verified: true`, go through the checklist in
-[content/CONTENT_GUIDE.md](content/CONTENT_GUIDE.md#checklist-before-setting-verified-true), in particular:
-
-- [ ] The quote matches the source character for character, and the cut does not change its meaning.
-- [ ] The reveal steps give nothing away (look for product, person and place names the masking missed).
-- [ ] The correct meaning is right, and `meaningExplained` is true and supported by the source.
-- [ ] The company facts are right (Wikidata can be out of date).
-- [ ] The announcement is not about deaths, accidents, violence or other tragedies.
-
-Delete a puzzle you do not want, then renumber the ones after it; `npm run validate` checks the
-numbering. The next pipeline run keeps your edits and does not propose a deleted puzzle again.
-"""
+def ids(text: str) -> list[int]:
+    """Suggestion ids from "3 5 8" or "3,5,8"."""
+    try:
+        return [int(part) for part in text.replace(",", " ").split()]
+    except ValueError:
+        raise argparse.ArgumentTypeError(f'"{text}" is not a list of suggestion ids') from None
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="puzzle_pipeline", description=__doc__)
     parser.add_argument("--repo-root", type=Path, default=DEFAULT_REPO_ROOT)
     parser.add_argument("--brands", type=Path, default=DEFAULT_BRANDS_FILE)
-    parser.add_argument("--model", default=classify.DEFAULT_MODEL, help="zero-shot model on Hugging Face")
-    parser.add_argument("--report", type=Path, help="write a Markdown report (the pull-request body)")
-    parser.add_argument("--dry-run", action="store_true", help="print the puzzles, change no files")
-    parser.add_argument("--no-prettier", action="store_true", help="do not format the JSON files")
+    parser.add_argument("--suggestions", type=Path, default=DEFAULT_SUGGESTIONS_FILE, help="the suggestion list")
     parser.add_argument(
-        "--proposed", type=Path, help="file of source URLs proposed before; skipped, and updated on save"
+        "--proposed", type=Path, default=DEFAULT_PROPOSED_FILE, help="source URLs suggested before (never again)"
     )
+    parser.add_argument("--model", default=classify.DEFAULT_MODEL, help="zero-shot model on Hugging Face")
+    parser.add_argument("--report", type=Path, help="also append the Markdown output to this file")
+    parser.add_argument("--no-prettier", action="store_true", help="do not format the JSON files")
     parser.add_argument("-v", "--verbose", action="store_true")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    run = sub.add_parser("run", help="search the last days' announcements and add the best puzzles")
-    run.add_argument("--days", type=int, default=2, help="how many days back to search (default 2)")
-    run.add_argument("--max-new", type=int, default=3, help="most puzzles to add per run (default 3)")
+    run = sub.add_parser("suggest", help="search recent announcements and add the best to the suggestions")
+    run.add_argument("--days", type=int, default=7, help="search today and the N days before (default 7)")
+    run.add_argument("--max-new", type=int, default=10, help="most suggestions to add (default 10)")
     run.add_argument("--sources", default=",".join(SOURCES), help="comma list of: edgar, rss, news")
     run.add_argument("--brand", action="append", help="only this brand (repeatable)")
-    run.add_argument("--carry-puzzles", type=Path, help="puzzles.json of the earlier pipeline branch")
-    run.add_argument("--carry-companies", type=Path, help="companies.json of the earlier pipeline branch")
+    run.add_argument("--dry-run", action="store_true", help="print the suggestions, change no files")
 
-    one = sub.add_parser("from-url", help="build a puzzle from one announcement")
+    one = sub.add_parser("from-url", help="add one announcement to the suggestions")
     one.add_argument("url")
     one.add_argument("--brand", required=True, help="brand name, alias or ticker from brands.toml")
     one.add_argument("--date", default=date.today().isoformat(), help="announcement date, YYYY-MM-DD")
     one.add_argument("--title", help="source title (default: the page title)")
     one.add_argument("--news", action="store_true", help="news article: only use quoted text")
+    one.add_argument("--dry-run", action="store_true", help="print the suggestion, change no files")
+
+    sub.add_parser("list", help="show the suggestions waiting to be added")
+
+    add = sub.add_parser("add", help="append suggestions to content/puzzles.json, in the order given")
+    add.add_argument("ids", type=ids, nargs="+", help='suggestion ids, e.g. "3 5 8"')
+    add.add_argument("--verified", action="store_true", help="set verified: true (you checked them)")
+
+    drop = sub.add_parser("drop", help="discard suggestions (they are never suggested again)")
+    drop.add_argument("ids", type=ids, nargs="+", help='suggestion ids, e.g. "4 6"')
     return parser.parse_args(argv)
 
 
@@ -97,7 +100,7 @@ def url_document(args, config) -> Document:
 
 
 def build_all(builder: Builder, documents: list[Document], max_new: int) -> tuple[list[Built], list[str]]:
-    """Builds every document, then keeps the best `max_new`, at most one per company."""
+    """Builds every document and keeps the `max_new` best, the most euphemistic first."""
     built: list[Built] = []
     skipped: list[str] = []
     for doc in documents:
@@ -111,97 +114,74 @@ def build_all(builder: Builder, documents: list[Document], max_new: int) -> tupl
             skipped.append(f"{doc.brand.name}: {doc.url} (error: {error})")
             log.exception("Error building %s", doc.url)
             continue
+        builder.content.reserve(result.puzzle["sourceUrl"], result.puzzle["quote"])
         built.append(result)
     built.sort(key=lambda b: (b.notes != [], -b.score, -b.meaning.confidence))
-    chosen, companies = [], set()
-    for b in built:
-        if len(chosen) < max_new and b.company["id"] not in companies:
-            chosen.append(b)
-            companies.add(b.company["id"])
-    return chosen, skipped
+    return built[:max_new], skipped
 
 
-def report(added: list[tuple[dict, Built]], carried: list[dict], skipped: list[str]) -> str:
-    lines = ["Automated puzzle candidates from the puzzle pipeline (`tools/puzzle-pipeline`).", ""]
-    for puzzle in carried:
-        lines += [
-            f"### Puzzle #{puzzle['number']}: `{puzzle['companyId']}` (from an earlier run)",
-            "",
-            f"> {puzzle['quote']}",
-            "",
-            f"- Source: [{puzzle['sourceTitle']}]({puzzle['sourceUrl']}) ({puzzle['date']})",
-            "",
-        ]
-    for puzzle, b in added:
-        scores = sorted(b.meaning.scores.items(), key=lambda kv: kv[1], reverse=True)[:4]
-        lines += [
-            f"### Puzzle #{puzzle['number']}: {b.company['name']}",
-            "",
-            f"> {puzzle['quote']}",
-            "",
-            f"- Source: [{puzzle['sourceTitle']}]({puzzle['sourceUrl']}) ({puzzle['date']})",
-            f"- Meaning: **{b.meaning.label}** — classifier scores: "
-            + ", ".join(f"{label} {score:.2f}" for label, score in scores),
-            f"- Euphemisms found: {', '.join(dict.fromkeys(b.phrases))}",
-        ]
-        if b.new_company:
-            c = b.company
-            where = f"[Wikidata {b.facts.qid}]({b.facts.url})" if b.facts else "brands.toml"
-            employees = (
-                f", {b.facts.employees:,} employees per "
-                + (f"[{b.facts.employees_source}]({b.facts.employees_url})" if b.facts.employees_url else b.facts.employees_source)
-                if b.facts and b.facts.employees
-                else ""
-            )
-            year = f" ({b.facts.employees_year})" if b.facts and b.facts.employees_year else ""
-            lines.append(
-                f"- New company `{c['id']}`: {c['country']}, founded {c['founded']}, "
-                f"band {c['employeesBand']}{employees}{year} — from {where}"
-            )
-        lines += [f"- ⚠️ {note}" for note in b.notes]
-        lines.append("")
-    if skipped:
-        lines += ["<details><summary>Announcements skipped</summary>", ""]
-        lines += [f"- {s}" for s in skipped[:100]]
-        lines += ["", "</details>", ""]
-    lines.append(CHECKLIST)
-    return "\n".join(lines)
+def skipped_markdown(skipped: list[str]) -> str:
+    if not skipped:
+        return ""
+    lines = ["<details><summary>Announcements skipped</summary>", "", *(f"- {s}" for s in skipped[:200])]
+    return "\n".join([*lines, "", "</details>", ""])
+
+
+def output(args, text: str) -> None:
+    print(text)
+    if args.report:
+        with args.report.open("a", encoding="utf-8") as f:
+            f.write(text + "\n")
 
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(sys.argv[1:] if argv is None else argv)
+    if args.command in ("add", "drop"):
+        args.ids = [i for group in args.ids for i in group]
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO, format="%(levelname)s %(message)s")
     logging.getLogger("trafilatura").setLevel(logging.CRITICAL)  # noisy about odd HTML it still reads
-    config = load_config(args.brands, args.repo_root)
+    logging.getLogger("httpx").setLevel(logging.WARNING)  # logs every Hugging Face request
     content = Content(args.repo_root)
-    if args.proposed:
-        content.load_proposed(args.proposed)
-    carried: list[dict] = []
-    if args.command == "run":
-        carried = content.carry_over(args.carry_puzzles, args.carry_companies)
-        documents = fetch_documents(args, config)
-        max_new = args.max_new
-    else:
-        documents = [url_document(args, config)]
-        max_new = 1
-    builder = Builder(content, classify.ZeroShotClassifier(args.model))
-    chosen, skipped = build_all(builder, documents, max_new)
+    content.load_proposed(args.proposed)
+    suggestions = Suggestions(args.suggestions)
+    for s in suggestions.items:
+        content.reserve(s["puzzle"]["sourceUrl"], s["puzzle"]["quote"])
 
-    added = []
-    for b in chosen:
-        content.add_company(b.company)
-        added.append((content.add_puzzle(b.puzzle), b))
-    text = report(added, carried, skipped)
-    if args.report:
-        args.report.write_text(text, encoding="utf-8")
-    if args.dry_run:
-        import json
+    if args.command in ("suggest", "from-url"):
+        config = load_config(args.brands, args.repo_root)
+        if args.command == "suggest":
+            documents, max_new = fetch_documents(args, config), args.max_new
+        else:
+            documents, max_new = [url_document(args, config)], 1
+        builder = Builder(content, classify.ZeroShotClassifier(args.model))
+        chosen, skipped = build_all(builder, documents, max_new)
+        new = [suggestions.add(b, date.today()) for b in chosen]
+        heading = f"{len(new)} new, {len(suggestions.items)} suggestion(s) waiting"
+        new_ids = frozenset(s["id"] for s in new)
+        output(args, markdown(suggestions.items, heading, new_ids) + skipped_markdown(skipped))
+        if not args.dry_run:
+            suggestions.save()
+            content.save_proposed()
+        log.info("Suggested %d, skipped %d announcement(s)", len(new), len(skipped))
 
-        print(json.dumps([p for p, _ in added], indent=2, ensure_ascii=False))
-        print(text)
-    elif added or carried:
+    elif args.command == "list":
+        output(args, markdown(suggestions.items, "All suggestions waiting"))
+
+    elif args.command == "add":
+        added = []
+        for s in suggestions.take(args.ids):
+            company = content.company_for_id(s["company"]["id"]) or s["company"]
+            if found := problems(s["puzzle"], company):
+                raise SystemExit(f"Suggestion {s['id']}: {'; '.join(found)}")
+            content.add_company(company)
+            puzzle = content.add_puzzle({**s["puzzle"], "verified": bool(args.verified)})
+            added.append(f"- Puzzle #{puzzle['number']} (suggestion {s['id']}, {company['name']}): {puzzle['quote']}")
         content.save(prettier=not args.no_prettier)
-    log.info(
-        "Added %d puzzle(s), kept %d from earlier, skipped %d announcement(s)", len(added), len(carried), len(skipped)
-    )
+        suggestions.save()
+        output(args, "\n".join([f"## Added {len(added)} puzzle(s) to content/puzzles.json", "", *added, ""]))
+
+    elif args.command == "drop":
+        dropped = suggestions.take(args.ids)
+        suggestions.save()
+        output(args, f"Dropped suggestion(s) {', '.join(str(s['id']) for s in dropped)}.")
     return 0

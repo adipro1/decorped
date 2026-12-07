@@ -148,8 +148,9 @@ Rules (full list in [CLAUDE.md](CLAUDE.md)):
 | `npm run preview`    | Serve the last build                                                   |
 
 The puzzle pipeline in [`tools/puzzle-pipeline`](tools/puzzle-pipeline/README.md) is a separate
-Python tool. It runs every day in GitHub Actions and opens a pull request with puzzle candidates
-taken from company announcements; see its README to run it locally.
+Python tool. Run "Suggest puzzles" in the GitHub Actions tab to get a list of puzzle suggestions
+taken from company announcements, then "Add puzzles" with the ids you pick to append them to
+`content/puzzles.json` through a pull request. See its README to run it locally.
 
 ## Troubleshooting
 

@@ -1,0 +1,102 @@
+# Add puzzles (run by hand): appends the suggestions you pick to the end of content/puzzles.json and
+# opens a pull request. The game shows puzzle N on day N, so added puzzles come after the existing
+# ones. Ids come from the summary of the last "Suggest puzzles" run.
+name: Add puzzles
+
+on:
+  workflow_dispatch:
+    inputs:
+      add:
+        description: Suggestion ids to add, in order (e.g. "3 5 8")
+        default: ''
+      drop:
+        description: Suggestion ids to discard (never suggested again)
+        default: ''
+      verified:
+        description: I checked the added puzzles against their sources (sets verified true)
+        type: boolean
+        default: false
+
+concurrency:
+  group: puzzle-suggestions
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  add:
+    name: add
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      STATE_BRANCH: puzzle-suggestions
+      ADD: ${{ inputs.add }}
+      DROP: ${{ inputs.drop }}
+      VERIFIED: ${{ inputs.verified }}
+      # Optional secret: a token whose pull requests start CI (pull requests made with the default
+      # GITHUB_TOKEN do not trigger other workflows).
+      GH_TOKEN: ${{ secrets.PIPELINE_TOKEN || github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          token: ${{ secrets.PIPELINE_TOKEN || github.token }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: tools/puzzle-pipeline/.python-version
+          cache: pip
+          cache-dependency-path: tools/puzzle-pipeline/requirements*.txt
+      - name: Install the pipeline (without the classifier)
+        working-directory: tools/puzzle-pipeline
+        run: pip install -r requirements-base.txt
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Get the suggestion list
+        run: tools/puzzle-pipeline/state.sh get
+      - name: Add and drop suggestions
+        working-directory: tools/puzzle-pipeline
+        run: |
+          if [ -z "$ADD$DROP" ]; then
+            echo "Give suggestion ids to add or drop." >&2
+            exit 1
+          fi
+          if [ -n "$DROP" ]; then
+            python -m puzzle_pipeline --report "$GITHUB_STEP_SUMMARY" drop $DROP
+          fi
+          if [ -n "$ADD" ]; then
+            verified=()
+            [ "$VERIFIED" = "true" ] && verified=(--verified)
+            python -m puzzle_pipeline --report "$RUNNER_TEMP/pr.md" add $ADD "${verified[@]}"
+            cat "$RUNNER_TEMP/pr.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Check the content
+        run: |
+          npx prettier --check content
+          npm run validate
+          npx vitest run tests/content.test.ts
+      - name: Open the pull request
+        if: inputs.add != ''
+        run: |
+          branch="bot/add-puzzles-${{ github.run_number }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add content/puzzles.json content/companies.json
+          git commit -m "Add puzzles from suggestions $ADD"
+          git push origin "$branch"
+          {
+            cat "$RUNNER_TEMP/pr.md"
+            echo
+            echo "Before merging, check each puzzle with the checklist in content/CONTENT_GUIDE.md."
+          } > "$RUNNER_TEMP/body.md"
+          gh pr create --base main --head "$branch" \
+            --title "Content: add puzzles from suggestions $ADD" --body-file "$RUNNER_TEMP/body.md"
+      - name: Save the suggestion list
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/puzzle-pipeline/state.sh put "Add puzzles run ${{ github.run_number }}"

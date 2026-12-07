@@ -60,9 +60,9 @@ src/share/              share text, stats and streaks, localStorage
 src/main.ts             entry point: mounts App.svelte
 content/                puzzles.json, companies.json, companies.example.json, CONTENT_GUIDE.md
 scripts/                validate-content.ts (CLI) + content-rules.ts (the rules, tested)
-tools/puzzle-pipeline/  Python: daily puzzle candidates from company announcements (own README, pytest)
+tools/puzzle-pipeline/  Python: puzzle suggestions from company announcements (own README, pytest)
 tests/                  Vitest unit tests; fixtures.ts has fictional test data
-.github/                CI, Pages deploy, daily puzzle pipeline, PR template
+.github/                CI, Pages deploy, Suggest/Add puzzles workflows, PR template
 ```
 
 There are **no fixed roles**: both people may work anywhere. The UI imports game logic only from `src/game/index.ts`.

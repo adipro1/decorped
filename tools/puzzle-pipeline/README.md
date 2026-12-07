@@ -1,10 +1,21 @@
 # Puzzle pipeline
 
-The puzzle pipeline is a Python tool that finds corporate euphemisms in new company announcements and
-turns them into complete puzzle candidates for `content/puzzles.json`. A GitHub Actions workflow
-(`.github/workflows/puzzle-pipeline.yml`) runs it every day and opens one pull request with the
-candidates. Every candidate has `verified: false`; a person reviews the pull request, checks each
-puzzle against the [content guide](../../content/CONTENT_GUIDE.md), sets `verified: true` and merges.
+The puzzle pipeline is a Python tool that finds corporate euphemisms in recent company announcements
+and turns them into complete puzzles. It never writes to `content/puzzles.json` on its own: it adds
+**suggestions** to a list, and a person picks which suggestions to add. The game then shows puzzle N
+of `content/puzzles.json` on day N (puzzle 1 on 10 December 2026), so added puzzles are played after
+the ones already in the file.
+
+The cycle, all run by hand from the GitHub **Actions** tab:
+
+1. **Suggest puzzles** searches recent announcements and adds new suggestions to the list. The run's
+   summary page shows every waiting suggestion with its id, quote, source, answer options and
+   company facts.
+2. **Add puzzles** takes the ids you pick (for example `3 5 8`), appends those puzzles to the end of
+   `content/puzzles.json` in that order, adds their companies to `content/companies.json` and opens a
+   pull request. It can also drop suggestions you do not want, which are then never suggested again.
+3. You review the pull request with the [content guide](../../content/CONTENT_GUIDE.md) checklist
+   and merge it.
 
 ## How it works
 
@@ -42,11 +53,11 @@ puzzle against the [content guide](../../content/CONTENT_GUIDE.md), sets `verifi
    the quote, for example "The company cut about 1,200 jobs, roughly 10% of its staff."
 6. **Company facts.** For a company not yet in `content/companies.json`, the pipeline reads the
    headquarters country, the founding year and the latest employee count from Wikidata, falling back
-   to the English Wikipedia infobox for the employee count. The pull request body names the
-   Wikidata item and the year of the employee count, so the reviewer can check how current it is.
-7. **Write.** The pipeline appends the best candidates (at most `--max-new`, one per company) to the
-   end of `content/puzzles.json`, adds new companies, formats both files with Prettier and writes a
-   Markdown report, which becomes the pull request body.
+   to the English Wikipedia infobox for the employee count. The suggestion shows the Wikidata item
+   and the year of the employee count, so the reviewer can check how current it is.
+7. **Suggest.** The pipeline adds the best results (at most `--max-new`, the most euphemistic first)
+   to the suggestion list, `suggestions.json`, and records each source URL in `proposed.txt` so the
+   same announcement is never suggested twice.
 
 ## Run it locally
 
@@ -74,33 +85,55 @@ The SEC refuses requests without a contact address, so set one before searching 
 export PIPELINE_USER_AGENT="Decorped puzzle pipeline you@example.com"
 ```
 
-Search the last two days and print the candidates without changing any file:
+Search the last seven days and add the best results to the suggestion list:
 
 ```bash
-python -m puzzle_pipeline --dry-run run --days 2
+python -m puzzle_pipeline suggest
 ```
 
-Build a puzzle from one announcement you found yourself (add `--news` for a news article, so only
-quoted text counts):
+Add one announcement you found yourself (add `--news` for a news article, so only quoted text
+counts):
 
 ```bash
 python -m puzzle_pipeline from-url https://example.com/press-release --brand Nike --date 2026-12-01
 ```
 
-Without `--dry-run`, both commands write to `content/puzzles.json` and `content/companies.json`.
-The first run downloads the classifier model (about 850 MB) into `~/.cache/huggingface`.
+Show the waiting suggestions, then add some to `content/puzzles.json` and drop others:
 
-| Option                                    | Effect                                                                             |
-| ----------------------------------------- | ---------------------------------------------------------------------------------- |
-| `run --days N`                            | Search announcements from today and the N days before (default 2).                 |
-| `run --max-new N`                         | Add at most N puzzles (default 3).                                                 |
-| `run --sources edgar,rss,news`            | Choose the sources.                                                                |
-| `run --brand NAME`                        | Only search this brand (repeatable).                                               |
-| `--report FILE`                           | Write the Markdown report.                                                         |
-| `--model NAME`                            | Use another zero-shot model from Hugging Face.                                     |
-| `--proposed FILE`                         | Skip source URLs listed in FILE, and add the new ones to it.                       |
-| `--no-prettier`                           | Leave the JSON unformatted (run `npm run format` later).                           |
-| `run --carry-puzzles / --carry-companies` | Keep puzzles from an earlier, unmerged candidates branch (the workflow uses this). |
+```bash
+python -m puzzle_pipeline list
+```
+
+```bash
+python -m puzzle_pipeline add 3 5 8
+```
+
+```bash
+python -m puzzle_pipeline drop 4 6
+```
+
+The first `suggest` or `from-url` downloads the classifier model (about 850 MB) into
+`~/.cache/huggingface`. Locally the suggestion list lives in `suggestions.json` and `proposed.txt`
+in this folder (both ignored by git); the workflows keep their own list on the branch
+`puzzle-suggestions`. To work on the workflows' list locally, copy it in first:
+
+```bash
+STATE_BRANCH=puzzle-suggestions ./state.sh get
+```
+
+| Option                             | Effect                                                                 |
+| ---------------------------------- | ---------------------------------------------------------------------- |
+| `suggest --days N`                 | Search announcements from today and the N days before (default 7).     |
+| `suggest --max-new N`              | Add at most N suggestions (default 10).                                |
+| `suggest --sources edgar,rss,news` | Choose the sources.                                                    |
+| `suggest --brand NAME`             | Only search this brand (repeatable).                                   |
+| `suggest --dry-run`                | Print the suggestions without saving them.                             |
+| `add IDS --verified`               | Set `verified: true` on the added puzzles (only after checking them).  |
+| `--suggestions FILE`               | Use another suggestion list (default `suggestions.json`).              |
+| `--proposed FILE`                  | Use another list of suggested source URLs (default `proposed.txt`).    |
+| `--report FILE`                    | Also append the Markdown output to FILE (the workflows' summary page). |
+| `--model NAME`                     | Use another zero-shot model from Hugging Face.                         |
+| `--no-prettier`                    | Leave the JSON unformatted after `add` (run `npm run format` later).   |
 
 ## Tests
 
@@ -115,39 +148,25 @@ python -m pytest -q
 The tests use a fake classifier and fictional companies only, so they need no model download and
 contain no real company quotes. CI runs them in the `pipeline tests` job.
 
-## Setting up the daily workflow
+## Setting up the workflows
 
-The workflow needs three things in the GitHub repository settings:
+The workflows "Suggest puzzles" (`.github/workflows/puzzle-suggest.yml`) and "Add puzzles"
+(`.github/workflows/puzzle-add.yml`) need these repository settings:
 
 1. **A contact for the SEC**: under Settings → Secrets and variables → Actions → Variables, add
    `PIPELINE_USER_AGENT` with a value such as `Decorped puzzle pipeline you@example.com`. Without
-   it, the pipeline skips EDGAR and uses only feeds and news.
+   it, "Suggest puzzles" skips SEC filings and uses only feeds and news.
 2. **Permission to open pull requests**: under Settings → Actions → General → Workflow permissions,
    tick "Allow GitHub Actions to create and approve pull requests".
 3. **Optional: a token that starts CI.** GitHub does not run other workflows on a pull request that
-   the default `GITHUB_TOKEN` opened, so the CI check never starts on the candidates pull request.
-   The workflow itself runs `prettier --check`, `npm run validate` and the content test before
+   the default `GITHUB_TOKEN` opened, so the CI check never starts on the "Add puzzles" pull request.
+   That workflow runs `prettier --check`, `npm run validate` and the content test itself before
    pushing. To get the normal CI check as well, add a fine-grained personal access token with
    "Contents" and "Pull requests" write access as the secret `PIPELINE_TOKEN`.
 
-Run it by hand from the Actions tab ("Puzzle pipeline" → "Run workflow").
-
-## The candidates pull request
-
-All candidates collect in one pull request from the branch `bot/puzzle-candidates`. Each run starts
-from `main`, re-adds the puzzles still waiting on that branch (renumbered after the last puzzle on
-`main`, with any edits a reviewer made to them), adds new candidates and force-pushes the branch. So
-daily runs never conflict with each other or with puzzles added by hand.
-
-To review: edit the puzzles on the branch, delete the ones you do not want (renumber the rest), set
-`verified: true` on the ones that pass the checklist, and merge. Only commit changes to
-`content/puzzles.json` and `content/companies.json` on that branch, because the next run replaces
-everything else on it.
-
-A deleted candidate does not come back: the pipeline records the source URL of every candidate it
-proposes in [`proposed.txt`](proposed.txt) (option `--proposed`) and skips those announcements in
-later runs. The workflow keeps that file on the candidates branch, and it reaches `main` when the
-pull request is merged.
+Both workflows store the suggestion list on the branch `puzzle-suggestions` with `state.sh`, which
+replaces that branch's single commit on every run. They share a concurrency group, so two runs never
+change the list at the same time.
 
 ## Changing what it looks for
 

@@ -1,0 +1,78 @@
+# Suggest puzzles (run by hand): finds corporate euphemisms in recent company announcements and adds
+# them to the suggestion list on the branch puzzle-suggestions. The run summary lists every waiting
+# suggestion with its id; the "Add puzzles" workflow adds the ones you pick to content/puzzles.json.
+name: Suggest puzzles
+
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: Search today and this many days before
+        default: '7'
+      max_new:
+        description: Most new suggestions
+        default: '10'
+      sources:
+        description: 'Sources (comma list of: edgar, rss, news)'
+        default: edgar,rss,news
+      brands:
+        description: Only these brands, comma-separated (empty = all in brands.toml)
+        default: ''
+
+concurrency:
+  group: puzzle-suggestions
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  suggest:
+    name: suggest
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      STATE_BRANCH: puzzle-suggestions
+      # Repository variable with a contact email, e.g. "Decorped puzzle pipeline you@example.com".
+      # The SEC refuses requests without one; without it the pipeline skips SEC filings.
+      PIPELINE_USER_AGENT: ${{ vars.PIPELINE_USER_AGENT }}
+      DAYS: ${{ inputs.days }}
+      MAX_NEW: ${{ inputs.max_new }}
+      SOURCES: ${{ inputs.sources }}
+      BRANDS: ${{ inputs.brands }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: tools/puzzle-pipeline/.python-version
+          cache: pip
+          cache-dependency-path: tools/puzzle-pipeline/requirements*.txt
+      - name: Install the pipeline
+        working-directory: tools/puzzle-pipeline
+        run: |
+          pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0
+          pip install -r requirements.txt
+      - name: Cache the classifier model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: huggingface-deberta-v3-large-zeroshot-v2.0
+      - name: Get the suggestion list
+        run: tools/puzzle-pipeline/state.sh get
+      - name: Find suggestions
+        working-directory: tools/puzzle-pipeline
+        run: |
+          brand_args=()
+          IFS=',' read -ra names <<< "$BRANDS"
+          for name in "${names[@]}"; do
+            name="$(echo "$name" | xargs)"
+            [ -n "$name" ] && brand_args+=(--brand "$name")
+          done
+          python -m puzzle_pipeline --report "$GITHUB_STEP_SUMMARY" suggest \
+            --days "$DAYS" --max-new "$MAX_NEW" --sources "$SOURCES" "${brand_args[@]}"
+      - name: Save the suggestion list
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/puzzle-pipeline/state.sh put "Suggest puzzles run ${{ github.run_number }}"
