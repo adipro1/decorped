@@ -147,6 +147,10 @@ Rules (full list in [CLAUDE.md](CLAUDE.md)):
 | `npm run build:demo` | Build that allows placeholder content and shows a banner               |
 | `npm run preview`    | Serve the last build                                                   |
 
+The puzzle pipeline in [`tools/puzzle-pipeline`](tools/puzzle-pipeline/README.md) is a separate
+Python tool. It runs every day in GitHub Actions and opens a pull request with puzzle candidates
+taken from company announcements; see its README to run it locally.
+
 ## Troubleshooting
 
 - **`npm ci` fails with "engine" errors**: your Node is too old; install Node 22+.

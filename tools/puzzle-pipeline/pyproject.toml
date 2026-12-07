@@ -1,0 +1,8 @@
+[project]
+name = "puzzle-pipeline"
+version = "0.1.0"
+description = "Finds corporate euphemisms in company announcements and builds Decorped puzzles."
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,5 @@
+# Everything the pipeline needs to run. Install PyTorch first, from the CPU-only index:
+#   pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0
+#   pip install -r requirements.txt
+-r requirements-base.txt
+-r requirements-ml.txt

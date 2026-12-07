@@ -1,0 +1,35 @@
+from puzzle_pipeline.classify import MEANINGS, NOT_BAD_NEWS, NotBadNews, choose_meaning, tragedy
+
+import pytest
+
+from conftest import FakeClassifier
+
+
+class Ranked:
+    """Scores the meanings in a fixed order: Layoffs first, then the order of MEANINGS."""
+
+    def __call__(self, text, labels, multi_label):
+        return {label: (0.0 if label == NOT_BAD_NEWS else 1.0 / (i + 1)) for i, label in enumerate(labels)}
+
+
+def test_answer_and_nearest_wrong_options():
+    meaning = choose_meaning(Ranked(), "text", seed="https://example.com/a")
+    labels = list(MEANINGS)
+    assert meaning.label == labels[0]
+    assert meaning.options[meaning.correct] == labels[0]
+    assert sorted(meaning.options) == sorted(labels[:4])
+
+
+def test_answer_position_varies_with_the_seed():
+    positions = {choose_meaning(Ranked(), "text", seed=f"https://example.com/{i}").correct for i in range(40)}
+    assert positions == {0, 1, 2, 3}
+
+
+def test_good_news_raises():
+    with pytest.raises(NotBadNews):
+        choose_meaning(FakeClassifier(bad_news=False), "text", seed="s")
+
+
+def test_tragedy_words_anywhere_in_the_full_text():
+    assert tragedy(FakeClassifier(), "We will realign our teams.", "Two workers were injured.") == 'mentions "injured"'
+    assert tragedy(FakeClassifier(), "We will realign our teams.") is None

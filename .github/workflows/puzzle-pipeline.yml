@@ -1,0 +1,103 @@
+# Puzzle pipeline: every day, finds corporate euphemisms in new company announcements and opens
+# (or updates) one pull request with puzzle candidates. See tools/puzzle-pipeline/README.md.
+name: Puzzle pipeline
+
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+    inputs:
+      days:
+        description: How many days back to search
+        default: '2'
+      max_new:
+        description: Most new puzzles to add
+        default: '3'
+
+concurrency:
+  group: puzzle-pipeline
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  candidates:
+    name: candidates
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      BRANCH: bot/puzzle-candidates
+      PROPOSED: tools/puzzle-pipeline/proposed.txt
+      # Repository variable, e.g. "Decorped puzzle pipeline you@example.com": the SEC requires a contact.
+      PIPELINE_USER_AGENT: ${{ vars.PIPELINE_USER_AGENT }}
+      # Optional secret: a token whose pull requests start CI (pull requests made with the default
+      # GITHUB_TOKEN do not trigger other workflows).
+      GH_TOKEN: ${{ secrets.PIPELINE_TOKEN || github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          token: ${{ secrets.PIPELINE_TOKEN || github.token }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: tools/puzzle-pipeline/.python-version
+          cache: pip
+          cache-dependency-path: tools/puzzle-pipeline/requirements*.txt
+      - name: Install the pipeline
+        working-directory: tools/puzzle-pipeline
+        run: |
+          pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0
+          pip install -r requirements.txt
+      - name: Cache the classifier model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: huggingface-deberta-v3-large-zeroshot-v2.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Get the puzzles already waiting in the candidates pull request
+        run: |
+          mkdir -p "$RUNNER_TEMP/previous"
+          if git fetch --depth 1 origin "$BRANCH"; then
+            git show "origin/$BRANCH:content/puzzles.json" > "$RUNNER_TEMP/previous/puzzles.json"
+            git show "origin/$BRANCH:content/companies.json" > "$RUNNER_TEMP/previous/companies.json"
+            # Source URLs proposed before, so a candidate a reviewer deleted is not proposed again.
+            git show "origin/$BRANCH:$PROPOSED" >> "$PROPOSED" || true
+            sort -u -o "$PROPOSED" "$PROPOSED"
+          fi
+      - name: Run the pipeline
+        working-directory: tools/puzzle-pipeline
+        run: >
+          python -m puzzle_pipeline --report "$RUNNER_TEMP/report.md" --proposed proposed.txt run
+          --days "${{ inputs.days || '2' }}" --max-new "${{ inputs.max_new || '3' }}"
+          --carry-puzzles "$RUNNER_TEMP/previous/puzzles.json"
+          --carry-companies "$RUNNER_TEMP/previous/companies.json"
+      - name: Check the content
+        run: |
+          npx prettier --check content
+          npm run validate
+          npx vitest run tests/content.test.ts
+      - name: Open or update the pull request
+        run: |
+          if git diff --quiet -- content; then
+            echo "No puzzle candidates today."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add content "$PROPOSED"
+          git commit -m "Add automated puzzle candidates"
+          git push --force origin "$BRANCH"
+          number=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --body-file "$RUNNER_TEMP/report.md"
+          else
+            gh pr create --base main --head "$BRANCH" \
+              --title "Content: automated puzzle candidates" --body-file "$RUNNER_TEMP/report.md"
+          fi

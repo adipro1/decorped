@@ -9,3 +9,6 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+__pycache__/
+.venv/
+.pytest_cache/
