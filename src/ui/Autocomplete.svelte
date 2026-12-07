@@ -11,6 +11,7 @@
   let { excludeIds, onpick }: Props = $props();
 
   let query = $state('');
+  let input = $state<HTMLInputElement>();
   const matches = $derived(
     searchCompanies(query)
       .filter((c) => !excludeIds.includes(c.id))
@@ -19,6 +20,8 @@
 
   function pick(company: Company): void {
     query = '';
+    // A clicked suggestion disappears with the list, so put the cursor back for the next guess.
+    input?.focus();
     onpick(company);
   }
 
@@ -35,6 +38,7 @@
     placeholder="Type a company…"
     autocomplete="off"
     aria-label="Guess the company"
+    bind:this={input}
     bind:value={query}
     {onkeydown}
     autofocus
