@@ -61,8 +61,6 @@ class Content:
         self.repo_root = repo_root
         self.puzzles = read_json(self.puzzles_path)
         self.companies = read_json(self.companies_path)
-        self.added_puzzles: list[dict] = []
-        self.added_companies: list[dict] = []
         self.proposed: set[str] = set()  # source URLs proposed before, including rejected ones
         self.proposed_path: Path | None = None
         self.reserved_quotes: set[str] = set()
@@ -75,8 +73,8 @@ class Content:
         return url in self.proposed or any(p.get("sourceUrl") == url for p in self.puzzles)
 
     def load_proposed(self, path: Path) -> None:
-        """Reads the list of source URLs the pipeline proposed before (one per line). A candidate a
-        reviewer dropped stays in this list, so later runs do not suggest it again."""
+        """Reads the source URLs the pipeline suggested before (one per line). A URL enters this list
+        when its suggestion is made and never leaves it, so a dropped suggestion is never made again."""
         self.proposed_path = path
         if path.exists():
             self.proposed = {line.strip() for line in path.read_text(encoding="utf-8").splitlines() if line.strip()}
@@ -95,13 +93,11 @@ class Content:
     def add_company(self, company: dict) -> None:
         if not any(c["id"] == company["id"] for c in self.companies):
             self.companies.append(company)
-            self.added_companies.append(company)
 
     def add_puzzle(self, puzzle: dict) -> dict:
         """Appends at the end with the next number (puzzles.json is append-only)."""
         puzzle = {"number": len(self.puzzles) + 1, **{k: v for k, v in puzzle.items() if k != "number"}}
         self.puzzles.append(puzzle)
-        self.added_puzzles.append(puzzle)
         self.proposed.add(puzzle["sourceUrl"])
         return puzzle
 

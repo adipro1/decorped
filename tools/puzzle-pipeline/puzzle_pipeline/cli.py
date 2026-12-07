@@ -42,12 +42,12 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("-v", "--verbose", action="store_true")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    run = sub.add_parser("suggest", help="search recent announcements and add the best to the suggestions")
-    run.add_argument("--days", type=int, default=7, help="search today and the N days before (default 7)")
-    run.add_argument("--max-new", type=int, default=10, help="most suggestions to add (default 10)")
-    run.add_argument("--sources", default=",".join(SOURCES), help="comma list of: edgar, rss, news")
-    run.add_argument("--brand", action="append", help="only this brand (repeatable)")
-    run.add_argument("--dry-run", action="store_true", help="print the suggestions, change no files")
+    suggest = sub.add_parser("suggest", help="search recent announcements and add the best to the suggestions")
+    suggest.add_argument("--days", type=int, default=7, help="search today and the N days before (default 7)")
+    suggest.add_argument("--max-new", type=int, default=10, help="most suggestions to add (default 10)")
+    suggest.add_argument("--sources", default=",".join(SOURCES), help="comma list of: edgar, rss, news")
+    suggest.add_argument("--brand", action="append", help="only this brand (repeatable)")
+    suggest.add_argument("--dry-run", action="store_true", help="print the suggestions, change no files")
 
     one = sub.add_parser("from-url", help="add one announcement to the suggestions")
     one.add_argument("url")
@@ -114,10 +114,19 @@ def build_all(builder: Builder, documents: list[Document], max_new: int) -> tupl
             skipped.append(f"{doc.brand.name}: {doc.url} (error: {error})")
             log.exception("Error building %s", doc.url)
             continue
-        builder.content.reserve(result.puzzle["sourceUrl"], result.puzzle["quote"])
         built.append(result)
     built.sort(key=lambda b: (b.notes != [], -b.score, -b.meaning.confidence))
-    return built[:max_new], skipped
+    # Keep the best `max_new`, skipping repeats (two feeds can carry the same statement). Only kept
+    # results are reserved, so the rest can be suggested by a later run.
+    kept: list[Built] = []
+    for b in built:
+        if len(kept) == max_new:
+            break
+        if builder.content.has_source(b.puzzle["sourceUrl"]) or builder.content.has_quote(b.puzzle["quote"]):
+            continue
+        builder.content.reserve(b.puzzle["sourceUrl"], b.puzzle["quote"])
+        kept.append(b)
+    return kept, skipped
 
 
 def skipped_markdown(skipped: list[str]) -> str:

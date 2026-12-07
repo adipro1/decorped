@@ -68,7 +68,9 @@ jobs:
           IFS=',' read -ra names <<< "$BRANDS"
           for name in "${names[@]}"; do
             name="$(echo "$name" | xargs)"
-            [ -n "$name" ] && brand_args+=(--brand "$name")
+            if [ -n "$name" ]; then
+              brand_args+=(--brand "$name")
+            fi
           done
           python -m puzzle_pipeline --report "$GITHUB_STEP_SUMMARY" suggest \
             --days "$DAYS" --max-new "$MAX_NEW" --sources "$SOURCES" "${brand_args[@]}"

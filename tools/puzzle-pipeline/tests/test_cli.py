@@ -61,3 +61,35 @@ def test_drop_discards_and_unknown_ids_fail(run, tmp_path, document):
 
 def test_ids_accept_spaces_and_commas():
     assert cli.ids("3, 5 8") == [3, 5, 8]
+
+
+def test_duplicate_ids_are_refused(run, document):
+    run("from-url", document.url, "--brand", "Example Corp A")
+    with pytest.raises(SystemExit, match="only once"):
+        run("add", "1", "1")
+
+
+def test_list_and_report(run, tmp_path, document):
+    run("from-url", document.url, "--brand", "Example Corp A")
+    report = tmp_path / "summary.md"
+    cli.main(
+        [
+            "--suggestions", str(tmp_path / "suggestions.json"),
+            "--proposed", str(tmp_path / "proposed.txt"),
+            "--report", str(report),
+            "list",
+        ]
+    )
+    assert "### 1. Example Corp A" in report.read_text()
+
+
+def test_results_beyond_max_new_stay_available(repo, document):
+    from puzzle_pipeline.build import Builder
+    from puzzle_pipeline.content import Content
+
+    builder = Builder(Content(repo), FakeClassifier(), use_wikidata=False)
+    second = type(document)(**{**document.__dict__, "url": "https://example.com/news/other", "sentences": []})
+    second.paragraphs = [p.replace("realign our teams", "realign our groups") for p in second.paragraphs]
+    kept, _ = cli.build_all(builder, [document, second], max_new=1)
+    assert len(kept) == 1
+    assert builder.content.proposed == {kept[0].puzzle["sourceUrl"]}

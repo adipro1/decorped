@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import json
-from dataclasses import asdict
 from datetime import date
 from pathlib import Path
 
@@ -54,6 +53,8 @@ class Suggestions:
 
     def take(self, ids: list[int]) -> list[dict]:
         """Removes and returns the suggestions with these ids, in the order given."""
+        if len(set(ids)) != len(ids):
+            raise SystemExit("Each suggestion id may appear only once")
         by_id = {s["id"]: s for s in self.items}
         if missing := [i for i in ids if i not in by_id]:
             raise SystemExit(f"No suggestion with id {', '.join(map(str, missing))}")
@@ -84,7 +85,12 @@ def markdown(items: list[dict], heading: str, new_ids: frozenset[int] = frozense
             f"- Euphemisms found: {', '.join(s['euphemisms'])}",
         ]
         if f := s.get("facts"):
-            employees = f" · {f['employees']:,} employees ({f.get('employeesYear') or 'year unknown'})" if f.get("employees") else ""
+            employees = ""
+            if f.get("employees"):
+                year = f.get("employeesYear") or "year unknown"
+                source = f.get("employeesSource") or "Wikidata"
+                source = f"[Wikipedia]({source})" if source.startswith("https://") else source
+                employees = f" · {f['employees']:,} employees ({year}, {source})"
             lines.append(
                 f"- Company: {c['country']}, founded {c['founded']}, band {c['employeesBand']}{employees} "
                 f"· [Wikidata]({f['wikidata']})"

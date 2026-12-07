@@ -3,6 +3,8 @@
 # that stores it, puzzle-suggestions. Used by the "Suggest puzzles" and "Add puzzles" workflows.
 #   state.sh get            copy the files from the branch into tools/puzzle-pipeline/
 #   state.sh put MESSAGE    commit the files to the branch (replacing its single commit) and push
+# `get` fails when the branch exists but cannot be read, so `put` never overwrites the stored list
+# with an empty one.
 set -euo pipefail
 branch="${STATE_BRANCH:-puzzle-suggestions}"
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -10,18 +12,26 @@ files=(suggestions.json proposed.txt)
 
 case "${1:-}" in
   get)
-    if git fetch --depth 1 origin "$branch" 2>/dev/null; then
-      for f in "${files[@]}"; do
-        git show "origin/$branch:$f" > "$here/$f" 2>/dev/null || rm -f "$here/$f"
-      done
-    else
+    heads="$(git ls-remote --heads origin "$branch")"
+    if [ -z "$heads" ]; then
       echo "No branch $branch yet: starting an empty suggestion list."
+      exit 0
     fi
+    git fetch --depth 1 origin "$branch"
+    for f in "${files[@]}"; do
+      if git cat-file -e "FETCH_HEAD:$f" 2>/dev/null; then
+        git show "FETCH_HEAD:$f" > "$here/$f"
+      else
+        rm -f "$here/$f"
+      fi
+    done
     ;;
   put)
     dir="$(mktemp -d)"
     for f in "${files[@]}"; do
-      [ -f "$here/$f" ] && cp "$here/$f" "$dir/"
+      if [ -f "$here/$f" ]; then
+        cp "$here/$f" "$dir/"
+      fi
     done
     cat > "$dir/README.md" <<'README'
 # Puzzle suggestions

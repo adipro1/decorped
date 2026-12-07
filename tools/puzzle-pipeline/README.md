@@ -11,7 +11,8 @@ The cycle, all run by hand from the GitHub **Actions** tab:
 1. **Suggest puzzles** searches recent announcements and adds new suggestions to the list. The run's
    summary page shows every waiting suggestion with its id, quote, source, answer options and
    company facts.
-2. **Add puzzles** takes the ids you pick (for example `3 5 8`), appends those puzzles to the end of
+2. **Add puzzles** takes the ids you pick (run it with both id fields empty to list the waiting
+   suggestions again) (for example `3 5 8`), appends those puzzles to the end of
    `content/puzzles.json` in that order, adds their companies to `content/companies.json` and opens a
    pull request. It can also drop suggestions you do not want, which are then never suggested again.
 3. You review the pull request with the [content guide](../../content/CONTENT_GUIDE.md) checklist
@@ -121,19 +122,23 @@ in this folder (both ignored by git); the workflows keep their own list on the b
 STATE_BRANCH=puzzle-suggestions ./state.sh get
 ```
 
-| Option                             | Effect                                                                 |
-| ---------------------------------- | ---------------------------------------------------------------------- |
-| `suggest --days N`                 | Search announcements from today and the N days before (default 7).     |
-| `suggest --max-new N`              | Add at most N suggestions (default 10).                                |
-| `suggest --sources edgar,rss,news` | Choose the sources.                                                    |
-| `suggest --brand NAME`             | Only search this brand (repeatable).                                   |
-| `suggest --dry-run`                | Print the suggestions without saving them.                             |
-| `add IDS --verified`               | Set `verified: true` on the added puzzles (only after checking them).  |
-| `--suggestions FILE`               | Use another suggestion list (default `suggestions.json`).              |
-| `--proposed FILE`                  | Use another list of suggested source URLs (default `proposed.txt`).    |
-| `--report FILE`                    | Also append the Markdown output to FILE (the workflows' summary page). |
-| `--model NAME`                     | Use another zero-shot model from Hugging Face.                         |
-| `--no-prettier`                    | Leave the JSON unformatted after `add` (run `npm run format` later).   |
+| Option                             | Effect                                                                  |
+| ---------------------------------- | ----------------------------------------------------------------------- |
+| `suggest --days N`                 | Search announcements from today and the N days before (default 7).      |
+| `suggest --max-new N`              | Add at most N suggestions (default 10).                                 |
+| `suggest --sources edgar,rss,news` | Choose the sources.                                                     |
+| `suggest --brand NAME`             | Only search this brand (repeatable).                                    |
+| `suggest --dry-run`                | Print the suggestions without saving them.                              |
+| `from-url URL --brand NAME --news` | Suggest from a news article, using only its quoted text.                |
+| `list`                             | Show the waiting suggestions.                                           |
+| `add IDS`                          | Append these suggestions to `content/puzzles.json`, in the order given. |
+| `drop IDS`                         | Discard these suggestions; they are never suggested again.              |
+| `add IDS --verified`               | Set `verified: true` on the added puzzles (only after checking them).   |
+| `--suggestions FILE`               | Use another suggestion list (default `suggestions.json`).               |
+| `--proposed FILE`                  | Use another list of suggested source URLs (default `proposed.txt`).     |
+| `--report FILE`                    | Also append the Markdown output to FILE (the workflows' summary page).  |
+| `--model NAME`                     | Use another zero-shot model from Hugging Face.                          |
+| `--no-prettier`                    | Leave the JSON unformatted after `add` (run `npm run format` later).    |
 
 ## Tests
 
