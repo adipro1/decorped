@@ -1,0 +1,32 @@
+# CI: typecheck, lint, tests, content check and a build on every pull request and every push to main.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    env:
+      # Allows placeholder puzzles while there is no real content yet.
+      # Remove once 7 verified puzzles exist (see the "Remove the demo flag" issue).
+      DEMO_CONTENT: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build

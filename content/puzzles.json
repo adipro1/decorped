@@ -1,0 +1,59 @@
+[
+  {
+    "number": 1,
+    "quote": "PLACEHOLDER: paste a real quote here",
+    "revealSteps": [
+      "PLACEHOLDER 1: first exact excerpt, with [COMPANY] and [PRODUCT] in place of names",
+      "PLACEHOLDER 1: a longer exact excerpt",
+      "PLACEHOLDER 1: a longer exact excerpt still",
+      "PLACEHOLDER 1: the longest exact excerpt",
+      "PLACEHOLDER 1: (optional) more of the announcement"
+    ],
+    "meaningOptions": ["Layoffs", "Price increase", "Product cancelled", "Data breach"],
+    "correctMeaning": 0,
+    "meaningExplained": "PLACEHOLDER: one plain sentence saying what it actually meant.",
+    "companyId": "example-corp-a",
+    "date": "2026-01-01",
+    "sourceUrl": "https://example.com/placeholder-1",
+    "sourceTitle": "PLACEHOLDER: source title",
+    "verified": false
+  },
+  {
+    "number": 2,
+    "quote": "PLACEHOLDER: paste a real quote here",
+    "revealSteps": [
+      "PLACEHOLDER 2: first exact excerpt, with [COMPANY] and [PRODUCT] in place of names",
+      "PLACEHOLDER 2: a longer exact excerpt",
+      "PLACEHOLDER 2: a longer exact excerpt still",
+      "PLACEHOLDER 2: the longest exact excerpt",
+      "PLACEHOLDER 2: (optional) more of the announcement"
+    ],
+    "meaningOptions": ["Layoffs", "Price increase", "Product cancelled", "Data breach"],
+    "correctMeaning": 1,
+    "meaningExplained": "PLACEHOLDER: one plain sentence saying what it actually meant.",
+    "companyId": "example-corp-b",
+    "date": "2026-01-02",
+    "sourceUrl": "https://example.com/placeholder-2",
+    "sourceTitle": "PLACEHOLDER: source title",
+    "verified": false
+  },
+  {
+    "number": 3,
+    "quote": "PLACEHOLDER: paste a real quote here",
+    "revealSteps": [
+      "PLACEHOLDER 3: first exact excerpt, with [COMPANY] and [PRODUCT] in place of names",
+      "PLACEHOLDER 3: a longer exact excerpt",
+      "PLACEHOLDER 3: a longer exact excerpt still",
+      "PLACEHOLDER 3: the longest exact excerpt",
+      "PLACEHOLDER 3: (optional) more of the announcement"
+    ],
+    "meaningOptions": ["Layoffs", "Price increase", "Product cancelled", "Data breach"],
+    "correctMeaning": 2,
+    "meaningExplained": "PLACEHOLDER: one plain sentence saying what it actually meant.",
+    "companyId": "example-corp-c",
+    "date": "2026-01-03",
+    "sourceUrl": "https://example.com/placeholder-3",
+    "sourceTitle": "PLACEHOLDER: source title",
+    "verified": false
+  }
+]

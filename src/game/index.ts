@@ -1,0 +1,9 @@
+// Public API of the game engine: the UI imports from here, never from individual files.
+export { puzzleNumberFor } from './puzzleNumber';
+export { puzzleFor, puzzleFromList } from './puzzles';
+export { compareCompanies } from './compare';
+export { searchCompanies, searchCompanyList, normalize } from './search';
+export { newGame, answerMeaning, guessCompany, missCount } from './state';
+export { visibleRevealSteps } from './reveal';
+export { resultFor } from './score';
+export { PUZZLES, COMPANIES, IS_DEMO_CONTENT, companyById } from './content';

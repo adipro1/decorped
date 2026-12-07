@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest';
+import { answerMeaning, guessCompany, missCount, newGame } from '../src/game/state';
+import { visibleRevealSteps } from '../src/game/reveal';
+import { resultFor } from '../src/game/score';
+import { makePuzzle } from './fixtures';
+
+const puzzle = makePuzzle({ companyId: 'alpha-co', correctMeaning: 2 });
+
+describe('game state machine', () => {
+  it('starts in round 1', () => {
+    expect(newGame(5)).toEqual({
+      puzzleNumber: 5,
+      phase: 'meaning',
+      meaningGuess: null,
+      companyGuesses: [],
+    });
+  });
+
+  it('moves to round 2 after one meaning answer, right or wrong', () => {
+    const s = answerMeaning(newGame(1), puzzle, 0);
+    expect(s.phase).toBe('company');
+    expect(s.meaningGuess).toBe(0);
+    expect(answerMeaning(s, puzzle, 2)).toBe(s); // only one try
+  });
+
+  it('rejects meaning options that do not exist', () => {
+    expect(() => answerMeaning(newGame(1), puzzle, 4)).toThrow(RangeError);
+  });
+
+  it('ignores company guesses during round 1', () => {
+    const s = newGame(1);
+    expect(guessCompany(s, puzzle, 'alpha-co')).toBe(s);
+  });
+
+  it('ends on a correct company guess', () => {
+    let s = answerMeaning(newGame(1), puzzle, 2);
+    s = guessCompany(s, puzzle, 'x');
+    s = guessCompany(s, puzzle, 'alpha-co');
+    expect(s.phase).toBe('done');
+    expect(resultFor(s, puzzle)).toEqual({
+      puzzleNumber: 1,
+      meaningCorrect: true,
+      companySolved: true,
+      guessesUsed: 2,
+    });
+  });
+
+  it('ends after 6 wrong guesses and ignores repeats', () => {
+    let s = answerMeaning(newGame(1), puzzle, 0);
+    s = guessCompany(s, puzzle, 'a');
+    s = guessCompany(s, puzzle, 'a');
+    expect(s.companyGuesses).toEqual(['a']);
+    for (const id of ['b', 'c', 'd', 'e']) s = guessCompany(s, puzzle, id);
+    expect(s.phase).toBe('company');
+    s = guessCompany(s, puzzle, 'f');
+    expect(s.phase).toBe('done');
+    expect(resultFor(s, puzzle)).toEqual({
+      puzzleNumber: 1,
+      meaningCorrect: false,
+      companySolved: false,
+      guessesUsed: 6,
+    });
+    expect(guessCompany(s, puzzle, 'alpha-co')).toBe(s);
+  });
+});
+
+describe('reveal steps', () => {
+  it('shows nothing in round 1 and one more step per miss', () => {
+    let s = newGame(1);
+    expect(visibleRevealSteps(s, puzzle)).toEqual([]);
+    s = answerMeaning(s, puzzle, 0);
+    expect(visibleRevealSteps(s, puzzle)).toEqual([]);
+    s = guessCompany(s, puzzle, 'x');
+    expect(visibleRevealSteps(s, puzzle)).toEqual(puzzle.revealSteps.slice(0, 1));
+    s = guessCompany(s, puzzle, 'y');
+    expect(missCount(s, puzzle)).toBe(2);
+    expect(visibleRevealSteps(s, puzzle)).toEqual(puzzle.revealSteps.slice(0, 2));
+  });
+
+  it('never shows more steps than exist, and shows all at the end', () => {
+    let s = answerMeaning(newGame(1), puzzle, 0);
+    for (const id of ['a', 'b', 'c', 'd']) s = guessCompany(s, puzzle, id);
+    expect(visibleRevealSteps(s, puzzle)).toHaveLength(3);
+    s = guessCompany(s, puzzle, 'alpha-co');
+    expect(visibleRevealSteps(s, puzzle)).toEqual(puzzle.revealSteps);
+  });
+});

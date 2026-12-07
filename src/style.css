@@ -1,0 +1,77 @@
+/* Placeholder styles: the 13 Dec design pass replaces these. */
+:root {
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: #111;
+  background: #fafafa;
+}
+body {
+  margin: 0;
+}
+#app {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+blockquote {
+  font-size: 1.25rem;
+  margin: 1rem 0;
+  padding: 1rem;
+  background: #fff;
+  border-left: 4px solid #333;
+}
+button {
+  font: inherit;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+}
+.options {
+  display: grid;
+  gap: 0.5rem;
+}
+.suggestions {
+  list-style: none;
+  padding: 0;
+}
+.autocomplete input {
+  font: inherit;
+  width: 100%;
+  padding: 0.5rem;
+  box-sizing: border-box;
+}
+.comparison {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.comparison td,
+.comparison th {
+  border: 1px solid #ccc;
+  padding: 0.25rem;
+}
+.hit {
+  background: #c8f0c8;
+}
+.miss {
+  background: #f5c8c8;
+}
+.demo-banner {
+  background: #ffe08a;
+  padding: 0.5rem;
+  text-align: center;
+  font-weight: bold;
+}
+.share-text {
+  background: #fff;
+  padding: 0.5rem;
+}
+.row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
