@@ -105,4 +105,4 @@ npm run build:demo     build that allows placeholders and shows the "demo conten
 npm run preview        serve the last build locally
 ```
 
-CI and the GitHub Pages deploy currently set `DEMO_CONTENT=1` (same as `build:demo`). Remove it from `.github/workflows/ci.yml` and `deploy.yml` once 7 verified puzzles exist (there is an issue for this).
+CI and the GitHub Pages deploy currently set `DEMO_CONTENT=1` (same as `build:demo`). Remove it from `.github/workflows/ci.yml` and `deploy.yml` once 7 verified puzzles exist: issue #20 (https://github.com/adipro1/decorped/issues/20).
