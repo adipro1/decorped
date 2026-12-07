@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # Allows placeholder puzzles while there is no real content yet.
-      # Remove once 7 verified puzzles exist (see the "Remove the demo flag" issue).
+      # Remove once 7 verified puzzles exist (see issue #20, "Remove the demo flag").
       DEMO_CONTENT: '1'
     steps:
       - uses: actions/checkout@v7
