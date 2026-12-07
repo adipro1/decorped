@@ -1,6 +1,7 @@
-// Entry point: loads styles and starts the game in #app.
+// Entry point: loads styles and mounts the Svelte app in #app.
+import { mount } from 'svelte';
 import './style.css';
-import { startApp } from './ui/screens';
+import App from './ui/App.svelte';
 
-const root = document.querySelector<HTMLElement>('#app');
-if (root) startApp(root);
+const target = document.querySelector<HTMLElement>('#app');
+if (target) mount(App, { target });
