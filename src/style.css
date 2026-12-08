@@ -7,10 +7,13 @@
   --line: #e3e3e3;
   --line-strong: #d4d4d4;
   --soft: #f4f4f4;
-  --match: #2f9e5f;
+  --match: #22b84a;
+  --match-ink: #121212;
   --miss: #e6e6e6;
   --miss-ink: #55555a;
-  --dir: #f0b429;
+  --dir: #ffc22e;
+  --accent: #3a50ad;
+  --stripe: 32px;
   --wrong: #d9534f;
   --wrong-soft: #fbe9e8;
   --wrong-ink: #8f2a26;
@@ -40,6 +43,35 @@ body {
   margin: 0;
   min-height: 100dvh;
 }
+/* Laptop and desktop: green and yellow stripes on the left, blue on the right. The page is padded by
+   the same widths so the stripes never sit under content. Phones stay plain white. */
+@media (min-width: 768px) {
+  body {
+    padding: 0 var(--stripe) 0 calc(2 * var(--stripe));
+  }
+  body::before,
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    pointer-events: none;
+  }
+  body::before {
+    left: 0;
+    width: calc(2 * var(--stripe));
+    background: linear-gradient(
+      90deg,
+      var(--match) 0 var(--stripe),
+      var(--dir) var(--stripe) calc(2 * var(--stripe))
+    );
+  }
+  body::after {
+    right: 0;
+    width: var(--stripe);
+    background: var(--accent);
+  }
+}
 button {
   font: inherit;
   color: inherit;
@@ -47,7 +79,7 @@ button {
   touch-action: manipulation;
 }
 :focus-visible {
-  outline: 3px solid #2f6fb0;
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 .ask {

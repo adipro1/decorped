@@ -78,7 +78,7 @@
   .right {
     background: var(--match);
     border-color: var(--match);
-    color: #fff;
+    color: var(--match-ink);
   }
   .wrong {
     background: var(--wrong-soft);
