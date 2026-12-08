@@ -43,13 +43,14 @@
   const canForward = $derived(weekHasStarted(week + 1, today));
 
   const month = (d: ArchiveDay): string => MONTHS[d.date.month - 1] ?? '';
-  const range = $derived.by(() => {
+  /* The week's first and last day; the dash between them is set in the markup so its spacing is exact. */
+  const range = $derived.by((): [string, string] => {
     const first = days[0];
     const last = days[days.length - 1];
-    if (!first || !last) return '';
+    if (!first || !last) return ['', ''];
     return first.date.month === last.date.month
-      ? `${first.date.day}–${last.date.day} ${month(last)}`
-      : `${first.date.day} ${month(first)} – ${last.date.day} ${month(last)}`;
+      ? [String(first.date.day), `${last.date.day} ${month(last)}`]
+      : [`${first.date.day} ${month(first)}`, `${last.date.day} ${month(last)}`];
   });
 
   function go(step: number): void {
@@ -84,7 +85,9 @@
       </button>
       <div class="stack" aria-live="polite">
         {#key week}
-          <p class="range" in:slideWeek={{ dir }} out:slideWeek={{ dir, out: true }}>{range}</p>
+          <p class="range" in:slideWeek={{ dir }} out:slideWeek={{ dir, out: true }}>
+            {range[0]}<span class="dash" class:wide={range[0].includes(' ')}>–</span>{range[1]}
+          </p>
         {/key}
       </div>
       <button
@@ -168,6 +171,12 @@
     font-weight: 700;
     font-size: 1.0625rem;
   }
+  .dash {
+    margin: 0 0.14em;
+  }
+  .dash.wide {
+    margin: 0 0.3em;
+  }
   .arrow {
     width: 40px;
     height: 40px;
@@ -188,12 +197,14 @@
   .week {
     list-style: none;
     margin: 0;
-    padding: 2px;
+    /* Room for the current-day ring, which the sliding stack would otherwise clip. */
+    padding: 5px;
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 6px;
   }
   .day {
+    position: relative;
     width: 100%;
     padding: 8px 0 6px;
     border: 0;
@@ -243,9 +254,14 @@
     box-shadow: inset 0 0 0 1.5px var(--line);
     cursor: default;
   }
-  .current {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+  /* A ring just outside the tile: a pseudo-element, so it follows the rounded corners and leaves each status's own border alone. */
+  .current::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border: 2px solid var(--accent);
+    border-radius: 13px;
+    pointer-events: none;
   }
   .legend {
     list-style: none;
