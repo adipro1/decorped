@@ -1,4 +1,10 @@
+from dataclasses import replace
+from datetime import date
+
+import requests
+
 from puzzle_pipeline.documents import mentions, plain
+from puzzle_pipeline.sources import news
 from puzzle_pipeline.sources.news import allowed, quoted_segments
 
 from conftest import BRAND
@@ -37,3 +43,16 @@ def test_rss_entry_date_reads_utc():
 
     parsed = time.strptime("2026-01-15 23:30", "%Y-%m-%d %H:%M")
     assert entry_date({"published_parsed": parsed}).isoformat() == "2026-01-15"
+
+
+def test_news_stops_after_repeated_gdelt_failures(monkeypatch):
+    searched = []
+
+    def unreachable(url, **kwargs):
+        searched.append(kwargs["params"]["query"])
+        raise requests.ConnectionError("Remote end closed connection without response")
+
+    monkeypatch.setattr(news.http, "get", unreachable)
+    brands = [replace(BRAND, name=f"Example Corp {n}") for n in range(6)]
+    assert news.fetch(brands, ("example.org",), date(2026, 12, 1), date(2026, 12, 8)) == []
+    assert len(searched) == news.MAX_FAILURES_IN_A_ROW
