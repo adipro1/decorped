@@ -1,0 +1,60 @@
+# Puzzle pipeline
+
+The puzzle pipeline is a Python tool that finds corporate euphemisms in recent company announcements
+and turns them into complete Decorped puzzles. It never changes the game on its own: it adds
+**suggestions** to a list, and a person picks which ones go into `content/puzzles.json`. The game
+shows puzzle N of that file on day N (puzzle 1 on 10 December 2026), so added puzzles are played
+after the ones already there.
+
+The cycle runs by hand from the repository's GitHub **Actions** tab:
+
+1. **Suggest puzzles** reads recent announcements from about 45 brands teenagers know (SEC filings,
+   company newsrooms, news articles quoting the companies) and adds the best euphemisms to the
+   suggestion list. The run's summary shows every waiting suggestion with its id, quote, source,
+   answer options and company facts.
+2. **Add puzzles** appends the ids you pick, in your order, to the end of `content/puzzles.json`,
+   adds their companies to `content/companies.json`, and opens a pull request. It can also drop
+   suggestions you never want to see again.
+3. You check the pull request against the [content guide](../../content/CONTENT_GUIDE.md) and merge.
+
+For each suggestion the pipeline copies the quote word for word from the source, builds reveal
+steps with `[COMPANY]` and `[PRODUCT]` masking, lets a zero-shot classifier choose the answer and
+three plausible wrong options, writes the one-sentence explanation, and reads the company's country,
+founding year and size from Wikidata. It skips good news and anything about deaths, accidents or
+violence.
+
+## Documentation
+
+| Page                                       | For                                                                                             |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| [Using the pipeline](docs/using.md)        | Whoever adds puzzles: running both workflows, choosing suggestions, reviewing the pull request. |
+| [Setup](docs/setup.md)                     | Repository admins: the settings the workflows need, and what the SEC is.                        |
+| [How it works](docs/how-it-works.md)       | Everyone curious: each step from announcement to puzzle, the suggestion list, known limits.     |
+| [Development](docs/development.md)         | Developers: running it locally, all commands and options, tests, code map, tuning.              |
+| [Troubleshooting](docs/troubleshooting.md) | Error messages and empty runs, with their causes and fixes.                                     |
+
+## Quick start on your own computer
+
+From this folder, with Python 3.12 or newer:
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+```
+
+```bash
+pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0 && pip install -r requirements.txt
+```
+
+```bash
+export PIPELINE_USER_AGENT="Decorped puzzle pipeline you@example.com"
+```
+
+```bash
+python -m puzzle_pipeline suggest --days 30
+```
+
+```bash
+python -m puzzle_pipeline add 1
+```
+
+The [development guide](docs/development.md) explains each step and every option.

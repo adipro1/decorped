@@ -1,0 +1,5 @@
+# The zero-shot meaning classifier (needs PyTorch, installed separately from the CPU index).
+transformers==5.27.0
+sentencepiece==0.2.3
+protobuf==7.36.2
+tiktoken==0.14.0

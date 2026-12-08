@@ -1,4 +1,5 @@
-# CI: typecheck, lint, tests, content check and a build on every pull request and every push to main.
+# CI: typecheck, lint, tests, content check and a build on every pull request and every push to main,
+# plus the puzzle pipeline's Python tests.
 name: CI
 
 on:
@@ -30,3 +31,19 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run build
+
+  pipeline-tests:
+    name: pipeline tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools/puzzle-pipeline
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: tools/puzzle-pipeline/.python-version
+          cache: pip
+          cache-dependency-path: tools/puzzle-pipeline/requirements*.txt
+      - run: pip install -r requirements-test.txt
+      - run: python -m pytest -q

@@ -1,0 +1,328 @@
+# Brands the puzzle pipeline watches: companies 13–18-year-olds know (see content/CONTENT_GUIDE.md).
+#
+# Fields of each [[brand]]:
+#   name        Display name used in the game and in companies.json.
+#   industry    One of the INDUSTRIES in src/shared/types.ts (a game category, chosen by hand).
+#   ticker      US stock ticker. The pipeline looks up the SEC CIK for it and searches the company's
+#               8-K / 6-K filings. Leave it out for companies that do not file with the SEC.
+#   aliases     Other names players might type. They also get masked as [COMPANY] in reveal steps.
+#   products    Product, brand or subsidiary names masked as [PRODUCT] in reveal steps (the pipeline
+#               adds subsidiaries and owned brands from Wikidata on top).
+#   feeds       Official newsroom RSS/Atom feeds.
+#   wikidata    Optional Wikidata item id (Q…), for when the automatic lookup picks the wrong item.
+#   country, founded, employeesBand
+#               Optional overrides for when Wikidata lacks a fact. Check them in a cited source.
+#
+# Company facts (country, founded year, employee band) come from Wikidata and Wikipedia, unless a
+# brand overrides them here.
+
+[settings]
+# Phrases searched in SEC full-text search. Each phrase is one request per run.
+edgar_phrases = [
+  "workforce reduction",
+  "reduction in force",
+  "restructuring plan",
+  "realignment",
+  "streamline",
+  "difficult decision",
+  "step down",
+  "wind down",
+  "pricing",
+  "unauthorized access",
+  "strategic alternatives",
+  "discontinue",
+]
+# News outlets whose articles may be used. Only text inside quotation marks counts as the company's
+# words; the rest of an article is the outlet's summary.
+news_domains = [
+  "reuters.com",
+  "apnews.com",
+  "bbc.com",
+  "bbc.co.uk",
+  "theverge.com",
+  "cnbc.com",
+  "techcrunch.com",
+  "theguardian.com",
+  "engadget.com",
+  "arstechnica.com",
+  "axios.com",
+]
+
+[[brand]]
+name = "Apple"
+industry = "tech"
+ticker = "AAPL"
+products = ["iPhone", "iPad", "Mac", "Apple TV", "Apple Music", "App Store", "Vision Pro"]
+feeds = ["https://www.apple.com/newsroom/rss-feed.rss"]
+
+[[brand]]
+name = "Microsoft"
+industry = "tech"
+ticker = "MSFT"
+products = ["Xbox", "Windows", "Teams", "Activision", "Blizzard", "Bethesda", "Minecraft", "LinkedIn"]
+feeds = ["https://news.microsoft.com/feed/", "https://news.xbox.com/en-us/feed/"]
+
+[[brand]]
+name = "Google"
+industry = "tech"
+ticker = "GOOGL"
+aliases = ["Alphabet"]
+products = ["YouTube", "Android", "Pixel", "Gemini", "Chrome", "Waymo", "Fitbit"]
+feeds = ["https://blog.google/rss/"]
+
+[[brand]]
+name = "Meta"
+industry = "social-media"
+ticker = "META"
+aliases = ["Facebook"]
+products = ["Instagram", "WhatsApp", "Threads", "Messenger", "Quest", "Oculus", "Reality Labs"]
+feeds = ["https://about.fb.com/feed/"]
+
+[[brand]]
+name = "Snap"
+industry = "social-media"
+ticker = "SNAP"
+aliases = ["Snapchat"]
+products = ["Spectacles", "Bitmoji"]
+
+[[brand]]
+name = "Pinterest"
+industry = "social-media"
+ticker = "PINS"
+
+[[brand]]
+name = "Reddit"
+industry = "social-media"
+ticker = "RDDT"
+feeds = ["https://redditinc.com/blog/rss.xml"]
+
+[[brand]]
+name = "Bumble"
+industry = "social-media"
+ticker = "BMBL"
+
+[[brand]]
+name = "Netflix"
+industry = "entertainment"
+ticker = "NFLX"
+
+[[brand]]
+name = "Disney"
+industry = "entertainment"
+ticker = "DIS"
+aliases = ["Walt Disney", "The Walt Disney Company"]
+products = ["Disney+", "Hulu", "ESPN", "Pixar", "Marvel", "Lucasfilm"]
+feeds = ["https://www.thewaltdisneycompany.com/feed/"]
+
+[[brand]]
+name = "Warner Bros. Discovery"
+industry = "entertainment"
+aliases = ["Warner Bros", "WBD"]
+products = ["HBO", "Max", "CNN", "Discovery"]
+
+[[brand]]
+name = "Spotify"
+industry = "entertainment"
+ticker = "SPOT"
+feeds = ["https://newsroom.spotify.com/feed/"]
+
+[[brand]]
+name = "Sony"
+industry = "entertainment"
+ticker = "SONY"
+products = ["PlayStation", "PS5", "Crunchyroll", "Bungie"]
+feeds = ["https://blog.playstation.com/feed/"]
+
+[[brand]]
+name = "Roblox"
+industry = "gaming"
+ticker = "RBLX"
+
+[[brand]]
+name = "Electronic Arts"
+industry = "gaming"
+aliases = ["EA"]
+products = ["EA Sports", "FC 26", "The Sims", "Apex Legends", "Battlefield", "Respawn", "BioWare"]
+
+[[brand]]
+name = "Take-Two"
+industry = "gaming"
+ticker = "TTWO"
+aliases = ["Take-Two Interactive"]
+products = ["Rockstar", "Rockstar Games", "2K", "Grand Theft Auto", "GTA", "Zynga"]
+
+[[brand]]
+name = "Unity"
+industry = "gaming"
+ticker = "U"
+aliases = ["Unity Technologies"]
+
+[[brand]]
+name = "Nintendo"
+industry = "gaming"
+products = ["Switch", "Switch 2", "Mario", "Pokémon", "Zelda"]
+
+[[brand]]
+name = "Ubisoft"
+industry = "gaming"
+products = ["Assassin's Creed", "Far Cry", "Rainbow Six"]
+
+[[brand]]
+name = "Nike"
+industry = "fashion"
+ticker = "NKE"
+products = ["Jordan", "Converse"]
+
+[[brand]]
+name = "Lululemon"
+industry = "fashion"
+ticker = "LULU"
+
+[[brand]]
+name = "Under Armour"
+industry = "fashion"
+ticker = "UAA"
+
+[[brand]]
+name = "Adidas"
+industry = "fashion"
+
+[[brand]]
+name = "McDonald's"
+industry = "food-drink"
+ticker = "MCD"
+aliases = ["McDonalds"]
+products = ["Big Mac", "McFlurry", "Happy Meal"]
+
+[[brand]]
+name = "Starbucks"
+industry = "food-drink"
+ticker = "SBUX"
+
+[[brand]]
+name = "Chipotle"
+industry = "food-drink"
+ticker = "CMG"
+aliases = ["Chipotle Mexican Grill"]
+
+[[brand]]
+name = "Coca-Cola"
+industry = "food-drink"
+ticker = "KO"
+aliases = ["Coke", "The Coca-Cola Company"]
+products = ["Sprite", "Fanta", "Powerade"]
+
+[[brand]]
+name = "PepsiCo"
+industry = "food-drink"
+ticker = "PEP"
+aliases = ["Pepsi"]
+products = ["Doritos", "Gatorade", "Lay's", "Mountain Dew", "Cheetos"]
+
+[[brand]]
+name = "Domino's"
+industry = "food-drink"
+ticker = "DPZ"
+aliases = ["Dominos", "Domino's Pizza"]
+
+[[brand]]
+name = "DoorDash"
+industry = "food-drink"
+ticker = "DASH"
+
+[[brand]]
+name = "Tesla"
+industry = "automotive"
+ticker = "TSLA"
+products = ["Cybertruck", "Model 3", "Model Y", "Autopilot", "Optimus"]
+
+[[brand]]
+name = "Ford"
+industry = "automotive"
+ticker = "F"
+aliases = ["Ford Motor Company"]
+products = ["Mustang", "F-150", "Lincoln"]
+
+[[brand]]
+name = "General Motors"
+industry = "automotive"
+ticker = "GM"
+aliases = ["GM"]
+products = ["Chevrolet", "Cadillac", "Cruise", "Buick", "GMC"]
+
+[[brand]]
+name = "Amazon"
+industry = "retail"
+ticker = "AMZN"
+products = ["Prime", "Alexa", "Kindle", "Twitch", "AWS", "Whole Foods", "Ring"]
+feeds = ["https://www.aboutamazon.com/rss"]
+
+[[brand]]
+name = "Walmart"
+industry = "retail"
+ticker = "WMT"
+
+[[brand]]
+name = "Target"
+industry = "retail"
+ticker = "TGT"
+
+[[brand]]
+name = "GameStop"
+industry = "retail"
+ticker = "GME"
+
+[[brand]]
+name = "Uber"
+industry = "travel"
+ticker = "UBER"
+products = ["Uber Eats"]
+
+[[brand]]
+name = "Airbnb"
+industry = "travel"
+ticker = "ABNB"
+
+[[brand]]
+name = "Peloton"
+industry = "health"
+ticker = "PTON"
+
+[[brand]]
+name = "Nvidia"
+industry = "tech"
+ticker = "NVDA"
+products = ["GeForce", "RTX"]
+feeds = ["https://nvidianews.nvidia.com/releases.xml"]
+
+[[brand]]
+name = "Intel"
+industry = "tech"
+ticker = "INTC"
+
+[[brand]]
+name = "Duolingo"
+industry = "tech"
+ticker = "DUOL"
+feeds = ["https://blog.duolingo.com/rss/"]
+
+[[brand]]
+name = "Verizon"
+industry = "telecom"
+ticker = "VZ"
+
+[[brand]]
+name = "T-Mobile"
+industry = "telecom"
+ticker = "TMUS"
+
+[[brand]]
+name = "PayPal"
+industry = "finance"
+ticker = "PYPL"
+products = ["Venmo"]
+
+[[brand]]
+name = "Robinhood"
+industry = "finance"
+ticker = "HOOD"

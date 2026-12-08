@@ -94,6 +94,28 @@ npm run validate
 
 and fix anything it reports. Open a pull request labelled `content` and merge it quickly.
 
+## Automated suggestions
+
+The [puzzle pipeline](../tools/puzzle-pipeline/README.md) suggests puzzles. It copies quotes and
+reveal steps word for word from SEC filings, official newsroom feeds and quoted statements in news
+articles, and it fills in the meaning options, `meaningExplained` and company facts automatically.
+Run "Suggest puzzles" in the GitHub Actions tab to get a list of suggestions, then "Add puzzles" with
+the ids you pick; it appends them to the end of `puzzles.json` and opens a pull request.
+
+Review each added puzzle with the checklist below, like a puzzle a person added. The automatic parts
+need the closest look:
+
+- **Reveal steps**: the masking catches the company's names and known products, but it can miss a
+  product, a person (a CEO's name gives the company away) or a place.
+- **Meaning options**: a classifier picks them. The suggestion list shows its confidence; a
+  suggestion marked "low classifier confidence" often has the wrong answer.
+- **Company facts**: they come from Wikidata or Wikipedia, which can be years out of date. The
+  suggestion list names the source and the year of the employee count.
+
+You can also turn an announcement you found yourself into a suggestion:
+`python -m puzzle_pipeline from-url <url> --brand <name>`. The pipeline's
+[usage guide](../tools/puzzle-pipeline/docs/using.md) walks through both workflows step by step.
+
 ## Checklist before setting `verified: true`
 
 A **different person** from the one who added the puzzle should do this check if possible.

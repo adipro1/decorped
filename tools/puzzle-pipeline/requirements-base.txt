@@ -1,0 +1,7 @@
+# Dependencies shared by the pipeline and its tests.
+beautifulsoup4==4.15.0
+feedparser==6.0.14
+requests==2.34.2
+spacy==3.8.18
+trafilatura==2.4.0
+en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl

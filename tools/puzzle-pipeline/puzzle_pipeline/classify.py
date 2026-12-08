@@ -1,0 +1,106 @@
+"""Zero-shot meaning classification: the right plain-English meaning, three plausible wrong ones,
+and a check for tragedies the game must not joke about."""
+from __future__ import annotations
+
+import hashlib
+import re
+from dataclasses import dataclass
+from typing import Protocol
+
+from puzzle_pipeline.content import MEANING_OPTION_COUNT
+
+DEFAULT_MODEL = "MoritzLaurer/deberta-v3-large-zeroshot-v2.0"
+
+# Answer option shown to players -> description the classifier compares the text with.
+MEANINGS: dict[str, str] = {
+    "Layoffs": "the company is firing employees or cutting jobs",
+    "Price increase": "prices are going up for customers",
+    "Product cancelled": "a product is being cancelled or discontinued",
+    "Service shutting down": "an app, game or online service is shutting down",
+    "Data breach": "hackers got access to customer data",
+    "Launch delayed": "a product launch is being delayed",
+    "CEO leaving": "a boss or top executive is leaving the company",
+    "Closing locations": "stores, factories, offices or other locations are closing",
+    "Profits falling": "the company is making less money than expected",
+    "Feature removed": "a feature is being removed from a product",
+    "Company being sold": "the company or part of it is being sold",
+    "Smaller for same price": "products are getting smaller or worse for the same price",
+}
+# Not an answer option: when this wins, the announcement is not bad news and is skipped.
+NOT_BAD_NEWS = "nothing bad is happening; it is good news or a normal update"
+HYPOTHESIS = "This announcement means that {}."
+TRAGEDIES = [
+    "someone died",
+    "an accident or injury",
+    "violence or a shooting",
+    "a natural disaster",
+]
+TRAGEDY_WORDS = re.compile(
+    r"\b(died|death|deaths|dead|killed|fatal\w*|injur\w*|shooting|shot|crash\w*|victims?|tragic|tragedy|"
+    r"condolences|passed away|suicide|abuse|assault|murder\w*|explosion|wildfire|earthquake|hurricane|"
+    r"flood\w*|war|terror\w*|bomb\w*|hostage)\b",
+    re.I,
+)
+TRAGEDY_THRESHOLD = 0.6
+MIN_CONFIDENCE = 0.3
+
+
+class Classifier(Protocol):
+    def __call__(self, text: str, labels: list[str], multi_label: bool) -> dict[str, float]: ...
+
+
+class ZeroShotClassifier:
+    """A Hugging Face zero-shot model (natural-language inference), loaded on first use."""
+
+    def __init__(self, model: str = DEFAULT_MODEL):
+        self.model = model
+        self._pipe = None
+
+    def __call__(self, text: str, labels: list[str], multi_label: bool) -> dict[str, float]:
+        if self._pipe is None:
+            from transformers import pipeline
+            from transformers.utils import logging as hf_logging
+
+            hf_logging.disable_progress_bar()
+            self._pipe = pipeline("zero-shot-classification", model=self.model, device=-1)
+        out = self._pipe(text, labels, multi_label=multi_label, hypothesis_template=HYPOTHESIS)
+        return dict(zip(out["labels"], out["scores"]))
+
+
+class NotBadNews(Exception):
+    """The classifier reads the text as good news or a routine update: nothing to decode."""
+
+
+@dataclass(frozen=True)
+class Meaning:
+    options: list[str]
+    correct: int
+    label: str
+    confidence: float
+    scores: dict[str, float]
+
+
+def choose_meaning(classifier: Classifier, text: str, seed: str) -> Meaning:
+    """Top label is the answer; the next ones, which the model nearly chose, are the wrong options.
+    `seed` places the answer at a stable, varied position (0–3 with 4 options)."""
+    by_description = classifier(text, [*MEANINGS.values(), NOT_BAD_NEWS], multi_label=False)
+    if max(by_description, key=by_description.get) == NOT_BAD_NEWS:
+        raise NotBadNews(f"not bad news ({by_description[NOT_BAD_NEWS]:.2f})")
+    scores = {label: by_description[d] for label, d in MEANINGS.items()}
+    ranked = sorted(scores, key=scores.get, reverse=True)
+    answer, wrong = ranked[0], ranked[1:MEANING_OPTION_COUNT]
+    position = int(hashlib.sha256(seed.encode()).hexdigest()[:8], 16) % MEANING_OPTION_COUNT
+    options = wrong[:position] + [answer] + wrong[position:]
+    return Meaning(options, position, answer, scores[answer], scores)
+
+
+def tragedy(classifier: Classifier, text: str, full_text: str = "") -> str | None:
+    """A reason to skip the announcement, or None when it is not about a tragedy. Tragedy words
+    anywhere in `full_text` (the whole announcement) are enough; the classifier reads `text`."""
+    if match := TRAGEDY_WORDS.search(full_text or text) or TRAGEDY_WORDS.search(text):
+        return f'mentions "{match.group(0)}"'
+    scores = classifier(text, TRAGEDIES, multi_label=True)
+    worst = max(scores, key=scores.get)
+    if scores[worst] >= TRAGEDY_THRESHOLD:
+        return f'classifier: "{worst}" ({scores[worst]:.2f})'
+    return None

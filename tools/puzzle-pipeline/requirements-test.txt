@@ -1,0 +1,3 @@
+# Test dependencies. The tests use a fake classifier, so they skip PyTorch and transformers.
+-r requirements-base.txt
+pytest==9.2.0
