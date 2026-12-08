@@ -138,6 +138,8 @@
 
 <style>
   .demo {
+    position: relative;
+    z-index: 1;
     margin: 0;
     padding: 6px 16px;
     background: var(--soft);
@@ -146,6 +148,9 @@
     text-align: center;
   }
   .bar {
+    position: relative;
+    z-index: 1;
+    background: var(--bg);
     height: 64px;
     padding: 0 16px;
     display: grid;
