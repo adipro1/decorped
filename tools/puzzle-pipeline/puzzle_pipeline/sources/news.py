@@ -13,6 +13,9 @@ from puzzle_pipeline.documents import Document, clean, html_to_paragraphs
 log = logging.getLogger(__name__)
 
 GDELT_URL = "https://api.gdeltproject.org/api/v2/doc/doc"
+# After this many failed GDELT searches in a row, the news source stops searching. A failed search
+# takes a minute or more with its retries, so an unreachable GDELT would otherwise stall the run.
+MAX_FAILURES_IN_A_ROW = 3
 QUOTE_RE = re.compile(r"[“\"]([^“”\"]{25,600})[”\"]")
 # The paragraph around a quote must attribute it to the company, not to an analyst or a union.
 ATTRIBUTION_RE = re.compile(
@@ -51,7 +54,13 @@ def allowed(url: str, domains: tuple[str, ...]) -> bool:
 
 def fetch(brands: list[Brand], domains: tuple[str, ...], start: date, end: date) -> list[Document]:
     documents = []
+    failures_in_a_row = 0
     for brand in brands:
+        if failures_in_a_row == MAX_FAILURES_IN_A_ROW:
+            log.warning(
+                "GDELT failed %d times in a row: skipping news for the other brands", MAX_FAILURES_IN_A_ROW
+            )
+            break
         params = {
             "query": f'"{brand.name}" sourcelang:english',
             "mode": "artlist",
@@ -64,7 +73,9 @@ def fetch(brands: list[Brand], domains: tuple[str, ...], start: date, end: date)
             articles = http.get(GDELT_URL, params=params).json().get("articles", [])
         except Exception as error:
             log.warning("GDELT search for %s failed: %s", brand.name, error)
+            failures_in_a_row += 1
             continue
+        failures_in_a_row = 0
         for article in articles:
             url = article.get("url", "")
             if not allowed(url, domains):

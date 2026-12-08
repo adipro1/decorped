@@ -41,8 +41,11 @@ delisted. Remove `ticker` from that brand in `brands.toml`; its newsroom feeds a
 
 ## "GDELT search for … failed" or "too many 429 error responses"
 
-GDELT allows one request every five seconds and blocks some networks. The run carries on with the
-other sources. If it happens on every run, leave `news` out of the sources.
+GDELT allows one request every five seconds and blocks some networks, and its server sometimes
+closes connections without answering. The run carries on with the other sources. After three failed
+searches in a row, the pipeline logs "GDELT failed 3 times in a row" and skips the news searches for
+the remaining brands, so an unreachable GDELT costs a few minutes instead of the whole run. If it
+happens on every run, leave `news` out of the sources.
 
 ## "Feed … failed" or "Could not fetch …"
 
