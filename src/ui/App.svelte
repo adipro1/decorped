@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Today's game: header, round 1, round 2 and the end screen. Saves progress after every move.
+  // The game: header, round 1, round 2 and the end screen, for today or (practice) a past puzzle. Saves after every move.
   import type { Company, GameState } from '../shared/types';
   import {
     IS_DEMO_CONTENT,
@@ -8,6 +8,7 @@
     companyById,
     guessCompany,
     newGame,
+    practiceFromQuery,
     puzzleFor,
     puzzleNumberFor,
     resultFor,
@@ -16,10 +17,14 @@
     computeStats,
     forgetGame,
     loadGame,
+    loadPracticeResults,
     loadResults,
+    recordPracticeResult,
     recordResult,
     saveGame,
   } from '../share/stats';
+  import type { Mode } from '../share/stats';
+  import Archive from './Archive.svelte';
   import { browserStore, readJson, writeJson } from '../share/storage';
   import CompanyRound from './CompanyRound.svelte';
   import EndScreen from './EndScreen.svelte';
@@ -35,16 +40,19 @@
   const store = browserStore();
   // Before launch day there is no puzzle yet, so show #1 as a preview.
   const today = Math.max(1, puzzleNumberFor(new Date()));
-  // Demo builds let developers switch puzzles and replay; real builds always play today's.
-  let number = $state(today);
+  const modeFor = (n: number): Mode => (n === today ? 'daily' : 'practice');
+  // A `?puzzle=3` link (from the archive or a shared practice result) opens that past puzzle as practice.
+  const start = practiceFromQuery(location.search, today) ?? today;
+  let number = $state(start);
+  const mode = $derived(modeFor(number));
   const puzzle = $derived(puzzleFor(number));
   const answer = $derived(companyById(puzzle.companyId));
 
   // $state.raw: the engine returns a new state object on every move, so no deep reactivity is needed.
-  let game: GameState = $state.raw(loadGame(store, today) ?? newGame(today));
+  let game: GameState = $state.raw(loadGame(store, start, modeFor(start)) ?? newGame(start));
   // Keeps the previous screen up for a moment so the player sees the result of their last move.
   let held: GameState['phase'] | null = $state(null);
-  let dialog: 'help' | 'stats' | null = $state(null);
+  let dialog: 'help' | 'stats' | 'archive' | null = $state(null);
   // First visit: let the page appear before the help sheet slides over it.
   $effect(() => {
     if (readJson<boolean>(store, 'seenHelp')) return;
@@ -61,8 +69,10 @@
 
   function update(next: GameState): void {
     game = next;
-    saveGame(store, next);
-    if (next.phase === 'done') recordResult(store, resultFor(next, puzzle));
+    saveGame(store, next, mode);
+    if (next.phase !== 'done') return;
+    if (mode === 'daily') recordResult(store, resultFor(next, puzzle));
+    else recordPracticeResult(store, resultFor(next, puzzle));
   }
 
   function hold(phase: GameState['phase'], ms: number): void {
@@ -97,11 +107,14 @@
     document.documentElement.classList.toggle('celebrate', celebrating);
   });
 
+  /** Switches to a puzzle: today's (daily) or a past one (practice), and keeps the address in step. */
   function play(n: number, fresh = false): void {
     if (fresh) forgetGame(store, n);
     held = null;
     number = n;
-    game = loadGame(store, n) ?? newGame(n);
+    game = loadGame(store, n, modeFor(n)) ?? newGame(n);
+    history.replaceState(null, '', n === today ? location.pathname : `?puzzle=${n}`);
+    scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   }
 
   function showToast(message: string): void {
@@ -135,19 +148,38 @@
     <Icon name="help" />
   </button>
   <h1 class="logo">Decorped</h1>
-  <button type="button" class="icon" aria-label="Statistics" onclick={() => (dialog = 'stats')}>
-    <Icon name="stats" />
-  </button>
+  <span class="right">
+    <button
+      type="button"
+      class="icon"
+      aria-label="Past puzzles"
+      onclick={() => (dialog = 'archive')}
+    >
+      <Icon name="calendar" />
+    </button>
+    <button type="button" class="icon" aria-label="Statistics" onclick={() => (dialog = 'stats')}>
+      <Icon name="stats" />
+    </button>
+  </span>
 </header>
 {#if celebrating}<i class="sweep" aria-hidden="true"></i>{/if}
+{#if mode === 'practice'}
+  <p class="practice" role="note">
+    <span><b>Practice</b> · Puzzle #{number}. Doesn’t count toward your stats.</span>
+    <button type="button" onclick={() => play(today)}>Back to today</button>
+  </p>
+{/if}
 
 <main class="col">
-  {#key view}
+  {#key `${number}:${view}`}
     <div in:rise>
       {#if view === 'done'}
         <EndScreen
           {puzzle}
           {answer}
+          practice={mode === 'practice'}
+          onback={() => play(today)}
+          onarchive={today > 1 ? () => (dialog = 'archive') : undefined}
           guesses={game.companyGuesses.map((id) => companyById(id))}
           {result}
           onstats={() => (dialog = 'stats')}
@@ -175,8 +207,18 @@
   <HelpDialog onclose={closeDialog} />
 {:else if dialog === 'stats'}
   <StatsDialog
-    stats={computeStats(loadResults(store), number)}
-    today={game.phase === 'done' && result.companySolved ? result.guessesUsed : null}
+    stats={computeStats(loadResults(store), today)}
+    today={mode === 'daily' && game.phase === 'done' && result.companySolved
+      ? result.guessesUsed
+      : null}
+    onclose={closeDialog}
+  />
+{:else if dialog === 'archive'}
+  <Archive
+    {today}
+    current={number}
+    results={{ ...loadPracticeResults(store), ...loadResults(store) }}
+    onpick={(n) => play(n)}
     onclose={closeDialog}
   />
 {/if}
@@ -267,8 +309,34 @@
       display: none;
     }
   }
-  .bar .icon:last-child {
+  .right {
     justify-self: end;
+    display: flex;
+    gap: 2px;
+  }
+  /* Shown while playing a past puzzle from the archive. */
+  .practice {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    padding: 9px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 4px 14px;
+    background: #eef1fa;
+    border-bottom: 1px solid #dfe4f3;
+    font-size: 0.875rem;
+    text-align: center;
+  }
+  .practice button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font-weight: 700;
+    text-decoration: underline;
   }
   .logo {
     margin: 0;

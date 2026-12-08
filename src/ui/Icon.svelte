@@ -1,7 +1,7 @@
 <script lang="ts">
   // Line icons used by the header and buttons. Decorative: the button around them carries the label.
   interface Props {
-    name: 'help' | 'stats' | 'share' | 'close' | 'check';
+    name: 'help' | 'stats' | 'share' | 'close' | 'check' | 'calendar' | 'left' | 'right';
     size?: number;
   }
   let { name, size = 22 }: Props = $props();
@@ -26,6 +26,13 @@
     <path d="M5 20V12M12 20V5M19 20v-5" />
   {:else if name === 'share'}
     <path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" />
+  {:else if name === 'calendar'}
+    <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+    <path d="M3.5 10h17M8 3v4M16 3v4" />
+  {:else if name === 'left'}
+    <path d="m15 6-6 6 6 6" />
+  {:else if name === 'right'}
+    <path d="m9 6 6 6-6 6" />
   {:else if name === 'close'}
     <path d="M6 6l12 12M18 6 6 18" />
   {:else}

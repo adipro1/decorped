@@ -4,7 +4,9 @@ import {
   computeStats,
   forgetGame,
   loadGame,
+  loadPracticeResults,
   loadResults,
+  recordPracticeResult,
   recordResult,
   saveGame,
 } from '../src/share/stats';
@@ -29,6 +31,10 @@ const result = (
 });
 
 describe('shareText', () => {
+  it('labels a practice game', () => {
+    expect(shareText(result(3), undefined, true).split('\n')[0]).toBe('Decorped #3 (practice)');
+  });
+
   it('matches the agreed format', () => {
     expect(shareText(result(12))).toBe('Decorped #12\nMeaning: ✅\nCompany: 🟥🟥🟩 3/6');
   });
@@ -52,6 +58,23 @@ describe('stats', () => {
     recordResult(store, result(1, true, 2));
     recordResult(store, result(1, false, 6));
     expect(loadResults(store)[1]?.guessesUsed).toBe(2);
+  });
+
+  it('keeps practice games out of daily results and stats', () => {
+    const store = memoryStore();
+    const game = {
+      puzzleNumber: 2,
+      phase: 'done' as const,
+      meaningGuess: 0,
+      companyGuesses: ['a'],
+    };
+    saveGame(store, game, 'practice');
+    recordPracticeResult(store, result(2, true, 1));
+    expect(loadGame(store, 2)).toBeNull();
+    expect(loadGame(store, 2, 'practice')).toEqual(game);
+    expect(loadResults(store)).toEqual({});
+    expect(loadPracticeResults(store)[2]?.guessesUsed).toBe(1);
+    expect(computeStats(loadResults(store), 5).played).toBe(0);
   });
 
   it('forgets one puzzle so it can be played again', () => {
