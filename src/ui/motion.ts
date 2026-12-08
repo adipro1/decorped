@@ -6,6 +6,9 @@ export function prefersReducedMotion(): boolean {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+/** Delay between the tiles of one guess row as they flip in. */
+export const FLIP_STAGGER = 110;
+
 interface Options {
   delay?: number;
   duration?: number;
@@ -25,18 +28,18 @@ export function rise(
   };
 }
 
-/** Flips a hint tile into view, like a card turning over. */
+/** Flips a hint tile into view, like a card turning over toward the player. */
 export function flip(
   _node: Element,
-  { delay = 0, duration = 460 }: Options = {},
+  { delay = 0, duration = 520 }: Options = {},
 ): TransitionConfig {
   if (prefersReducedMotion()) return { duration: 0 };
   return {
     delay,
     duration,
     easing: cubicOut,
-    css: (t, u) =>
-      `opacity:${Math.min(1, t * 2.5)};transform:perspective(500px) rotateX(${u * -92}deg)`,
+    // Starts edge-on (invisible), so no fade is needed; a little lift sells the turn.
+    css: (t, u) => `transform:perspective(700px) rotateX(${u * -90}deg) scale(${0.96 + 0.04 * t})`,
   };
 }
 
