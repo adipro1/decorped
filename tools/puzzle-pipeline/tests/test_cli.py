@@ -93,3 +93,14 @@ def test_results_beyond_max_new_stay_available(repo, document):
     kept, _ = cli.build_all(builder, [document, second], max_new=1)
     assert len(kept) == 1
     assert builder.content.proposed == {kept[0].puzzle["sourceUrl"]}
+
+
+def test_a_failing_source_is_skipped(monkeypatch, document):
+    def refused(*args):
+        raise cli.requests.HTTPError("403 Client Error: Forbidden")
+
+    monkeypatch.setattr(cli.edgar, "fetch", refused)
+    monkeypatch.setattr(cli.rss, "fetch", lambda brands, start, end: [document])
+    config = cli.load_config(PIPELINE_DIR / "brands.toml", PIPELINE_DIR.parent.parent)
+    args = cli.parse_args(["suggest", "--sources", "edgar,rss"])
+    assert cli.fetch_documents(args, config) == [document]

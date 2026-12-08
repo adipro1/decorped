@@ -27,6 +27,13 @@ was skipped.
 The repository variable `PIPELINE_USER_AGENT` is missing or has no email address in it. See
 [setup](setup.md#1-a-contact-for-the-sec). Locally, export the variable before running.
 
+## "Skipping source edgar: 403 Client Error: Forbidden"
+
+The SEC refused the request because of the value of `PIPELINE_USER_AGENT`. The SEC accepts only a
+name and an email address, such as `Decorped puzzle pipeline your-name@example.com`, and refuses a
+value that contains a web address. Edit the variable under **Settings → Secrets and variables →
+Actions → Variables**. The run still finishes with suggestions from the other sources.
+
 ## "No SEC CIK for ticker …"
 
 The SEC's ticker list no longer has that ticker, usually because the company was bought, merged or
