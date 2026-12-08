@@ -3,6 +3,7 @@
   import type { Company, GameState } from '../shared/types';
   import {
     IS_DEMO_CONTENT,
+    PUZZLES,
     answerMeaning,
     companyById,
     guessCompany,
@@ -11,7 +12,14 @@
     puzzleNumberFor,
     resultFor,
   } from '../game';
-  import { computeStats, loadGame, loadResults, recordResult, saveGame } from '../share/stats';
+  import {
+    computeStats,
+    forgetGame,
+    loadGame,
+    loadResults,
+    recordResult,
+    saveGame,
+  } from '../share/stats';
   import { browserStore, readJson, writeJson } from '../share/storage';
   import CompanyRound from './CompanyRound.svelte';
   import EndScreen from './EndScreen.svelte';
@@ -27,8 +35,10 @@
   const store = browserStore();
   // Before launch day there is no puzzle yet, so show #1 as a preview.
   const today = Math.max(1, puzzleNumberFor(new Date()));
-  const puzzle = puzzleFor(today);
-  const answer = companyById(puzzle.companyId);
+  // Demo builds let developers switch puzzles and replay; real builds always play today's.
+  let number = $state(today);
+  const puzzle = $derived(puzzleFor(number));
+  const answer = $derived(companyById(puzzle.companyId));
 
   // $state.raw: the engine returns a new state object on every move, so no deep reactivity is needed.
   let game: GameState = $state.raw(loadGame(store, today) ?? newGame(today));
@@ -68,6 +78,13 @@
     update(next);
   }
 
+  function play(n: number, fresh = false): void {
+    if (fresh) forgetGame(store, n);
+    held = null;
+    number = n;
+    game = loadGame(store, n) ?? newGame(n);
+  }
+
   function showToast(message: string): void {
     toast = message;
     setTimeout(() => (toast = ''), 1800);
@@ -80,7 +97,18 @@
 </script>
 
 {#if IS_DEMO_CONTENT}
-  <p class="demo" role="note">Demo puzzles: placeholder text, not real quotes.</p>
+  <div class="demo" role="note">
+    <span>Demo puzzles: placeholder text, not real quotes.</span>
+    <span class="dev">
+      Puzzle
+      {#each PUZZLES.map((_v, i) => i + 1) as n (n)}
+        <button type="button" aria-pressed={number === n} onclick={() => play(n)}>
+          {n}
+        </button>
+      {/each}
+      <button type="button" onclick={() => play(number, true)}>Play again</button>
+    </span>
+  </div>
 {/if}
 
 <header class="bar">
@@ -126,7 +154,7 @@
   <HelpDialog onclose={closeDialog} />
 {:else if dialog === 'stats'}
   <StatsDialog
-    stats={computeStats(loadResults(store), today)}
+    stats={computeStats(loadResults(store), number)}
     today={game.phase === 'done' && result.companySolved ? result.guessesUsed : null}
     onclose={closeDialog}
   />
@@ -146,6 +174,32 @@
     color: var(--muted);
     font-size: 0.8125rem;
     text-align: center;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 4px 16px;
+  }
+  .dev {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .dev button {
+    min-width: 28px;
+    height: 26px;
+    padding: 0 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .dev button[aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
   }
   .bar {
     position: relative;

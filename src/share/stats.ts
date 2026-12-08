@@ -77,6 +77,13 @@ export function loadGame(store: KeyValueStore | null, puzzleNumber: number): Gam
   return readJson<GameState>(store, `game:${puzzleNumber}`);
 }
 
+/** Demo builds only: forgets one puzzle's saved game and result so it can be played again. */
+export function forgetGame(store: KeyValueStore | null, puzzleNumber: number): void {
+  const kept = Object.entries(loadResults(store)).filter(([n]) => Number(n) !== puzzleNumber);
+  writeJson(store, 'results', Object.fromEntries(kept));
+  writeJson(store, `game:${puzzleNumber}`, null);
+}
+
 export function saveGame(store: KeyValueStore | null, state: GameState): void {
   writeJson(store, `game:${state.puzzleNumber}`, state);
 }
