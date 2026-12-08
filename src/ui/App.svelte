@@ -134,7 +134,7 @@
   <button type="button" class="icon" aria-label="How to play" onclick={() => (dialog = 'help')}>
     <Icon name="help" />
   </button>
-  <span class="logo">Decorped</span>
+  <h1 class="logo">Decorped</h1>
   <button type="button" class="icon" aria-label="Statistics" onclick={() => (dialog = 'stats')}>
     <Icon name="stats" />
   </button>
@@ -271,6 +271,7 @@
     justify-self: end;
   }
   .logo {
+    margin: 0;
     font-family: var(--serif);
     font-size: 1.75rem;
     font-weight: 500;

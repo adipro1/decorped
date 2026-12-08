@@ -65,6 +65,9 @@
   );
 </script>
 
+<!-- Screen readers hear each new guess's result; the rows themselves are read on demand. -->
+<p class="sr-only" aria-live="polite">{rows.at(-1)?.label ?? ''}</p>
+
 {#if rows.length > 0}
   <div class="grid heads" aria-hidden="true">
     <span class="nm"></span><span>Industry</span><span>Country</span><span>Founded</span><span>
@@ -136,7 +139,6 @@
   .tile small {
     font-size: 0.78rem;
     font-weight: 600;
-    opacity: 0.85;
   }
   .miss {
     background: var(--miss);

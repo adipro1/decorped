@@ -40,6 +40,12 @@
   });
   let showText = $state(false);
 
+  // The game screen this replaces is gone, so move keyboard and screen-reader focus to the result.
+  let heading = $state<HTMLHeadingElement>();
+  $effect(() => {
+    heading?.focus({ preventScroll: true });
+  });
+
   async function share(): Promise<void> {
     // Phones get the system share sheet; computers copy to the clipboard.
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
@@ -65,7 +71,7 @@
       ? `Puzzle ${result.puzzleNumber}: found in ${result.guessesUsed} of ${MAX_COMPANY_GUESSES}`
       : `Puzzle ${result.puzzleNumber}: out of guesses`}
   </p>
-  <h1 in:rise={{ delay: 80 }}>{answer.name}</h1>
+  <h2 bind:this={heading} tabindex="-1" in:rise={{ delay: 80 }}>{answer.name}</h2>
   <p class="sub" in:rise={{ delay: 160 }}>said it, and it meant <b>{meaning.toLowerCase()}</b>.</p>
 
   <figure in:rise={{ delay: 260 }}>
@@ -140,7 +146,8 @@
     font-weight: 600;
     color: var(--muted);
   }
-  h1 {
+  h2 {
+    outline: none;
     margin: 10px 0 0;
     font-family: var(--serif);
     font-weight: 500;
