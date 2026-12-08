@@ -326,3 +326,93 @@ products = ["Venmo"]
 name = "Robinhood"
 industry = "finance"
 ticker = "HOOD"
+
+# Companies based outside the US. Those with a ticker file their press releases with the SEC as
+# 6-K exhibits (Shopify and Logitech as 8-K); the others are watched through their newsroom feeds.
+
+[[brand]]
+name = "Samsung"
+industry = "tech"
+aliases = ["Samsung Electronics"]
+products = ["Galaxy", "Galaxy Buds", "Galaxy Watch", "SmartThings", "Harman"]
+feeds = ["https://news.samsung.com/global/feed"]
+
+[[brand]]
+name = "Arm"
+industry = "tech"
+ticker = "ARM"
+aliases = ["Arm Holdings"]
+products = ["Cortex", "Neoverse", "Mali"]
+feeds = ["https://newsroom.arm.com/feed"]
+
+[[brand]]
+name = "Shopify"
+industry = "tech"
+ticker = "SHOP"
+products = ["Shop Pay", "Shop app"]
+
+[[brand]]
+name = "Logitech"
+industry = "tech"
+ticker = "LOGI"
+aliases = ["Logi"]
+products = ["Logitech G", "Astro", "Blue Microphones", "Ultimate Ears"]
+
+[[brand]]
+name = "Nokia"
+industry = "telecom"
+ticker = "NOK"
+
+[[brand]]
+name = "NetEase"
+industry = "gaming"
+ticker = "NTES"
+products = ["NetEase Games", "Marvel Rivals", "Once Human", "Youdao", "NetEase Cloud Music"]
+
+[[brand]]
+name = "Alibaba"
+industry = "retail"
+ticker = "BABA"
+aliases = ["Alibaba Group"]
+products = ["AliExpress", "Taobao", "Tmall", "Alipay", "Qwen", "Lazada"]
+
+[[brand]]
+name = "H&M"
+industry = "fashion"
+aliases = ["H&M Group", "Hennes & Mauritz"]
+products = ["COS", "Weekday", "Monki", "& Other Stories", "Arket"]
+feeds = ["https://hmgroup.com/feed/"]
+
+[[brand]]
+name = "Canada Goose"
+industry = "fashion"
+ticker = "GOOS"
+
+[[brand]]
+name = "Toyota"
+industry = "automotive"
+ticker = "TM"
+aliases = ["Toyota Motor"]
+products = ["Lexus", "Prius", "Corolla", "Camry", "RAV4", "GR86", "Daihatsu"]
+feeds = ["https://pressroom.toyota.com/feed/"]
+
+[[brand]]
+name = "Honda"
+industry = "automotive"
+ticker = "HMC"
+aliases = ["Honda Motor", "American Honda"]
+products = ["Acura", "Civic", "Accord", "CR-V", "HondaJet"]
+feeds = ["https://hondanews.com/en-US/rss"]
+
+[[brand]]
+name = "Nissan"
+industry = "automotive"
+aliases = ["Nissan Motor"]
+products = ["Infiniti", "Leaf", "Ariya", "GT-R", "Qashqai", "Micra"]
+feeds = ["https://global.nissannews.com/en/rss"]
+
+[[brand]]
+name = "Ferrari"
+industry = "automotive"
+ticker = "RACE"
+products = ["Scuderia Ferrari", "Purosangue", "Roma", "SF90"]
