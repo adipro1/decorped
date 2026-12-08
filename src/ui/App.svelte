@@ -44,9 +44,13 @@
   let game: GameState = $state.raw(loadGame(store, today) ?? newGame(today));
   // Keeps the previous screen up for a moment so the player sees the result of their last move.
   let held: GameState['phase'] | null = $state(null);
-  let dialog: 'help' | 'stats' | null = $state(
-    readJson<boolean>(store, 'seenHelp') ? null : 'help',
-  );
+  let dialog: 'help' | 'stats' | null = $state(null);
+  // First visit: let the page appear before the help sheet slides over it.
+  $effect(() => {
+    if (readJson<boolean>(store, 'seenHelp')) return;
+    const timer = setTimeout(() => (dialog ??= 'help'), prefersReducedMotion() ? 100 : 450);
+    return () => clearTimeout(timer);
+  });
   let toast = $state('');
 
   const view = $derived(held ?? game.phase);
