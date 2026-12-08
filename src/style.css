@@ -83,6 +83,20 @@ body {
     right: 0;
     width: var(--stripe);
     background: var(--accent);
+    transform-origin: right;
+  }
+  body::before {
+    transform-origin: left;
+  }
+  /* Win (App.svelte adds .celebrate): the stripes swell once, gently, in time with the row's hop. */
+  .celebrate body::before,
+  .celebrate body::after {
+    animation: swell 0.9s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+}
+@keyframes swell {
+  35% {
+    transform: scaleX(1.35);
   }
 }
 button {

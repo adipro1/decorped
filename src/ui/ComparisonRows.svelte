@@ -3,7 +3,7 @@
   import type { Company, Comparison } from '../shared/types';
   import { compareCompanies } from '../game';
   import { BAND_SHORT, INDUSTRY_LABELS, countryName } from './format';
-  import { flip } from './motion';
+  import { FLIP_STAGGER, flip } from './motion';
 
   interface Props {
     guesses: readonly Company[];
@@ -76,7 +76,13 @@
       <li class="grid" class:correct={row.c.correct} aria-label={row.label}>
         <span class="nm" aria-hidden="true">{row.guess.name}</span>
         {#each row.tiles as tile, i (i)}
-          <span class="tile {tile.kind}" aria-hidden="true" in:flip={{ delay: i * 120 }}>
+          <!-- |global: the row is new, not this inner list, so the flip must not be skipped. -->
+          <span
+            class="tile {tile.kind}"
+            style:--i={i}
+            aria-hidden="true"
+            in:flip|global={{ delay: i * FLIP_STAGGER }}
+          >
             <b>{tile.value}</b><small>{tile.note}</small>
           </span>
         {/each}
@@ -143,6 +149,24 @@
   .dir {
     background: var(--dir);
     color: var(--ink);
+  }
+  /* Win: once the last tile has flipped, the row hops tile by tile. */
+  .correct .tile {
+    animation: hop 0.42s cubic-bezier(0.3, 0, 0.3, 1) calc(var(--win-at) + var(--i) * 70ms);
+    --win-at: 860ms;
+  }
+  @keyframes hop {
+    40% {
+      transform: translateY(-10px);
+    }
+    70% {
+      transform: translateY(1px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .correct .tile {
+      animation: none;
+    }
   }
   @media (max-width: 560px) {
     .grid {

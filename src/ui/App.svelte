@@ -77,10 +77,25 @@
 
   function onguess(company: Company): void {
     const next = guessCompany(game, puzzle, company.id);
-    // Let the last row of tiles flip before the end screen appears.
-    if (next.phase === 'done') hold('company', 1500);
+    // Let the last row of tiles flip (and celebrate a win) before the end screen appears.
+    if (next.phase === 'done') {
+      const won = resultFor(next, puzzle).companySolved;
+      hold('company', won ? 1900 : 1500);
+      if (won) celebrate();
+    }
     update(next);
   }
+
+  /** Win: the side stripes (or, on phones, a line under the header) pulse once, in time with the row's hop. */
+  let celebrating = $state(false);
+  function celebrate(): void {
+    if (prefersReducedMotion()) return;
+    setTimeout(() => (celebrating = true), 820);
+    setTimeout(() => (celebrating = false), 1800);
+  }
+  $effect(() => {
+    document.documentElement.classList.toggle('celebrate', celebrating);
+  });
 
   function play(n: number, fresh = false): void {
     if (fresh) forgetGame(store, n);
@@ -124,6 +139,7 @@
     <Icon name="stats" />
   </button>
 </header>
+{#if celebrating}<i class="sweep" aria-hidden="true"></i>{/if}
 
 <main class="col">
   {#key view}
@@ -216,6 +232,40 @@
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
     border-bottom: 1px solid var(--line);
+  }
+  /* Phones have no side stripes, so a win draws the three colours once under the header. */
+  .sweep {
+    display: block;
+    position: relative;
+    z-index: 1;
+    height: 3px;
+    margin-top: -3px;
+    background: linear-gradient(
+      90deg,
+      var(--match) 0 33.3%,
+      var(--dir) 33.3% 66.6%,
+      var(--accent) 66.6%
+    );
+    transform-origin: left;
+    animation: sweep 0.95s cubic-bezier(0.3, 0, 0.2, 1) both;
+  }
+  @keyframes sweep {
+    0% {
+      transform: scaleX(0);
+    }
+    45% {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+    100% {
+      transform: scaleX(1);
+      opacity: 0;
+    }
+  }
+  @media (min-width: 768px) {
+    .sweep {
+      display: none;
+    }
   }
   .bar .icon:last-child {
     justify-self: end;
