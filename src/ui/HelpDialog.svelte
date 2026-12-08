@@ -79,7 +79,7 @@
   }
   .match {
     background: var(--match);
-    color: #fff;
+    color: var(--match-ink);
   }
   .key {
     margin: 10px 0 0;

@@ -138,7 +138,7 @@
   }
   .match {
     background: var(--match);
-    color: #fff;
+    color: var(--match-ink);
   }
   .dir {
     background: var(--dir);

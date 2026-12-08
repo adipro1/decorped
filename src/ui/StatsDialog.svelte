@@ -126,6 +126,6 @@
   }
   .bar.today {
     background: var(--match);
-    color: #fff;
+    color: var(--match-ink);
   }
 </style>
