@@ -26,8 +26,14 @@ in exactly the language the game decodes, so EDGAR is the pipeline's best source
 
 EDGAR needs no account, key or token. Its one rule for programs is that every request names who
 sends it, with an email address, so the SEC can reach the owner of a program that sends too many
-requests. The pipeline sends the value of `PIPELINE_USER_AGENT` with each request for that purpose.
-Without an email address in it, the SEC refuses the requests, so the pipeline skips EDGAR.
+requests. The pipeline sends the value of `PIPELINE_USER_AGENT` with each request to the SEC for
+that purpose, and to no other site: every other site gets only the name "Decorped puzzle pipeline"
+and the repository URL. Without an email address in the value, the SEC refuses the requests, so the
+pipeline skips EDGAR.
+
+Any address that someone reads works; it need not be personal. A separate address or an alias for
+the project keeps a private inbox out of it. The SEC writes only when a program sends too many
+requests, which the pipeline's pacing prevents.
 
 ### Steps
 
