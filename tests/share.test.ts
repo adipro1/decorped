@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { shareText } from '../src/share/shareText';
-import { computeStats, loadGame, loadResults, recordResult, saveGame } from '../src/share/stats';
+import {
+  computeStats,
+  forgetGame,
+  loadGame,
+  loadResults,
+  recordResult,
+  saveGame,
+} from '../src/share/stats';
 import type { KeyValueStore } from '../src/share/storage';
 import type { GameResult } from '../src/shared/types';
 
@@ -45,6 +52,18 @@ describe('stats', () => {
     recordResult(store, result(1, true, 2));
     recordResult(store, result(1, false, 6));
     expect(loadResults(store)[1]?.guessesUsed).toBe(2);
+  });
+
+  it('forgets one puzzle so it can be played again', () => {
+    const store = memoryStore();
+    recordResult(store, result(1, true, 2));
+    recordResult(store, result(2, true, 4));
+    saveGame(store, { puzzleNumber: 1, phase: 'done', meaningGuess: 0, companyGuesses: ['a'] });
+    forgetGame(store, 1);
+    expect(loadGame(store, 1)).toBeNull();
+    expect(Object.keys(loadResults(store))).toEqual(['2']);
+    recordResult(store, result(1, false, 6));
+    expect(loadResults(store)[1]?.guessesUsed).toBe(6);
   });
 
   it('saves and loads a game in progress', () => {
