@@ -67,3 +67,20 @@ export function grow(
     css: (t) => `transform:scaleX(${t});transform-origin:left`,
   };
 }
+
+/**
+ * Slides a week of the archive in from the side it's coming from (dir 1 = later week, -1 = earlier),
+ * or out toward the other side. Quick, so paging through weeks never feels slow.
+ */
+export function slideWeek(
+  _node: Element,
+  { dir = 1, out = false }: { dir?: number; out?: boolean } = {},
+): TransitionConfig {
+  if (prefersReducedMotion()) return { duration: 0 };
+  const from = (out ? -dir : dir) * 32;
+  return {
+    duration: out ? 150 : 220,
+    easing: cubicOut,
+    css: (t, u) => `opacity:${t};transform:translateX(${u * from}px)`,
+  };
+}

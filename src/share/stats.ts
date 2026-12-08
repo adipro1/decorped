@@ -73,17 +73,46 @@ export function computeStats(results: ResultsByPuzzle, todayNumber: number): Sta
   };
 }
 
-export function loadGame(store: KeyValueStore | null, puzzleNumber: number): GameState | null {
-  return readJson<GameState>(store, `game:${puzzleNumber}`);
+/** Daily games count for stats and streaks; practice games (past puzzles from the archive) are kept apart. */
+export type Mode = 'daily' | 'practice';
+
+const gameKey = (puzzleNumber: number, mode: Mode): string =>
+  mode === 'practice' ? `practice:${puzzleNumber}` : `game:${puzzleNumber}`;
+
+export function loadGame(
+  store: KeyValueStore | null,
+  puzzleNumber: number,
+  mode: Mode = 'daily',
+): GameState | null {
+  return readJson<GameState>(store, gameKey(puzzleNumber, mode));
 }
 
-/** Demo builds only: forgets one puzzle's saved game and result so it can be played again. */
+/** Finished practice games, by puzzle number. Never read by computeStats. */
+export function loadPracticeResults(store: KeyValueStore | null): ResultsByPuzzle {
+  return readJson<ResultsByPuzzle>(store, 'practiceResults') ?? {};
+}
+
+/** Records a finished practice game. Like daily results, the first result for a puzzle is kept. */
+export function recordPracticeResult(store: KeyValueStore | null, result: GameResult): void {
+  const results = loadPracticeResults(store);
+  if (results[result.puzzleNumber]) return;
+  writeJson(store, 'practiceResults', { ...results, [result.puzzleNumber]: result });
+}
+
+/** Demo builds only: forgets one puzzle's saved games and results (daily and practice) so it can be played again. */
 export function forgetGame(store: KeyValueStore | null, puzzleNumber: number): void {
-  const kept = Object.entries(loadResults(store)).filter(([n]) => Number(n) !== puzzleNumber);
-  writeJson(store, 'results', Object.fromEntries(kept));
-  writeJson(store, `game:${puzzleNumber}`, null);
+  const without = (results: ResultsByPuzzle): ResultsByPuzzle =>
+    Object.fromEntries(Object.entries(results).filter(([n]) => Number(n) !== puzzleNumber));
+  writeJson(store, 'results', without(loadResults(store)));
+  writeJson(store, 'practiceResults', without(loadPracticeResults(store)));
+  writeJson(store, gameKey(puzzleNumber, 'daily'), null);
+  writeJson(store, gameKey(puzzleNumber, 'practice'), null);
 }
 
-export function saveGame(store: KeyValueStore | null, state: GameState): void {
-  writeJson(store, `game:${state.puzzleNumber}`, state);
+export function saveGame(
+  store: KeyValueStore | null,
+  state: GameState,
+  mode: Mode = 'daily',
+): void {
+  writeJson(store, gameKey(state.puzzleNumber, mode), state);
 }

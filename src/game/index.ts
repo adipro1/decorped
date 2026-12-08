@@ -7,3 +7,12 @@ export { newGame, answerMeaning, guessCompany, missCount } from './state';
 export { visibleRevealSteps } from './reveal';
 export { resultFor } from './score';
 export { PUZZLES, COMPANIES, IS_DEMO_CONTENT, companyById } from './content';
+export {
+  DAYS_PER_WEEK,
+  archiveWeek,
+  practiceFromQuery,
+  puzzleDate,
+  weekHasStarted,
+  weekOf,
+} from './archive';
+export type { ArchiveDay, DayStatus } from './archive';

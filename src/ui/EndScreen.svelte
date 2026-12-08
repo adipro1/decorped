@@ -16,10 +16,33 @@
     result: GameResult;
     onstats: () => void;
     ontoast: (message: string) => void;
+    /** A past puzzle played from the archive: no countdown, and a way back to today. */
+    practice?: boolean;
+    onback?: () => void;
+    /** Today's game only: opens the archive ("Missed a day?"). */
+    onarchive?: (() => void) | undefined;
   }
-  let { puzzle, answer, guesses, result, onstats, ontoast }: Props = $props();
+  let {
+    puzzle,
+    answer,
+    guesses,
+    result,
+    onstats,
+    ontoast,
+    practice = false,
+    onback,
+    onarchive,
+  }: Props = $props();
 
-  const text = $derived(shareText(result, location.origin + import.meta.env.BASE_URL));
+  const text = $derived(
+    shareText(
+      result,
+      location.origin +
+        import.meta.env.BASE_URL +
+        (practice ? `?puzzle=${result.puzzleNumber}` : ''),
+      practice,
+    ),
+  );
   const meaning = $derived(puzzle.meaningOptions[puzzle.correctMeaning] ?? '');
   const replay = $derived(guesses.map((g) => hintKinds(compareCompanies(g, answer))));
   const score = $derived(
@@ -67,7 +90,7 @@
 
 <section class="end">
   <p class="kick" in:rise>
-    {result.companySolved
+    {practice ? 'Practice · ' : ''}{result.companySolved
       ? `Puzzle ${result.puzzleNumber}: found in ${result.guessesUsed} of ${MAX_COMPANY_GUESSES}`
       : `Puzzle ${result.puzzleNumber}: out of guesses`}
   </p>
@@ -117,20 +140,33 @@
     <button type="button" class="primary" onclick={share}>
       <Icon name="share" size={20} />Share result
     </button>
-    <button type="button" class="secondary" onclick={onstats}>See stats</button>
+    {#if practice}
+      <button type="button" class="secondary" onclick={onback}>Back to today</button>
+    {:else}
+      <button type="button" class="secondary" onclick={onstats}>See stats</button>
+    {/if}
   </div>
   {#if showText}
     <textarea class="share-text" readonly rows="4" aria-label="Share text">{text}</textarea>
   {/if}
-  <p class="next" in:rise={{ delay: 480 }}>
-    {#if left > 1000}
-      Next puzzle in <b>{formatCountdown(left)}</b>
-    {:else}
-      A new puzzle is ready. <button type="button" class="link" onclick={() => location.reload()}>
-        Play it
-      </button>
+  {#if !practice}
+    <p class="next" in:rise={{ delay: 480 }}>
+      {#if left > 1000}
+        Next puzzle in <b>{formatCountdown(left)}</b>
+      {:else}
+        A new puzzle is ready. <button type="button" class="link" onclick={() => location.reload()}>
+          Play it
+        </button>
+      {/if}
+    </p>
+    {#if onarchive}
+      <p class="more" in:rise={{ delay: 520 }}>
+        Missed a day? <button type="button" class="link" onclick={onarchive}>
+          Play past puzzles
+        </button>
+      </p>
     {/if}
-  </p>
+  {/if}
 </section>
 
 <style>
@@ -247,6 +283,11 @@
   }
   .cell.dir {
     background: var(--dir);
+  }
+  .more {
+    margin: 12px 0 0;
+    font-size: 0.9375rem;
+    color: var(--muted);
   }
   .actions {
     display: flex;
