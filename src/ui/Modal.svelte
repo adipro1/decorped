@@ -96,9 +96,9 @@
     letter-spacing: -0.01em;
   }
   .x {
-    width: 40px;
-    height: 40px;
-    margin-right: -8px;
+    width: 44px;
+    height: 44px;
+    margin-right: -10px;
     border: 0;
     border-radius: 10px;
     background: transparent;

@@ -263,6 +263,18 @@
     border-radius: 13px;
     pointer-events: none;
   }
+  /* The smallest phones: tighter tiles so the date numbers keep their size. */
+  @media (max-width: 360px) {
+    .week {
+      gap: 4px;
+    }
+    .day small {
+      font-size: 0.64rem;
+    }
+    .day b {
+      font-size: 1.125rem;
+    }
+  }
   .legend {
     list-style: none;
     margin: 16px 0 0;

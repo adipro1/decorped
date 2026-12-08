@@ -3,6 +3,7 @@
   import type { Company, Comparison } from '../shared/types';
   import { compareCompanies } from '../game';
   import { BAND_SHORT, INDUSTRY_LABELS, countryName } from './format';
+  import { untrack } from 'svelte';
   import { FLIP_STAGGER, flip } from './motion';
 
   interface Props {
@@ -57,6 +58,22 @@
     return `${guess.name}: not it. The answer has ${parts.join(', ')}.`;
   }
 
+  let list = $state<HTMLUListElement>();
+  let shown = untrack(() => guesses.length);
+
+  $effect(() => {
+    // A new guess: bring its row into view (on a phone it can land below the fold).
+    const count = rows.length;
+    if (count > shown && list?.lastElementChild) {
+      const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      list.lastElementChild.scrollIntoView({
+        block: 'nearest',
+        behavior: smooth ? 'smooth' : 'auto',
+      });
+    }
+    shown = count;
+  });
+
   const rows = $derived(
     guesses.map((guess) => {
       const c = compareCompanies(guess, answer);
@@ -74,7 +91,7 @@
       Staff
     </span>
   </div>
-  <ul class="rows" aria-label="Your guesses">
+  <ul class="rows" aria-label="Your guesses" bind:this={list}>
     {#each rows as row (row.guess.id)}
       <li class="grid" class:correct={row.c.correct} aria-label={row.label}>
         <span class="nm" aria-hidden="true">{row.guess.name}</span>

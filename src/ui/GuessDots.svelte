@@ -1,6 +1,7 @@
 <script lang="ts">
   // Guesses left: six dots that fill as guesses are used.
   import { MAX_COMPANY_GUESSES } from '../shared/types';
+  import { countOf } from './format';
 
   interface Props {
     used: number;
@@ -13,7 +14,7 @@
   {#each Array.from({ length: MAX_COMPANY_GUESSES }, (_v, i) => i) as i (i)}
     <i class:used={i < used} aria-hidden="true"></i>
   {/each}
-  <span>{left} {left === 1 ? 'guess' : 'guesses'} left</span>
+  <span>{countOf(left, 'guess', 'guesses')} left</span>
 </p>
 
 <style>

@@ -15,6 +15,34 @@
   let active = $state(0);
   let open = $state(false);
   let input = $state<HTMLInputElement>();
+  let list = $state<HTMLUListElement>();
+  /** True while typing on a touch screen: the on-screen keyboard is up and covers the lower part of the page. */
+  let typing = $state(false);
+
+  const touch = (): boolean => matchMedia('(pointer: coarse)').matches;
+
+  /** Scrolls just enough that the input and its suggestions sit above the on-screen keyboard. */
+  function keepAboveKeyboard(): void {
+    const view = window.visualViewport;
+    if (!typing || !view || !input) return;
+    const top = input.getBoundingClientRect().top - view.offsetTop;
+    const bottom = (list ?? input).getBoundingClientRect().bottom - view.offsetTop;
+    const by = Math.min(bottom - view.height + 12, top - 12);
+    if (by > 0) window.scrollBy({ top: by, behavior: 'smooth' });
+  }
+
+  $effect(() => {
+    const view = window.visualViewport;
+    if (!typing || !view) return;
+    view.addEventListener('resize', keepAboveKeyboard);
+    return () => view.removeEventListener('resize', keepAboveKeyboard);
+  });
+
+  $effect(() => {
+    // Re-check when the list appears or changes length.
+    void [showList, matches.length];
+    if (typing) requestAnimationFrame(keepAboveKeyboard);
+  });
 
   const matches = $derived(
     searchCompanies(query)
@@ -33,7 +61,9 @@
     query = '';
     active = 0;
     open = false;
-    input?.focus();
+    // On a touch screen, close the keyboard so the result of the guess is visible.
+    if (touch()) input?.blur();
+    else input?.focus();
     onpick(company);
   }
 
@@ -63,7 +93,7 @@
   }
 </script>
 
-<div class="combo">
+<div class="combo" class:typing>
   <input
     bind:this={input}
     bind:value={query}
@@ -72,8 +102,14 @@
       open = true;
       active = 0;
     }}
-    onfocus={() => (open = true)}
-    onblur={() => (open = false)}
+    onfocus={() => {
+      open = true;
+      typing = touch();
+    }}
+    onblur={() => {
+      open = false;
+      typing = false;
+    }}
     {disabled}
     type="text"
     role="combobox"
@@ -90,6 +126,7 @@
   />
   {#if showList}
     <ul
+      bind:this={list}
       id="company-list"
       role="listbox"
       aria-label="Matching companies"
@@ -122,6 +159,10 @@
 <style>
   .combo {
     position: relative;
+  }
+  /* Room below, so the page can scroll the input up above the on-screen keyboard. */
+  .combo.typing {
+    margin-bottom: 50vh;
   }
   input {
     width: 100%;

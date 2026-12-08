@@ -2,6 +2,7 @@
   // Stats dialog: games played, how often the company was found, streaks and the guess distribution.
   import type { Stats } from '../share/stats';
   import Modal from './Modal.svelte';
+  import { countOf } from './format';
   import { grow } from './motion';
 
   interface Props {
@@ -31,7 +32,9 @@
       </div>
     {/each}
   </dl>
-  <p class="meaning">Meaning right in {stats.meaningCorrect} of {stats.played} games</p>
+  <p class="meaning">
+    Meaning right in {stats.meaningCorrect} of {countOf(stats.played, 'game')}
+  </p>
   <h3>Company found in</h3>
   {#if stats.wins === 0}
     <p class="empty">Find a company to start your chart.</p>
