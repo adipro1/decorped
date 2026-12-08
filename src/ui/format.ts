@@ -1,5 +1,5 @@
 // Pure display helpers for the UI: hidden-name masking, countdown text and short labels for company facts.
-import type { EmployeesBand, Industry } from '../shared/types';
+import type { Comparison, EmployeesBand, Industry } from '../shared/types';
 
 export interface TextPart {
   text: string;
@@ -68,4 +68,13 @@ export function countryName(code: string): string {
   } catch {
     return code;
   }
+}
+
+/** Hint colour of each tile in a guess row (industry, country, founded, size), as the board shows it. */
+export type HintKind = 'match' | 'miss' | 'dir';
+
+export function hintKinds(c: Comparison): HintKind[] {
+  const same = (v: 'match' | 'miss'): HintKind => (v === 'match' ? 'match' : 'miss');
+  const toward = (v: string): HintKind => (v === 'match' ? 'match' : 'dir');
+  return [same(c.industry), same(c.country), toward(c.founded), toward(c.size)];
 }

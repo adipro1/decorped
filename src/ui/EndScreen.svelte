@@ -2,25 +2,28 @@
   // End screen: the company, what it really meant, the full quote with its source, share button and next-puzzle countdown.
   import type { Company, GameResult, Puzzle } from '../shared/types';
   import { MAX_COMPANY_GUESSES } from '../shared/types';
+  import { compareCompanies } from '../game';
   import { shareText } from '../share/shareText';
   import Icon from './Icon.svelte';
-  import { formatCountdown, msUntilNextPuzzle } from './format';
+  import { formatCountdown, hintKinds, msUntilNextPuzzle } from './format';
   import { rise } from './motion';
 
   interface Props {
     puzzle: Puzzle;
     answer: Company;
+    /** The companies guessed, in order, for the small replay of the game. */
+    guesses: readonly Company[];
     result: GameResult;
     onstats: () => void;
     ontoast: (message: string) => void;
   }
-  let { puzzle, answer, result, onstats, ontoast }: Props = $props();
+  let { puzzle, answer, guesses, result, onstats, ontoast }: Props = $props();
 
   const text = $derived(shareText(result, location.origin + import.meta.env.BASE_URL));
   const meaning = $derived(puzzle.meaningOptions[puzzle.correctMeaning] ?? '');
-  const squares = $derived(
-    '🟥'.repeat(result.companySolved ? result.guessesUsed - 1 : result.guessesUsed) +
-      (result.companySolved ? '🟩' : ''),
+  const replay = $derived(guesses.map((g) => hintKinds(compareCompanies(g, answer))));
+  const score = $derived(
+    `${result.companySolved ? result.guessesUsed : 'X'}/${MAX_COMPANY_GUESSES}`,
   );
   const date = $derived(
     new Date(`${puzzle.date}T12:00:00`).toLocaleDateString('en-GB', {
@@ -75,11 +78,31 @@
   </figure>
 
   <div class="results" in:rise={{ delay: 340 }}>
-    <div><b>Meaning</b><span>{result.meaningCorrect ? '✅ Right' : '❌ Wrong'}</span></div>
     <div>
-      <b>Company</b><span>
-        {squares}
-        {result.companySolved ? result.guessesUsed : 'X'}/{MAX_COMPANY_GUESSES}
+      <b>Meaning</b>
+      <span class="val">
+        <i class="mark" class:ok={result.meaningCorrect}>
+          <Icon name={result.meaningCorrect ? 'check' : 'close'} size={15} />
+        </i>
+        {result.meaningCorrect ? 'Right' : 'Wrong'}
+      </span>
+    </div>
+    <div>
+      <b>Company</b>
+      <span class="val">
+        <span class="replay" aria-hidden="true">
+          {#each replay as kinds, r (r)}
+            <span class="row">
+              {#each kinds as kind, i (i)}<i class="cell {kind}"></i>{/each}
+            </span>
+          {/each}
+        </span>
+        <span class="sr-only">
+          {result.companySolved
+            ? `found in ${result.guessesUsed} of ${MAX_COMPANY_GUESSES} guesses`
+            : 'not found'}
+        </span>
+        <span aria-hidden="true">{score}</span>
       </span>
     </div>
   </div>
@@ -157,7 +180,10 @@
     gap: 12px;
     margin-top: var(--space-6);
   }
-  .results div {
+  .results > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     min-width: 150px;
     padding: 14px 22px;
     border-radius: var(--radius);
@@ -170,11 +196,50 @@
     font-weight: 600;
     color: var(--muted);
   }
-  .results span {
+  .val {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     white-space: nowrap;
     font-size: 1.375rem;
     font-weight: 700;
     letter-spacing: -0.01em;
+  }
+  .mark {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: var(--wrong);
+    color: #fff;
+  }
+  .mark.ok {
+    background: var(--match);
+    color: var(--match-ink);
+  }
+  /* One row of four small tiles per guess, in the hint colours. */
+  .replay {
+    display: grid;
+    gap: 4px;
+    margin-right: 6px;
+  }
+  .row {
+    display: flex;
+    gap: 4px;
+  }
+  .cell {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    background: var(--miss);
+  }
+  .cell.match {
+    background: var(--match);
+  }
+  .cell.dir {
+    background: var(--dir);
   }
   .actions {
     display: flex;
@@ -238,17 +303,18 @@
     text-decoration: underline;
   }
   @media (max-width: 560px) {
+    .results,
     .actions,
     .actions button {
       width: 100%;
       justify-content: center;
     }
-    .results div {
+    .results > div {
       flex: 1;
       min-width: 0;
       padding: 14px 12px;
     }
-    .results span {
+    .val {
       font-size: 1.125rem;
     }
   }

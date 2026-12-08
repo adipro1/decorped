@@ -128,6 +128,7 @@
         <EndScreen
           {puzzle}
           {answer}
+          guesses={game.companyGuesses.map((id) => companyById(id))}
           {result}
           onstats={() => (dialog = 'stats')}
           ontoast={showToast}
