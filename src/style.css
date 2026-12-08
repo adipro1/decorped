@@ -13,7 +13,7 @@
   --miss-ink: #55555a;
   --dir: #ffc22e;
   --accent: #3a50ad;
-  --stripe: 32px;
+  --stripe: 28px;
   --wrong: #d9534f;
   --wrong-soft: #fbe9e8;
   --wrong-ink: #8f2a26;
@@ -43,18 +43,17 @@ body {
   margin: 0;
   min-height: 100dvh;
 }
-/* Laptop and desktop: green and yellow stripes on the left, blue on the right. The page is padded by
-   the same widths so the stripes never sit under content. Phones stay plain white. */
+/* Laptop and desktop: green and yellow stripes on the left, blue on the right. They sit behind the
+   white title bar (App.svelte), so they start under its line; the centred column is narrower than the
+   gap between them from 768px up, so they never sit under content. Phones stay plain white. */
 @media (min-width: 768px) {
-  body {
-    padding: 0 var(--stripe) 0 calc(2 * var(--stripe));
-  }
   body::before,
   body::after {
     content: '';
     position: fixed;
     top: 0;
     bottom: 0;
+    z-index: 0;
     pointer-events: none;
   }
   body::before {
