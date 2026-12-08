@@ -8,7 +8,7 @@ after the ones already there.
 
 The cycle runs by hand from the repository's GitHub **Actions** tab:
 
-1. **Suggest puzzles** reads recent announcements from about 45 brands teenagers know (SEC filings,
+1. **Suggest puzzles** reads recent announcements from about 60 brands teenagers know, from the US, Europe and Asia (SEC filings,
    company newsrooms, news articles quoting the companies) and adds the best euphemisms to the
    suggestion list. The run's summary shows every waiting suggestion with its id, quote, source,
    answer options and company facts.
