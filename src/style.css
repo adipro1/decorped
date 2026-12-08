@@ -43,6 +43,20 @@ body {
   margin: 0;
   min-height: 100dvh;
 }
+/* The app mounts once fonts are ready (main.ts); a short fade hides the swap from blank. */
+#app.ready {
+  animation: appear 0.3s ease-out;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #app.ready {
+    animation: none;
+  }
+}
 /* Laptop and desktop: green and yellow stripes on the left, blue on the right. They sit behind the
    white title bar (App.svelte), so they start under its line; the centred column is narrower than the
    gap between them from 768px up, so they never sit under content. Phones stay plain white. */
