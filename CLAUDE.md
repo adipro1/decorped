@@ -54,8 +54,9 @@ Vite + TypeScript (strict) + **Svelte 5** (runes: `$state`, `$derived`, `$props`
 src/shared/types.ts     THE CONTRACT: shared types, constants, function signatures
 src/game/               engine (pure logic): puzzle number, puzzle choice, state machine,
                         comparison, search, reveal steps, scoring. index.ts = public API
-src/ui/                 Svelte components: App (screens/phases), Autocomplete, ComparisonRows,
-                        EndScreen, StatsDialog, Archive
+src/ui/                 Svelte components: App (screens/phases), MeaningRound, CompanyRound,
+                        Autocomplete, ComparisonRows, EndScreen, StatsDialog, HelpDialog, Modal…
+                        format.ts (pure display helpers), motion.ts (transitions)
 src/share/              share text, stats and streaks, localStorage
 src/main.ts             entry point: mounts App.svelte
 content/                puzzles.json, companies.json, companies.example.json, CONTENT_GUIDE.md

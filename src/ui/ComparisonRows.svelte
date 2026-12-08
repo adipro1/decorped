@@ -1,8 +1,9 @@
 <script lang="ts">
-  // Comparison rows: one row per company guess showing industry, country, founded and size hints.
-  import { EMPLOYEES_BANDS } from '../shared/types';
-  import type { Company } from '../shared/types';
+  // Comparison rows: one row per company guess with industry, country, founded and size hints. New rows flip in.
+  import type { Company, Comparison } from '../shared/types';
   import { compareCompanies } from '../game';
+  import { BAND_SHORT, INDUSTRY_LABELS, countryName } from './format';
+  import { flip } from './motion';
 
   interface Props {
     guesses: readonly Company[];
@@ -10,39 +11,152 @@
   }
   let { guesses, answer }: Props = $props();
 
-  const ARROW = {
-    earlier: '⬇ earlier',
-    later: '⬆ later',
-    bigger: '⬆ bigger',
-    smaller: '⬇ smaller',
-    match: '✔',
-  } as const;
+  interface Tile {
+    value: string;
+    note: string;
+    kind: 'match' | 'miss' | 'dir';
+  }
 
-  const rows = $derived(guesses.map((guess) => ({ guess, c: compareCompanies(guess, answer) })));
+  function tiles(guess: Company, c: Comparison): Tile[] {
+    const same = (ok: boolean, value: string): Tile =>
+      ok ? { value, note: 'match', kind: 'match' } : { value, note: 'no match', kind: 'miss' };
+    const founded: Tile =
+      c.founded === 'match'
+        ? { value: String(guess.founded), note: 'match', kind: 'match' }
+        : {
+            value: String(guess.founded),
+            note: c.founded === 'later' ? 'later ↑' : 'earlier ↓',
+            kind: 'dir',
+          };
+    const size: Tile =
+      c.size === 'match'
+        ? { value: BAND_SHORT[guess.employeesBand], note: 'match', kind: 'match' }
+        : {
+            value: BAND_SHORT[guess.employeesBand],
+            note: c.size === 'bigger' ? 'bigger ↑' : 'smaller ↓',
+            kind: 'dir',
+          };
+    return [
+      same(c.industry === 'match', INDUSTRY_LABELS[guess.industry]),
+      same(c.country === 'match', countryName(guess.country)),
+      founded,
+      size,
+    ];
+  }
+
+  function describe(guess: Company, c: Comparison): string {
+    if (c.correct) return `${guess.name}: correct.`;
+    const parts = [
+      c.industry === 'match' ? 'same industry' : 'different industry',
+      c.country === 'match' ? 'same country' : 'different country',
+      c.founded === 'match'
+        ? `founded in ${guess.founded}`
+        : `founded ${c.founded} than ${guess.founded}`,
+      c.size === 'match' ? 'same size' : `${c.size} than ${guess.name}`,
+    ];
+    return `${guess.name}: not it. The answer has ${parts.join(', ')}.`;
+  }
+
+  const rows = $derived(
+    guesses.map((guess) => {
+      const c = compareCompanies(guess, answer);
+      return { guess, c, tiles: tiles(guess, c), label: describe(guess, c) };
+    }),
+  );
 </script>
 
-<table class="comparison">
-  <thead>
-    <tr>
-      <th>Guess</th>
-      <th>Industry</th>
-      <th>Country</th>
-      <th>Founded</th>
-      <th>Size</th>
-    </tr>
-  </thead>
-  <tbody>
-    {#each rows as { guess, c } (guess.id)}
-      <tr class:correct={c.correct}>
-        <td>{guess.name}</td>
-        <td class={c.industry === 'match' ? 'hit' : 'miss'}>{guess.industry}</td>
-        <td class={c.country === 'match' ? 'hit' : 'miss'}>{guess.country}</td>
-        <td class={c.founded === 'match' ? 'hit' : 'miss'}>{guess.founded} {ARROW[c.founded]}</td>
-        <td class={c.size === 'match' ? 'hit' : 'miss'}>
-          {EMPLOYEES_BANDS[guess.employeesBand]}
-          {ARROW[c.size]}
-        </td>
-      </tr>
+{#if rows.length > 0}
+  <div class="grid heads" aria-hidden="true">
+    <span class="nm"></span><span>Industry</span><span>Country</span><span>Founded</span><span>
+      Staff
+    </span>
+  </div>
+  <ul class="rows" aria-label="Your guesses">
+    {#each rows as row (row.guess.id)}
+      <li class="grid" class:correct={row.c.correct} aria-label={row.label}>
+        <span class="nm" aria-hidden="true">{row.guess.name}</span>
+        {#each row.tiles as tile, i (i)}
+          <span class="tile {tile.kind}" aria-hidden="true" in:flip={{ delay: i * 120 }}>
+            <b>{tile.value}</b><small>{tile.note}</small>
+          </span>
+        {/each}
+      </li>
     {/each}
-  </tbody>
-</table>
+  </ul>
+{/if}
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    align-items: center;
+  }
+  .heads {
+    margin: var(--space-5) 0 8px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-align: center;
+  }
+  .rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+  }
+  .nm {
+    font-weight: 600;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  .tile {
+    min-height: 56px;
+    padding: 6px 4px;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.15;
+    backface-visibility: hidden;
+  }
+  .tile b {
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+  .tile small {
+    font-size: 0.78rem;
+    font-weight: 600;
+    opacity: 0.85;
+  }
+  .miss {
+    background: var(--miss);
+    color: var(--miss-ink);
+  }
+  .match {
+    background: var(--match);
+    color: #fff;
+  }
+  .dir {
+    background: var(--dir);
+    color: var(--ink);
+  }
+  @media (max-width: 560px) {
+    .grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .heads .nm {
+      display: none;
+    }
+    .rows .nm {
+      grid-column: 1 / -1;
+      margin-top: 8px;
+    }
+    .tile b {
+      font-size: 0.875rem;
+    }
+  }
+</style>
