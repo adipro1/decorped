@@ -7,6 +7,8 @@ import sys
 from datetime import date, timedelta
 from pathlib import Path
 
+import requests
+
 from puzzle_pipeline import classify, http
 from puzzle_pipeline.build import Builder, Built, Skip
 from puzzle_pipeline.config import DEFAULT_BRANDS_FILE, DEFAULT_REPO_ROOT, PIPELINE_DIR, load_config
@@ -75,13 +77,21 @@ def fetch_documents(args, config) -> list[Document]:
     wanted = {s.strip() for s in args.sources.split(",") if s.strip()}
     if unknown := wanted - set(SOURCES):
         raise SystemExit(f"Unknown sources: {', '.join(sorted(unknown))}")
+    fetchers = {
+        "edgar": lambda: edgar.fetch(brands, list(config.settings.edgar_phrases), start, end),
+        "rss": lambda: rss.fetch(brands, start, end),
+        "news": lambda: news.fetch(brands, config.settings.news_domains, start, end),
+    }
     documents: list[Document] = []
-    if "edgar" in wanted:
-        documents += edgar.fetch(brands, list(config.settings.edgar_phrases), start, end)
-    if "rss" in wanted:
-        documents += rss.fetch(brands, start, end)
-    if "news" in wanted:
-        documents += news.fetch(brands, config.settings.news_domains, start, end)
+    for name in SOURCES:
+        if name not in wanted:
+            continue
+        # A source that fails as a whole (a refused request, a site that is down) is skipped,
+        # so the other sources still produce suggestions.
+        try:
+            documents += fetchers[name]()
+        except requests.RequestException as error:
+            log.error("Skipping source %s: %s", name, error)
     return documents
 
 

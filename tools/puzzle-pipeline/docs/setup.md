@@ -40,7 +40,8 @@ requests, which the pipeline's pacing prevents.
 1. On the repository page: **Settings → Secrets and variables → Actions**.
 2. Open the **Variables** tab and click **New repository variable**.
 3. Name: `PIPELINE_USER_AGENT`. Value: a short name and a working email address, for example
-   `Decorped puzzle pipeline your-name@example.com`.
+   `Decorped puzzle pipeline your-name@example.com`. Leave out web addresses: the SEC refuses
+   every request whose User-Agent contains a URL, even one without `https://`.
 4. Click **Add variable**.
 
 Use a variable, not a secret: the value is not sensitive, and a variable stays readable for
