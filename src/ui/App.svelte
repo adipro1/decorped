@@ -331,7 +331,9 @@
     text-align: center;
   }
   .practice button {
-    padding: 0;
+    /* A bigger tap area without moving the text: padding cancelled by a negative margin. */
+    padding: 12px 8px;
+    margin: -12px -8px;
     border: 0;
     background: none;
     color: var(--accent);

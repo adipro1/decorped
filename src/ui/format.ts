@@ -78,3 +78,8 @@ export function hintKinds(c: Comparison): HintKind[] {
   const toward = (v: string): HintKind => (v === 'match' ? 'match' : 'dir');
   return [same(c.industry), same(c.country), toward(c.founded), toward(c.size)];
 }
+
+/** "1 game", "3 games": a count with its noun, singular only for exactly one. */
+export function countOf(n: number, singular: string, plural = `${singular}s`): string {
+  return `${n} ${n === 1 ? singular : plural}`;
+}

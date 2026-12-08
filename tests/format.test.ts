@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  countOf,
   countryName,
   formatCountdown,
   hintKinds,
@@ -65,5 +66,17 @@ describe('hintKinds', () => {
         correct: true,
       }),
     ).toEqual(['match', 'match', 'match', 'match']);
+  });
+});
+
+describe('countOf', () => {
+  it('uses the singular only for exactly one', () => {
+    expect(countOf(1, 'game')).toBe('1 game');
+    expect(countOf(0, 'game')).toBe('0 games');
+    expect(countOf(3, 'game')).toBe('3 games');
+  });
+  it('takes an irregular plural', () => {
+    expect(countOf(1, 'guess', 'guesses')).toBe('1 guess');
+    expect(countOf(4, 'guess', 'guesses')).toBe('4 guesses');
   });
 });

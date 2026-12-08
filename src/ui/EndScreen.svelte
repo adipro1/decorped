@@ -344,7 +344,9 @@
   }
   .link {
     border: 0;
-    padding: 0;
+    /* A bigger tap area without moving the text: padding cancelled by a negative margin. */
+    padding: 10px 6px;
+    margin: -10px -6px;
     background: none;
     color: var(--ink);
     font-weight: 700;
