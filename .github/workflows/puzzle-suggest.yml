@@ -13,8 +13,9 @@ on:
         description: Most new suggestions
         default: '10'
       sources:
+        # news (GDELT) is slow and often unreachable from GitHub's runners, so it is opt-in.
         description: 'Sources (comma list of: edgar, rss, news)'
-        default: edgar,rss,news
+        default: edgar,rss
       brands:
         description: Only these brands, comma-separated (empty = all in brands.toml)
         default: ''
