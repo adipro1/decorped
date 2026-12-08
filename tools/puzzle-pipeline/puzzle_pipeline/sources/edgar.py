@@ -63,7 +63,7 @@ def hit_url(hit: dict) -> str:
 
 
 def fetch(brands: list[Brand], phrases: list[str], start: date, end: date) -> list[Document]:
-    if "@" not in http.user_agent():
+    if "@" not in http.sec_user_agent():
         log.warning("Skipping EDGAR: the SEC requires a contact email in PIPELINE_USER_AGENT")
         return []
     by_cik = ciks_for(brands)

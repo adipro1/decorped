@@ -36,7 +36,9 @@ which drops menus, tables and footers, and collapses line breaks into single spa
 words. spaCy (`en_core_web_sm`) splits the paragraphs into sentences; a sentence never spans two
 paragraphs.
 
-`http.py` sends every request with the `PIPELINE_USER_AGENT` header, retries failed requests up to
+`http.py` names the pipeline in the User-Agent header of every request. Requests to the SEC carry
+the contact from `PIPELINE_USER_AGENT`; requests to every other site carry only "Decorped puzzle
+pipeline" and the repository URL, so the email address goes to the SEC alone. It retries failed requests up to
 four times, and paces requests per site: at most five per second to the SEC and one every 5.5 seconds
 to GDELT, which allows no more.
 
