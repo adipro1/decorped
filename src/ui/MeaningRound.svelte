@@ -1,0 +1,110 @@
+<script lang="ts">
+  // Round 1: four plain-English meanings, one try. Shows right or wrong before the game moves on.
+  import Icon from './Icon.svelte';
+  import { pop } from './motion';
+
+  interface Props {
+    options: readonly string[];
+    correct: number;
+    /** The option the player chose, or null before they answer. */
+    chosen: number | null;
+    onanswer: (index: number) => void;
+  }
+  let { options, correct, chosen, onanswer }: Props = $props();
+
+  function stateOf(i: number): string {
+    if (chosen === null) return '';
+    if (i === correct) return 'right';
+    return i === chosen ? 'wrong' : 'dim';
+  }
+</script>
+
+<h2 class="ask" id="meaning-ask">What does it really mean?</h2>
+<div class="options" role="group" aria-labelledby="meaning-ask">
+  {#each options as option, i (i)}
+    <button
+      type="button"
+      class="option {stateOf(i)}"
+      disabled={chosen !== null}
+      onclick={() => onanswer(i)}
+    >
+      <span>{option}</span>
+      {#if chosen !== null && i === correct}
+        <span class="mark" in:pop><Icon name="check" size={20} /></span>
+      {/if}
+    </button>
+  {/each}
+</div>
+<p class="sr-only" aria-live="polite">
+  {#if chosen !== null}
+    {chosen === correct ? 'Correct.' : `Not quite. It means: ${options[correct]}.`}
+  {/if}
+</p>
+
+<style>
+  .options {
+    display: grid;
+    gap: 10px;
+  }
+  .option {
+    min-height: 60px;
+    padding: 0 20px;
+    border: 2px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--bg);
+    font-size: 1.125rem;
+    font-weight: 600;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    transition:
+      background-color 0.25s ease,
+      border-color 0.25s ease,
+      color 0.25s ease,
+      opacity 0.35s ease,
+      transform 0.12s ease;
+  }
+  .option:not(:disabled):hover {
+    border-color: var(--ink);
+  }
+  .option:not(:disabled):active {
+    transform: scale(0.985);
+  }
+  .option:disabled {
+    cursor: default;
+  }
+  .right {
+    background: var(--match);
+    border-color: var(--match);
+    color: #fff;
+  }
+  .wrong {
+    background: var(--wrong-soft);
+    border-color: var(--wrong);
+    color: var(--wrong-ink);
+    animation: shake 0.4s ease;
+  }
+  .dim {
+    opacity: 0.4;
+  }
+  .mark {
+    display: flex;
+  }
+  @keyframes shake {
+    20%,
+    60% {
+      transform: translateX(-5px);
+    }
+    40%,
+    80% {
+      transform: translateX(5px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wrong {
+      animation: none;
+    }
+  }
+</style>

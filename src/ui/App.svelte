@@ -1,7 +1,6 @@
 <script lang="ts">
-  // Today's game: renders round 1, round 2 and the end screen, and saves progress after every move.
-  import { MAX_COMPANY_GUESSES } from '../shared/types';
-  import type { GameState } from '../shared/types';
+  // Today's game: header, round 1, round 2 and the end screen. Saves progress after every move.
+  import type { Company, GameState } from '../shared/types';
   import {
     IS_DEMO_CONTENT,
     answerMeaning,
@@ -11,15 +10,19 @@
     puzzleFor,
     puzzleNumberFor,
     resultFor,
-    visibleRevealSteps,
   } from '../game';
-  import { GAME_NAME } from '../share/shareText';
   import { computeStats, loadGame, loadResults, recordResult, saveGame } from '../share/stats';
-  import { browserStore } from '../share/storage';
-  import Autocomplete from './Autocomplete.svelte';
-  import ComparisonRows from './ComparisonRows.svelte';
+  import { browserStore, readJson, writeJson } from '../share/storage';
+  import CompanyRound from './CompanyRound.svelte';
   import EndScreen from './EndScreen.svelte';
+  import HelpDialog from './HelpDialog.svelte';
+  import Icon from './Icon.svelte';
+  import MeaningRound from './MeaningRound.svelte';
+  import Quote from './Quote.svelte';
   import StatsDialog from './StatsDialog.svelte';
+  import Steps from './Steps.svelte';
+  import Toast from './Toast.svelte';
+  import { prefersReducedMotion, rise } from './motion';
 
   const store = browserStore();
   // Before launch day there is no puzzle yet, so show #1 as a preview.
@@ -29,84 +32,165 @@
 
   // $state.raw: the engine returns a new state object on every move, so no deep reactivity is needed.
   let game: GameState = $state.raw(loadGame(store, today) ?? newGame(today));
-  let statsOpen = $state(false);
+  // Keeps the previous screen up for a moment so the player sees the result of their last move.
+  let held: GameState['phase'] | null = $state(null);
+  let dialog: 'help' | 'stats' | null = $state(
+    readJson<boolean>(store, 'seenHelp') ? null : 'help',
+  );
+  let toast = $state('');
 
-  const guesses = $derived(game.companyGuesses.map(companyById));
-  const revealSteps = $derived(visibleRevealSteps(game, puzzle));
-  const meaningCorrect = $derived(game.meaningGuess === puzzle.correctMeaning);
-  const correctMeaningText = puzzle.meaningOptions[puzzle.correctMeaning] ?? '';
+  const view = $derived(held ?? game.phase);
+  const meaningCorrect = $derived(
+    game.meaningGuess === null ? null : game.meaningGuess === puzzle.correctMeaning,
+  );
+  const result = $derived(resultFor(game, puzzle));
 
   function update(next: GameState): void {
     game = next;
     saveGame(store, next);
     if (next.phase === 'done') recordResult(store, resultFor(next, puzzle));
   }
+
+  function hold(phase: GameState['phase'], ms: number): void {
+    held = phase;
+    setTimeout(() => (held = null), prefersReducedMotion() ? Math.min(ms, 600) : ms);
+  }
+
+  function onanswer(index: number): void {
+    hold('meaning', 1100);
+    update(answerMeaning(game, puzzle, index));
+  }
+
+  function onguess(company: Company): void {
+    const next = guessCompany(game, puzzle, company.id);
+    // Let the last row of tiles flip before the end screen appears.
+    if (next.phase === 'done') hold('company', 1500);
+    update(next);
+  }
+
+  function showToast(message: string): void {
+    toast = message;
+    setTimeout(() => (toast = ''), 1800);
+  }
+
+  function closeDialog(): void {
+    if (dialog === 'help') writeJson(store, 'seenHelp', true);
+    dialog = null;
+  }
 </script>
 
 {#if IS_DEMO_CONTENT}
-  <div class="demo-banner" role="note">
-    Demo content: these puzzles are placeholders, not real quotes.
-  </div>
+  <p class="demo" role="note">Demo puzzles: placeholder text, not real quotes.</p>
 {/if}
 
-<header>
-  <h1>{GAME_NAME} #{today}</h1>
-  <button type="button" onclick={() => (statsOpen = true)}>Stats</button>
+<header class="bar">
+  <button type="button" class="icon" aria-label="How to play" onclick={() => (dialog = 'help')}>
+    <Icon name="help" />
+  </button>
+  <span class="logo">Decorped</span>
+  <button type="button" class="icon" aria-label="Statistics" onclick={() => (dialog = 'stats')}>
+    <Icon name="stats" />
+  </button>
 </header>
 
-{#if game.phase !== 'done'}
-  <blockquote class="quote">“{puzzle.quote}”</blockquote>
-{/if}
-
-{#if game.phase === 'meaning'}
-  <section>
-    <h2>Round 1: What really happened?</h2>
-    <div class="options">
-      {#each puzzle.meaningOptions as option, i (i)}
-        <button type="button" onclick={() => update(answerMeaning(game, puzzle, i))}>
-          {option}
-        </button>
-      {/each}
+<main class="col">
+  {#key view}
+    <div in:rise>
+      {#if view === 'done'}
+        <EndScreen
+          {puzzle}
+          {answer}
+          {result}
+          onstats={() => (dialog = 'stats')}
+          ontoast={showToast}
+        />
+      {:else}
+        <Steps round={view} {meaningCorrect} />
+        {#if view === 'meaning'}
+          <Quote text={puzzle.quote} />
+          <MeaningRound
+            options={puzzle.meaningOptions}
+            correct={puzzle.correctMeaning}
+            chosen={game.meaningGuess}
+            {onanswer}
+          />
+        {:else}
+          <CompanyRound {puzzle} {game} {answer} locked={held !== null} {onguess} />
+        {/if}
+      {/if}
     </div>
-  </section>
-{:else}
-  <p class={meaningCorrect ? 'hit' : 'miss'}>
-    {meaningCorrect ? `✅ ${correctMeaningText}` : `❌ It was: ${correctMeaningText}`}
-  </p>
+  {/key}
+</main>
 
-  {#if game.phase === 'company'}
-    <section>
-      <h2>Round 2: Who said it?</h2>
-      <p>Guess {game.companyGuesses.length + 1} of {MAX_COMPANY_GUESSES}</p>
-      <Autocomplete
-        excludeIds={game.companyGuesses}
-        onpick={(company) => update(guessCompany(game, puzzle, company.id))}
-      />
-      {#if guesses.length > 0}
-        <ComparisonRows {guesses} {answer} />
-      {/if}
-      {#if revealSteps.length > 0}
-        <ol class="reveal">
-          {#each revealSteps as step, i (i)}
-            <li>{step}</li>
-          {/each}
-        </ol>
-      {/if}
-    </section>
-  {:else}
-    <ComparisonRows {guesses} {answer} />
-    <EndScreen
-      {puzzle}
-      {answer}
-      result={resultFor(game, puzzle)}
-      onstats={() => (statsOpen = true)}
-    />
-  {/if}
-{/if}
-
-{#if statsOpen}
+{#if dialog === 'help'}
+  <HelpDialog onclose={closeDialog} />
+{:else if dialog === 'stats'}
   <StatsDialog
     stats={computeStats(loadResults(store), today)}
-    onclose={() => (statsOpen = false)}
+    today={game.phase === 'done' && result.companySolved ? result.guessesUsed : null}
+    onclose={closeDialog}
   />
 {/if}
+
+{#if toast}
+  <Toast message={toast} />
+{/if}
+
+<style>
+  .demo {
+    margin: 0;
+    padding: 6px 16px;
+    background: var(--soft);
+    color: var(--muted);
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+  .bar {
+    height: 64px;
+    padding: 0 16px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+  }
+  .bar .icon:last-child {
+    justify-self: end;
+  }
+  .logo {
+    font-family: var(--serif);
+    font-size: 1.75rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .icon {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    display: grid;
+    place-items: center;
+    transition: background-color 0.2s ease;
+  }
+  .icon:hover {
+    background: var(--soft);
+  }
+  .col {
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: var(--space-6) 20px var(--space-7);
+  }
+  @media (max-width: 560px) {
+    .bar {
+      height: 56px;
+      padding: 0 8px;
+    }
+    .logo {
+      font-size: 1.5rem;
+    }
+    .col {
+      padding-top: var(--space-5);
+    }
+  }
+</style>

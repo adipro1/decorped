@@ -1,77 +1,72 @@
-/* Placeholder styles: the 13 Dec design pass replaces these. */
+/* Global tokens and base styles. Components keep their own styles in <style> blocks. */
 :root {
-  font-family: system-ui, sans-serif;
+  --bg: #ffffff;
+  --ink: #121212;
+  --ink-soft: #3a3a3c;
+  --muted: #6e6e73;
+  --line: #e3e3e3;
+  --line-strong: #d4d4d4;
+  --soft: #f4f4f4;
+  --match: #2f9e5f;
+  --miss: #e6e6e6;
+  --miss-ink: #55555a;
+  --dir: #f0b429;
+  --wrong: #d9534f;
+  --wrong-soft: #fbe9e8;
+  --wrong-ink: #8f2a26;
+  --radius: 8px;
+  --sans: 'Libre Franklin', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --space-4: 20px;
+  --space-5: 28px;
+  --space-6: 40px;
+  --space-7: 64px;
+
+  color-scheme: light;
+  font-family: var(--sans);
   line-height: 1.5;
-  color: #111;
-  background: #fafafa;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 body {
   margin: 0;
-}
-#app {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 1rem;
-}
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-blockquote {
-  font-size: 1.25rem;
-  margin: 1rem 0;
-  padding: 1rem;
-  background: #fff;
-  border-left: 4px solid #333;
+  min-height: 100dvh;
 }
 button {
   font: inherit;
-  padding: 0.5rem 1rem;
+  color: inherit;
   cursor: pointer;
+  touch-action: manipulation;
 }
-.options {
-  display: grid;
-  gap: 0.5rem;
+:focus-visible {
+  outline: 3px solid #2f6fb0;
+  outline-offset: 2px;
 }
-.suggestions {
-  list-style: none;
-  padding: 0;
+.ask {
+  margin: var(--space-6) 0 16px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
-.autocomplete input {
-  font: inherit;
-  width: 100%;
-  padding: 0.5rem;
-  box-sizing: border-box;
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-.comparison {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-}
-.comparison td,
-.comparison th {
-  border: 1px solid #ccc;
-  padding: 0.25rem;
-}
-.hit {
-  background: #c8f0c8;
-}
-.miss {
-  background: #f5c8c8;
-}
-.demo-banner {
-  background: #ffe08a;
-  padding: 0.5rem;
-  text-align: center;
-  font-weight: bold;
-}
-.share-text {
-  background: #fff;
-  padding: 0.5rem;
-}
-.row {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
+@media (max-width: 560px) {
+  .ask {
+    margin-top: var(--space-5);
+  }
 }

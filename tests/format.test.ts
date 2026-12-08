@@ -1,0 +1,40 @@
+import { describe, expect, it } from 'vitest';
+import { countryName, formatCountdown, msUntilNextPuzzle, splitMasked } from '../src/ui/format';
+
+describe('splitMasked', () => {
+  it('splits hidden names out of a reveal step', () => {
+    expect(splitMasked('Today [COMPANY] said [PRODUCT] ends.')).toEqual([
+      { text: 'Today ', hidden: false },
+      { text: 'company', hidden: true },
+      { text: ' said ', hidden: false },
+      { text: 'product', hidden: true },
+      { text: ' ends.', hidden: false },
+    ]);
+  });
+
+  it('keeps text without hidden names as one part', () => {
+    expect(splitMasked('Nothing hidden.')).toEqual([{ text: 'Nothing hidden.', hidden: false }]);
+  });
+
+  it('handles a hidden name at the very start and end', () => {
+    expect(splitMasked('[COMPANY]')).toEqual([{ text: 'company', hidden: true }]);
+  });
+});
+
+describe('countdown', () => {
+  it('counts to the next local midnight', () => {
+    expect(msUntilNextPuzzle(new Date(2026, 11, 10, 23, 0, 0))).toBe(3_600_000);
+  });
+
+  it('formats hours, minutes and seconds', () => {
+    expect(formatCountdown(3_723_000)).toBe('01:02:03');
+    expect(formatCountdown(-5)).toBe('00:00:00');
+  });
+});
+
+describe('countryName', () => {
+  it('uses short names for long countries', () => {
+    expect(countryName('US')).toBe('USA');
+    expect(countryName('JP')).toBe('Japan');
+  });
+});
