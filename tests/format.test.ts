@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { countryName, formatCountdown, msUntilNextPuzzle, splitMasked } from '../src/ui/format';
+import {
+  countryName,
+  formatCountdown,
+  hintKinds,
+  msUntilNextPuzzle,
+  splitMasked,
+} from '../src/ui/format';
 
 describe('splitMasked', () => {
   it('splits hidden names out of a reveal step', () => {
@@ -36,5 +42,28 @@ describe('countryName', () => {
   it('uses short names for long countries', () => {
     expect(countryName('US')).toBe('USA');
     expect(countryName('JP')).toBe('Japan');
+  });
+});
+
+describe('hintKinds', () => {
+  it('colours each hint the way the board does', () => {
+    expect(
+      hintKinds({
+        industry: 'miss',
+        country: 'match',
+        founded: 'later',
+        size: 'match',
+        correct: false,
+      }),
+    ).toEqual(['miss', 'match', 'dir', 'match']);
+    expect(
+      hintKinds({
+        industry: 'match',
+        country: 'match',
+        founded: 'match',
+        size: 'match',
+        correct: true,
+      }),
+    ).toEqual(['match', 'match', 'match', 'match']);
   });
 });
