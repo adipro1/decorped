@@ -113,7 +113,8 @@ need the closest look:
   suggestion list names the source and the year of the employee count.
 
 You can also turn an announcement you found yourself into a suggestion:
-`python -m puzzle_pipeline from-url <url> --brand <name>` (see the pipeline's README).
+`python -m puzzle_pipeline from-url <url> --brand <name>`. The pipeline's
+[usage guide](../tools/puzzle-pipeline/docs/using.md) walks through both workflows step by step.
 
 ## Checklist before setting `verified: true`
 

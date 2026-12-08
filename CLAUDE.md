@@ -60,7 +60,7 @@ src/share/              share text, stats and streaks, localStorage
 src/main.ts             entry point: mounts App.svelte
 content/                puzzles.json, companies.json, companies.example.json, CONTENT_GUIDE.md
 scripts/                validate-content.ts (CLI) + content-rules.ts (the rules, tested)
-tools/puzzle-pipeline/  Python: puzzle suggestions from company announcements (own README, pytest)
+tools/puzzle-pipeline/  Python: puzzle suggestions from company announcements (README + docs/, pytest)
 tests/                  Vitest unit tests; fixtures.ts has fictional test data
 .github/                CI, Pages deploy, Suggest/Add puzzles workflows, PR template
 ```
