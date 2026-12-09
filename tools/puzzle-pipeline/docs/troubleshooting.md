@@ -39,13 +39,20 @@ Actions → Variables**. The run still finishes with suggestions from the other 
 The SEC's ticker list no longer has that ticker, usually because the company was bought, merged or
 delisted. Remove `ticker` from that brand in `brands.toml`; its newsroom feeds and news still work.
 
-## "GDELT search for … failed" or "too many 429 error responses"
+## "GDELT search for … failed", "GDELT asked us to slow down" or "GDELT could not search for …"
 
-GDELT allows one request every five seconds and blocks some networks, and its server sometimes
-closes connections without answering. The run carries on with the other sources. After three failed
-searches in a row, the pipeline logs "GDELT failed 3 times in a row" and skips the news searches for
-the remaining brands, so an unreachable GDELT costs a few minutes instead of the whole run. If it
-happens on every run, leave `news` out of the sources.
+GDELT allows one request every five seconds per network address, and GitHub's runners share
+addresses with other GDELT users, so it often answers "too many requests". The pipeline then waits
+15, 30 and 60 seconds (or as long as GDELT asks) before trying again, and logs "GDELT asked us to
+slow down". Only if it is still refused after that does the search count as failed. After three
+failed searches in a row, the pipeline logs "GDELT failed 3 times in a row" and skips the news
+searches for the remaining brands, so an unreachable GDELT costs minutes instead of the whole run.
+
+"GDELT could not search for …" means GDELT answered in plain text instead of results; the log shows
+its message. That is a problem with one brand's search (a name it finds too short, for example), not
+with GDELT, so the other brands are still searched. If it repeats for a brand, look at the message.
+
+If news fails on every run, leave `news` out of the sources.
 
 ## "Feed … failed" or "Could not fetch …"
 
