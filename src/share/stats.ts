@@ -99,6 +99,20 @@ export function recordPracticeResult(store: KeyValueStore | null, result: GameRe
   writeJson(store, 'practiceResults', { ...results, [result.puzzleNumber]: result });
 }
 
+/** Forgets one puzzle's daily game and result, leaving practice alone (a pre-launch preview saved as daily). */
+export function forgetDailyGame(store: KeyValueStore | null, puzzleNumber: number): void {
+  const results = loadResults(store);
+  if (results[puzzleNumber]) {
+    writeJson(
+      store,
+      'results',
+      Object.fromEntries(Object.entries(results).filter(([n]) => Number(n) !== puzzleNumber)),
+    );
+  }
+  if (loadGame(store, puzzleNumber, 'daily'))
+    writeJson(store, gameKey(puzzleNumber, 'daily'), null);
+}
+
 /** Demo builds only: forgets one puzzle's saved games and results (daily and practice) so it can be played again. */
 export function forgetGame(store: KeyValueStore | null, puzzleNumber: number): void {
   const without = (results: ResultsByPuzzle): ResultsByPuzzle =>
