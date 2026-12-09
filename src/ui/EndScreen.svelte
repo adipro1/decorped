@@ -321,8 +321,11 @@
     border: 2px solid var(--line-strong);
     background: var(--bg);
   }
-  .secondary:hover {
-    border-color: var(--ink);
+  /* Only where a pointer really hovers: on touch screens a hover style sticks after a tap. */
+  @media (hover: hover) {
+    .secondary:hover {
+      border-color: var(--ink);
+    }
   }
   .share-text {
     margin-top: 14px;

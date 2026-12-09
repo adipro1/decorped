@@ -105,8 +105,11 @@
     display: grid;
     place-items: center;
   }
-  .x:hover {
-    background: var(--soft);
+  /* Only where a pointer really hovers: on touch screens a hover style sticks after a tap. */
+  @media (hover: hover) {
+    .x:hover {
+      background: var(--soft);
+    }
   }
   @keyframes dialog-in {
     from {
@@ -137,6 +140,10 @@
       margin: auto 0 0;
       border-radius: 18px 18px 0 0;
       animation-name: sheet-in;
+    }
+    /* Keep the sheet's last line clear of the iPhone home bar. */
+    .panel {
+      padding-bottom: max(26px, calc(14px + env(safe-area-inset-bottom)));
     }
     dialog.closing {
       animation-name: sheet-out;

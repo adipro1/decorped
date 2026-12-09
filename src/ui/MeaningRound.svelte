@@ -66,8 +66,11 @@
       opacity 0.35s ease,
       transform 0.12s ease;
   }
-  .option:not(:disabled):hover {
-    border-color: var(--ink);
+  /* Only where a pointer really hovers: on touch screens a hover style sticks after a tap. */
+  @media (hover: hover) {
+    .option:not(:disabled):hover {
+      border-color: var(--ink);
+    }
   }
   .option:not(:disabled):active {
     transform: scale(0.985);

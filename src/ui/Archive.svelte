@@ -187,8 +187,11 @@
     place-items: center;
     transition: background-color 0.15s ease;
   }
-  .arrow:hover:not(:disabled) {
-    background: var(--soft);
+  /* Only where a pointer really hovers: on touch screens a hover style sticks after a tap. */
+  @media (hover: hover) {
+    .arrow:hover:not(:disabled) {
+      background: var(--soft);
+    }
   }
   .arrow:disabled {
     color: var(--line-strong);

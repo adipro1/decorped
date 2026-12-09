@@ -14,6 +14,9 @@ async function fontsOrTimeout(): Promise<void> {
   await Promise.race([loads, new Promise((resolve) => setTimeout(resolve, MAX_WAIT_MS))]);
 }
 
+// iOS Safari applies :active (the press-in on buttons and tiles) only on pages that listen for touches.
+document.addEventListener('touchstart', () => {}, { passive: true });
+
 const target = document.querySelector<HTMLElement>('#app');
 if (target) {
   void fontsOrTimeout().then(() => {
