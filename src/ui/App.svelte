@@ -257,7 +257,7 @@
     position: relative;
     z-index: 1;
     margin: 0;
-    padding: 6px 16px;
+    padding: 6px max(16px, env(safe-area-inset-right)) 6px max(16px, env(safe-area-inset-left));
     background: var(--soft);
     color: var(--muted);
     font-size: 0.8125rem;
@@ -294,7 +294,7 @@
     z-index: 1;
     background: var(--bg);
     height: 64px;
-    padding: 0 16px;
+    padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
@@ -344,7 +344,7 @@
     position: relative;
     z-index: 1;
     margin: 0;
-    padding: 9px 16px;
+    padding: 9px max(16px, env(safe-area-inset-right)) 9px max(16px, env(safe-area-inset-left));
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -382,14 +382,18 @@
     place-items: center;
     transition: background-color 0.2s ease;
   }
-  .icon:hover {
-    background: var(--soft);
+  /* Only where a pointer really hovers: on touch screens a hover style sticks after a tap. */
+  @media (hover: hover) {
+    .icon:hover {
+      background: var(--soft);
+    }
   }
   .col {
     width: 100%;
     max-width: 640px;
     margin: 0 auto;
-    padding: var(--space-6) 20px var(--space-7);
+    padding: var(--space-6) max(20px, env(safe-area-inset-right)) var(--space-7)
+      max(20px, env(safe-area-inset-left));
   }
   @media (max-width: 560px) {
     .bar {
