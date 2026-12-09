@@ -1,4 +1,5 @@
 // Pure display helpers for the UI: hidden-name masking, countdown text and short labels for company facts.
+import { LAUNCH_DATE } from '../shared/types';
 import type { Comparison, EmployeesBand, Industry } from '../shared/types';
 
 export interface TextPart {
@@ -26,6 +27,18 @@ export function msUntilNextPuzzle(now: Date): number {
   const midnight = new Date(now);
   midnight.setHours(24, 0, 0, 0);
   return midnight.getTime() - now.getTime();
+}
+
+/** Milliseconds from `now` until launch day starts (local midnight); 0 or less once it has. */
+export function msUntilLaunch(now: Date): number {
+  const start = new Date(LAUNCH_DATE.year, LAUNCH_DATE.month - 1, LAUNCH_DATE.day);
+  return start.getTime() - now.getTime();
+}
+
+/** "Thursday 10 December": launch day in words. */
+export function launchDayLabel(): string {
+  const day = new Date(LAUNCH_DATE.year, LAUNCH_DATE.month - 1, LAUNCH_DATE.day);
+  return day.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
 /** 3_723_000 → "01:02:03". Negative values show as "00:00:00". */

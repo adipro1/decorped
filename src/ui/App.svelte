@@ -15,6 +15,7 @@
   } from '../game';
   import {
     computeStats,
+    forgetDailyGame,
     forgetGame,
     loadGame,
     loadPracticeResults,
@@ -31,6 +32,7 @@
   import HelpDialog from './HelpDialog.svelte';
   import Icon from './Icon.svelte';
   import MeaningRound from './MeaningRound.svelte';
+  import PreLaunch from './PreLaunch.svelte';
   import Quote from './Quote.svelte';
   import StatsDialog from './StatsDialog.svelte';
   import Steps from './Steps.svelte';
@@ -38,9 +40,13 @@
   import { prefersReducedMotion, rise } from './motion';
 
   const store = browserStore();
-  // Before launch day there is no puzzle yet, so show #1 as a preview.
+  // Before launch day there is no puzzle yet: a countdown shows instead, and nothing counts as daily.
+  const launched = puzzleNumberFor(new Date()) >= 1;
   const today = Math.max(1, puzzleNumberFor(new Date()));
-  const modeFor = (n: number): Mode => (n === today ? 'daily' : 'practice');
+  const modeFor = (n: number): Mode => (launched && n === today ? 'daily' : 'practice');
+  // An older build saved a pre-launch preview of #1 as the daily game; don't let it count on launch day.
+  if (!launched) forgetDailyGame(store, 1);
+  let waiting = $state(!launched);
   // A `?puzzle=3` link (from the archive or a shared practice result) opens that past puzzle as practice.
   const start = practiceFromQuery(location.search, today) ?? today;
   let number = $state(start);
@@ -110,10 +116,20 @@
   /** Switches to a puzzle: today's (daily) or a past one (practice), and keeps the address in step. */
   function play(n: number, fresh = false): void {
     if (fresh) forgetGame(store, n);
+    waiting = false;
     held = null;
     number = n;
     game = loadGame(store, n, modeFor(n)) ?? newGame(n);
     history.replaceState(null, '', n === today ? location.pathname : `?puzzle=${n}`);
+    scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  }
+
+  /** Today's puzzle, or before launch, back to the countdown. */
+  function goToday(): void {
+    if (launched) return play(today);
+    waiting = true;
+    held = null;
+    history.replaceState(null, '', location.pathname);
     scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   }
 
@@ -134,7 +150,7 @@
     <span class="dev">
       Puzzle
       {#each PUZZLES.map((_v, i) => i + 1) as n (n)}
-        <button type="button" aria-pressed={number === n} onclick={() => play(n)}>
+        <button type="button" aria-pressed={!waiting && number === n} onclick={() => play(n)}>
           {n}
         </button>
       {/each}
@@ -149,58 +165,67 @@
   </button>
   <h1 class="logo">Decorped</h1>
   <span class="right">
-    <button
-      type="button"
-      class="icon"
-      aria-label="Past puzzles"
-      onclick={() => (dialog = 'archive')}
-    >
-      <Icon name="calendar" />
-    </button>
+    {#if launched}
+      <button
+        type="button"
+        class="icon"
+        aria-label="Past puzzles"
+        onclick={() => (dialog = 'archive')}
+      >
+        <Icon name="calendar" />
+      </button>
+    {/if}
     <button type="button" class="icon" aria-label="Statistics" onclick={() => (dialog = 'stats')}>
       <Icon name="stats" />
     </button>
   </span>
 </header>
 {#if celebrating}<i class="sweep" aria-hidden="true"></i>{/if}
-{#if mode === 'practice'}
+{#if mode === 'practice' && !waiting}
   <p class="practice" role="note">
     <span><b>Practice</b> · Puzzle #{number}. Doesn’t count toward your stats.</span>
-    <button type="button" onclick={() => play(today)}>Back to today</button>
+    <button type="button" onclick={goToday}>
+      {launched ? 'Back to today' : 'Back to the countdown'}
+    </button>
   </p>
 {/if}
 
 <main class="col">
-  {#key `${number}:${view}`}
-    <div in:rise>
-      {#if view === 'done'}
-        <EndScreen
-          {puzzle}
-          {answer}
-          practice={mode === 'practice'}
-          onback={() => play(today)}
-          onarchive={today > 1 ? () => (dialog = 'archive') : undefined}
-          guesses={game.companyGuesses.map((id) => companyById(id))}
-          {result}
-          onstats={() => (dialog = 'stats')}
-          ontoast={showToast}
-        />
-      {:else}
-        <Steps round={view} {meaningCorrect} />
-        {#if view === 'meaning'}
-          <Quote text={puzzle.quote} />
-          <MeaningRound
-            options={puzzle.meaningOptions}
-            correct={puzzle.correctMeaning}
-            chosen={game.meaningGuess}
-            {onanswer}
+  {#if waiting}
+    <PreLaunch onhelp={() => (dialog = 'help')} onlaunch={() => location.reload()} />
+  {:else}
+    {#key `${number}:${view}`}
+      <div in:rise>
+        {#if view === 'done'}
+          <EndScreen
+            {puzzle}
+            {answer}
+            practice={mode === 'practice'}
+            onback={goToday}
+            backLabel={launched ? 'Back to today' : 'Back to the countdown'}
+            onarchive={today > 1 ? () => (dialog = 'archive') : undefined}
+            guesses={game.companyGuesses.map((id) => companyById(id))}
+            {result}
+            onstats={() => (dialog = 'stats')}
+            ontoast={showToast}
           />
         {:else}
-          <CompanyRound {puzzle} {game} {answer} locked={held !== null} {onguess} />
+          <Steps round={view} {meaningCorrect} />
+          {#if view === 'meaning'}
+            <Quote text={puzzle.quote} />
+            <MeaningRound
+              options={puzzle.meaningOptions}
+              correct={puzzle.correctMeaning}
+              chosen={game.meaningGuess}
+              {onanswer}
+            />
+          {:else}
+            <CompanyRound {puzzle} {game} {answer} locked={held !== null} {onguess} />
+          {/if}
         {/if}
-      {/if}
-    </div>
-  {/key}
+      </div>
+    {/key}
+  {/if}
 </main>
 
 {#if dialog === 'help'}
@@ -232,7 +257,7 @@
     position: relative;
     z-index: 1;
     margin: 0;
-    padding: 6px 16px;
+    padding: 6px max(16px, env(safe-area-inset-right)) 6px max(16px, env(safe-area-inset-left));
     background: var(--soft);
     color: var(--muted);
     font-size: 0.8125rem;
@@ -269,7 +294,7 @@
     z-index: 1;
     background: var(--bg);
     height: 64px;
-    padding: 0 16px;
+    padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
@@ -319,7 +344,7 @@
     position: relative;
     z-index: 1;
     margin: 0;
-    padding: 9px 16px;
+    padding: 9px max(16px, env(safe-area-inset-right)) 9px max(16px, env(safe-area-inset-left));
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -357,14 +382,18 @@
     place-items: center;
     transition: background-color 0.2s ease;
   }
-  .icon:hover {
-    background: var(--soft);
+  /* Only where a pointer really hovers: on touch screens a hover style sticks after a tap. */
+  @media (hover: hover) {
+    .icon:hover {
+      background: var(--soft);
+    }
   }
   .col {
     width: 100%;
     max-width: 640px;
     margin: 0 auto;
-    padding: var(--space-6) 20px var(--space-7);
+    padding: var(--space-6) max(20px, env(safe-area-inset-right)) var(--space-7)
+      max(20px, env(safe-area-inset-left));
   }
   @media (max-width: 560px) {
     .bar {

@@ -19,6 +19,8 @@
     /** A past puzzle played from the archive: no countdown, and a way back to today. */
     practice?: boolean;
     onback?: () => void;
+    /** The back button's words: "Back to today", or before launch "Back to the countdown". */
+    backLabel?: string;
     /** Today's game only: opens the archive ("Missed a day?"). */
     onarchive?: (() => void) | undefined;
   }
@@ -31,6 +33,7 @@
     ontoast,
     practice = false,
     onback,
+    backLabel = 'Back to today',
     onarchive,
   }: Props = $props();
 
@@ -141,7 +144,7 @@
       <Icon name="share" size={20} />Share result
     </button>
     {#if practice}
-      <button type="button" class="secondary" onclick={onback}>Back to today</button>
+      <button type="button" class="secondary" onclick={onback}>{backLabel}</button>
     {:else}
       <button type="button" class="secondary" onclick={onstats}>See stats</button>
     {/if}
@@ -321,8 +324,11 @@
     border: 2px solid var(--line-strong);
     background: var(--bg);
   }
-  .secondary:hover {
-    border-color: var(--ink);
+  /* Only where a pointer really hovers: on touch screens a hover style sticks after a tap. */
+  @media (hover: hover) {
+    .secondary:hover {
+      border-color: var(--ink);
+    }
   }
   .share-text {
     margin-top: 14px;
