@@ -325,8 +325,8 @@
     justify-content: center;
     align-items: center;
     gap: 4px 14px;
-    background: #eef1fa;
-    border-bottom: 1px solid #dfe4f3;
+    background: var(--note-bg);
+    border-bottom: 1px solid var(--note-line);
     font-size: 0.875rem;
     text-align: center;
   }

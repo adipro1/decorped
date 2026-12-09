@@ -167,7 +167,7 @@
   }
   .dir {
     background: var(--dir);
-    color: var(--ink);
+    color: var(--match-ink);
   }
   /* Win: once the last tile has flipped, the row hops tile by tile. */
   .correct .tile {

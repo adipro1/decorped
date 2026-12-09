@@ -76,6 +76,7 @@
   }
   .dir {
     background: var(--dir);
+    color: var(--match-ink);
   }
   .match {
     background: var(--match);

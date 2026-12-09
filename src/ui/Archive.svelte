@@ -252,8 +252,8 @@
     box-shadow: inset 0 0 0 2.5px var(--ink);
   }
   .future {
-    background: #fafafa;
-    color: #a9a9ad;
+    background: var(--future-bg);
+    color: var(--future-ink);
     box-shadow: inset 0 0 0 1.5px var(--line);
     cursor: default;
   }
