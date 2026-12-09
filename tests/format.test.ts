@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   countOf,
+  launchDayLabel,
+  msUntilLaunch,
   countryName,
   formatCountdown,
   hintKinds,
@@ -78,5 +80,19 @@ describe('countOf', () => {
   it('takes an irregular plural', () => {
     expect(countOf(1, 'guess', 'guesses')).toBe('1 guess');
     expect(countOf(4, 'guess', 'guesses')).toBe('4 guesses');
+  });
+});
+
+describe('launch countdown', () => {
+  it('counts to local midnight on launch day', () => {
+    expect(msUntilLaunch(new Date(2026, 11, 9, 23, 0, 0))).toBe(60 * 60 * 1000);
+    expect(msUntilLaunch(new Date(2026, 11, 8, 0, 0, 0))).toBe(2 * 24 * 60 * 60 * 1000);
+  });
+  it('is zero or less once launch day has started', () => {
+    expect(msUntilLaunch(new Date(2026, 11, 10, 0, 0, 0))).toBe(0);
+    expect(msUntilLaunch(new Date(2026, 11, 10, 9, 0, 0))).toBeLessThan(0);
+  });
+  it('names launch day in words', () => {
+    expect(launchDayLabel()).toBe('Thursday 10 December');
   });
 });
