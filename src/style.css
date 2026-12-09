@@ -61,6 +61,11 @@ body {
    white title bar (App.svelte), so they start under its line; the centred column is narrower than the
    gap between them from 768px up, so they never sit under content. Phones stay plain white. */
 @media (min-width: 768px) {
+  /* No rubber-band bounce past the top or bottom (Firefox and Chrome on a Mac trackpad): it pulled the
+     page away from the stripes and title bar. Phones keep their bounce and pull-to-refresh. */
+  html {
+    overscroll-behavior-y: none;
+  }
   body::before,
   body::after {
     content: '';
