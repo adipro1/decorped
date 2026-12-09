@@ -35,3 +35,26 @@ def test_get_sends_the_header_for_the_host(monkeypatch):
         "https://www.sec.gov/files/x.json": "Example pipeline contact@example.com",
         "https://query.wikidata.org/sparql": http.DEFAULT_USER_AGENT,
     }
+
+
+def test_get_without_retry_uses_the_plain_session_and_can_skip_the_check(monkeypatch):
+    used = []
+
+    class Response:
+        status_code = 429
+
+        def raise_for_status(self):
+            raise AssertionError("checked")
+
+    class Session:
+        def __init__(self, name):
+            self.name = name
+
+        def get(self, url, **kwargs):
+            used.append(self.name)
+            return Response()
+
+    monkeypatch.setattr(http, "session", lambda: Session("retrying"))
+    monkeypatch.setattr(http, "plain_session", lambda: Session("plain"))
+    assert http.get("https://example.org/x", retry=False, check=False).status_code == 429
+    assert used == ["plain"]
