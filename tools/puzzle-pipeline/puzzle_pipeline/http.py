@@ -19,6 +19,7 @@ SEC_HOST_SUFFIX = "sec.gov"
 _HOST_DELAY = {"efts.sec.gov": 0.2, "www.sec.gov": 0.2, "api.gdeltproject.org": 5.5}
 _last_request: dict[str, float] = {}
 _session: requests.Session | None = None
+_plain_session: requests.Session | None = None
 
 
 def sec_user_agent() -> str:
@@ -42,8 +43,16 @@ def session() -> requests.Session:
     return _session
 
 
-def get(url: str, **kwargs) -> requests.Response:
-    """GET with per-host pacing; raises for HTTP errors."""
+def plain_session() -> requests.Session:
+    """A session without automatic retries, for callers that pace their own (GDELT)."""
+    global _plain_session
+    if _plain_session is None:
+        _plain_session = requests.Session()
+    return _plain_session
+
+
+def get(url: str, *, retry: bool = True, check: bool = True, **kwargs) -> requests.Response:
+    """GET with per-host pacing. retry=False skips the quick automatic retries; check=False returns HTTP errors."""
     host = urlparse(url).hostname or ""
     wait = _HOST_DELAY.get(host, 0.0) - (time.monotonic() - _last_request.get(host, 0.0))
     if wait > 0:
@@ -51,8 +60,9 @@ def get(url: str, **kwargs) -> requests.Response:
     kwargs.setdefault("timeout", 30)
     kwargs["headers"] = {**kwargs.get("headers", {}), "User-Agent": user_agent_for(host)}
     try:
-        response = session().get(url, **kwargs)
+        response = (session() if retry else plain_session()).get(url, **kwargs)
     finally:
         _last_request[host] = time.monotonic()
-    response.raise_for_status()
+    if check:
+        response.raise_for_status()
     return response
