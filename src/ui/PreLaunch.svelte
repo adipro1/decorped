@@ -104,8 +104,11 @@
       transform 0.12s ease,
       border-color 0.2s ease;
   }
-  .secondary:hover {
-    border-color: var(--ink);
+  /* Only where a pointer really hovers: on touch screens a hover style sticks after a tap. */
+  @media (hover: hover) {
+    .secondary:hover {
+      border-color: var(--ink);
+    }
   }
   .secondary:active {
     transform: scale(0.97);
