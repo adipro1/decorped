@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="Decorped: decode one corporate euphemism a day." />
     <meta name="theme-color" content="#ffffff" />
+    <!-- Dark mode is opt-in (header button). Apply a saved choice before the first paint, so there's no white flash. -->
+    <script>
+      try {
+        if (JSON.parse(localStorage.getItem('decorped:theme')) === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+          document.querySelector('meta[name="theme-color"]').content = '#161618';
+        }
+      } catch {}
+    </script>
     <!-- Link previews (chat apps, social sites). Image: public/og.png, 1200×630. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Decorped" />

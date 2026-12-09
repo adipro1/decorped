@@ -13,10 +13,25 @@
   --miss-ink: #55555a;
   --dir: #ffc22e;
   --accent: #3a50ad;
+  /* The right-hand stripe; the same blue as --accent in light mode. */
+  --blue: #3a50ad;
   --stripe: 28px;
   --wrong: #d9534f;
   --wrong-soft: #fbe9e8;
   --wrong-ink: #8f2a26;
+  /* Text on a --wrong fill, the practice bar, and days that haven't happened yet. */
+  --on-wrong: #ffffff;
+  --note-bg: #eef1fa;
+  --note-line: #dfe4f3;
+  --future-bg: #fafafa;
+  --future-ink: #a9a9ad;
+  /* Raised things (dialogs, the suggestion list), the highlighted suggestion, and redacted names. */
+  --surface: #ffffff;
+  --surface-line: #e3e3e3;
+  --surface-hover: #f4f4f4;
+  --redact: #121212;
+  /* A hairline around dialogs: only needed on dark, where the shadow doesn't show. */
+  --surface-edge: transparent;
   --radius: 8px;
   --sans: 'Libre Franklin', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
@@ -33,6 +48,36 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Dark mode is opt-in: the header button sets data-theme="dark" on <html> (index.html applies a saved
+   choice before the first paint). Same palette (green, yellow, blue) on a dark grey; the
+   coloured tiles keep dark text, and the blue for rings and links is lighter so it reads on dark. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #161618;
+  --ink: #f2f2f3;
+  --ink-soft: #c9c9ce;
+  --muted: #a0a0a7;
+  --line: #2c2c31;
+  --line-strong: #3d3d43;
+  --soft: #222226;
+  --miss: #3a3a40;
+  --miss-ink: #d0d0d5;
+  --accent: #8d9ef0;
+  --blue: #4a62c8;
+  --wrong: #e0625d;
+  --wrong-soft: #3b2120;
+  --wrong-ink: #f3a8a4;
+  --note-bg: #1c2136;
+  --note-line: #2b3354;
+  --future-bg: #1b1b1e;
+  --future-ink: #5e5e66;
+  --surface: #202024;
+  --surface-line: #36363c;
+  --surface-hover: #2e2e34;
+  --redact: #4a4a52;
+  --surface-edge: #36363c;
 }
 *,
 *::before,
@@ -87,7 +132,7 @@ body {
   body::after {
     right: 0;
     width: var(--stripe);
-    background: var(--accent);
+    background: var(--blue);
     transform-origin: right;
   }
   body::before {

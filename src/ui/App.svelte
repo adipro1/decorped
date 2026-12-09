@@ -26,6 +26,8 @@
   import type { Mode } from '../share/stats';
   import Archive from './Archive.svelte';
   import { browserStore, readJson, writeJson } from '../share/storage';
+  import { THEME_COLOR, loadTheme, saveTheme } from '../share/theme';
+  import type { Theme } from '../share/theme';
   import CompanyRound from './CompanyRound.svelte';
   import EndScreen from './EndScreen.svelte';
   import HelpDialog from './HelpDialog.svelte';
@@ -60,6 +62,19 @@
     return () => clearTimeout(timer);
   });
   let toast = $state('');
+
+  // Light by default; dark only when the player switches it on (index.html applies it before first paint).
+  let theme: Theme = $state(loadTheme(store));
+  function toggleTheme(): void {
+    theme = theme === 'dark' ? 'light' : 'dark';
+    saveTheme(store, theme);
+  }
+  $effect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') root.dataset.theme = 'dark';
+    else delete root.dataset.theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[theme]);
+  });
 
   const view = $derived(held ?? game.phase);
   const meaningCorrect = $derived(
@@ -144,9 +159,20 @@
 {/if}
 
 <header class="bar">
-  <button type="button" class="icon" aria-label="How to play" onclick={() => (dialog = 'help')}>
-    <Icon name="help" />
-  </button>
+  <span class="left">
+    <button type="button" class="icon" aria-label="How to play" onclick={() => (dialog = 'help')}>
+      <Icon name="help" />
+    </button>
+    <button
+      type="button"
+      class="icon"
+      aria-label="Dark mode"
+      aria-pressed={theme === 'dark'}
+      onclick={toggleTheme}
+    >
+      <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
+    </button>
+  </span>
   <h1 class="logo">Decorped</h1>
   <span class="right">
     <button
@@ -309,10 +335,16 @@
       display: none;
     }
   }
+  .left,
   .right {
-    justify-self: end;
     display: flex;
     gap: 2px;
+  }
+  .left {
+    justify-self: start;
+  }
+  .right {
+    justify-self: end;
   }
   /* Shown while playing a past puzzle from the archive. */
   .practice {
@@ -325,8 +357,8 @@
     justify-content: center;
     align-items: center;
     gap: 4px 14px;
-    background: #eef1fa;
-    border-bottom: 1px solid #dfe4f3;
+    background: var(--note-bg);
+    border-bottom: 1px solid var(--note-line);
     font-size: 0.875rem;
     text-align: center;
   }

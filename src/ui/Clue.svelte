@@ -41,7 +41,7 @@
     line-height: 1.5;
   }
   .mask {
-    background: var(--ink);
+    background: var(--redact);
     color: transparent;
     border-radius: 3px;
     padding: 0 3px;

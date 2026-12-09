@@ -194,8 +194,8 @@
     margin: 0;
     padding: 6px;
     list-style: none;
-    background: var(--bg);
-    border: 1px solid var(--line);
+    background: var(--surface);
+    border: 1px solid var(--surface-line);
     border-radius: var(--radius);
     box-shadow: 0 16px 40px rgb(0 0 0 / 0.14);
   }
@@ -209,7 +209,7 @@
     font-weight: 700;
   }
   .active {
-    background: var(--soft);
+    background: var(--surface-hover);
   }
   .empty {
     color: var(--muted);
