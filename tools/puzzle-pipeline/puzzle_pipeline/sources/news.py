@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import logging
 import re
+import time
 from datetime import date, datetime
 from urllib.parse import urlparse
 
@@ -16,6 +17,45 @@ GDELT_URL = "https://api.gdeltproject.org/api/v2/doc/doc"
 # After this many failed GDELT searches in a row, the news source stops searching. A failed search
 # takes a minute or more with its retries, so an unreachable GDELT would otherwise stall the run.
 MAX_FAILURES_IN_A_ROW = 3
+# GDELT allows one request every 5 seconds per IP address, and GitHub's runners share addresses with
+# other GDELT users. When it says "too many requests", wait this long (or as long as it asks) and try
+# again. The quick automatic retries other sites get would only be refused again.
+RATE_LIMIT_WAITS = (15, 30, 60)
+RATE_LIMIT_TEXT = "limit requests"
+
+
+class RateLimited(Exception):
+    """GDELT still refused after every wait."""
+
+
+class GdeltReply(Exception):
+    """GDELT answered in plain text instead of JSON: it explains a problem with this one search."""
+
+
+def _retry_after(response) -> float | None:
+    try:
+        return float(response.headers.get("Retry-After", ""))
+    except ValueError:
+        return None
+
+
+def search(params: dict[str, str]) -> list[dict]:
+    """One GDELT article search, waiting out its rate limit."""
+    for wait in (*RATE_LIMIT_WAITS, None):
+        response = http.get(GDELT_URL, params=params, retry=False, check=False)
+        limited = response.status_code == 429 or RATE_LIMIT_TEXT in response.text[:300].casefold()
+        if not limited:
+            response.raise_for_status()
+            try:
+                return response.json().get("articles", [])
+            except ValueError:
+                raise GdeltReply(" ".join(response.text.split())[:200] or "empty reply") from None
+        if wait is None:
+            raise RateLimited(f"still rate-limited after waiting {sum(RATE_LIMIT_WAITS)}s")
+        wait = _retry_after(response) or wait
+        log.info("GDELT asked us to slow down: waiting %ds", wait)
+        time.sleep(wait)
+    raise AssertionError("unreachable")
 QUOTE_RE = re.compile(r"[“\"]([^“”\"]{25,600})[”\"]")
 # The paragraph around a quote must attribute it to the company, not to an analyst or a union.
 ATTRIBUTION_RE = re.compile(
@@ -70,7 +110,11 @@ def fetch(brands: list[Brand], domains: tuple[str, ...], start: date, end: date)
             "enddatetime": end.strftime("%Y%m%d235959"),
         }
         try:
-            articles = http.get(GDELT_URL, params=params).json().get("articles", [])
+            articles = search(params)
+        except GdeltReply as reply:
+            # A problem with this brand's search (e.g. GDELT finds the name too short), not with GDELT.
+            log.warning("GDELT could not search for %s: %s", brand.name, reply)
+            continue
         except Exception as error:
             log.warning("GDELT search for %s failed: %s", brand.name, error)
             failures_in_a_row += 1
