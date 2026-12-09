@@ -63,9 +63,11 @@
     padding: 0;
     border: 0;
     border-radius: 14px;
-    background: var(--bg);
+    background: var(--surface);
     color: var(--ink);
-    box-shadow: 0 24px 80px rgb(0 0 0 / 0.25);
+    box-shadow:
+      0 0 0 1px var(--surface-edge),
+      0 24px 80px rgb(0 0 0 / 0.25);
     animation: dialog-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   dialog::backdrop {
