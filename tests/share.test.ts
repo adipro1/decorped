@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { shareText } from '../src/share/shareText';
 import {
   computeStats,
-  forgetDailyGame,
   forgetGame,
   loadGame,
   loadPracticeResults,
@@ -88,25 +87,6 @@ describe('stats', () => {
     expect(Object.keys(loadResults(store))).toEqual(['2']);
     recordResult(store, result(1, false, 6));
     expect(loadResults(store)[1]?.guessesUsed).toBe(6);
-  });
-
-  it('forgets a daily game (a pre-launch preview) but keeps practice', () => {
-    const store = memoryStore();
-    const game = {
-      puzzleNumber: 1,
-      phase: 'done' as const,
-      meaningGuess: 0,
-      companyGuesses: ['a'],
-    };
-    saveGame(store, game);
-    recordResult(store, result(1, true, 2));
-    saveGame(store, game, 'practice');
-    recordPracticeResult(store, result(1, true, 3));
-    forgetDailyGame(store, 1);
-    expect(loadGame(store, 1)).toBeNull();
-    expect(loadResults(store)).toEqual({});
-    expect(loadGame(store, 1, 'practice')).toEqual(game);
-    expect(loadPracticeResults(store)[1]?.guessesUsed).toBe(3);
   });
 
   it('saves and loads a game in progress', () => {

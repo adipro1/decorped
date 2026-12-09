@@ -19,8 +19,6 @@
     /** A past puzzle played from the archive: no countdown, and a way back to today. */
     practice?: boolean;
     onback?: () => void;
-    /** The back button's words: "Back to today", or before launch "Back to the countdown". */
-    backLabel?: string;
     /** Today's game only: opens the archive ("Missed a day?"). */
     onarchive?: (() => void) | undefined;
   }
@@ -33,7 +31,6 @@
     ontoast,
     practice = false,
     onback,
-    backLabel = 'Back to today',
     onarchive,
   }: Props = $props();
 
@@ -144,7 +141,7 @@
       <Icon name="share" size={20} />Share result
     </button>
     {#if practice}
-      <button type="button" class="secondary" onclick={onback}>{backLabel}</button>
+      <button type="button" class="secondary" onclick={onback}>Back to today</button>
     {:else}
       <button type="button" class="secondary" onclick={onstats}>See stats</button>
     {/if}
