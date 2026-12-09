@@ -259,7 +259,7 @@
     height: 24px;
     border-radius: 6px;
     background: var(--wrong);
-    color: #fff;
+    color: var(--on-wrong);
   }
   .mark.ok {
     background: var(--match);
