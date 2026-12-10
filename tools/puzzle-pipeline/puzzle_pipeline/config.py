@@ -23,6 +23,7 @@ class Brand:
     country: str | None = None
     founded: int | None = None
     employees_band: int | None = None
+    review: str | None = None  # a company fact still to check (see brands.toml)
 
     @property
     def names(self) -> tuple[str, ...]:
@@ -83,6 +84,7 @@ def load_config(brands_file: Path = DEFAULT_BRANDS_FILE, repo_root: Path = DEFAU
             country=raw.get("country"),
             founded=raw.get("founded"),
             employees_band=raw.get("employeesBand"),
+            review=raw.get("review"),
         )
         if brand.industry not in industries:
             raise ValueError(f'{brand.name}: industry "{brand.industry}" is not one of {industries}')

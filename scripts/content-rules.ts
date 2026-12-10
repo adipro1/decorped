@@ -5,7 +5,7 @@ import type { Company, Puzzle } from '../src/shared/types';
 export const PLACEHOLDER_PREFIX = 'PLACEHOLDER';
 
 export interface ValidateOptions {
-  /** Production build: placeholders and unverified puzzles are errors, example companies are not allowed. */
+  /** Production build: placeholders and unverified puzzles are errors. */
   production: boolean;
 }
 

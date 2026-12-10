@@ -1,1 +1,83 @@
-[]
+[
+  {
+    "id": "netflix",
+    "name": "Netflix",
+    "aliases": [],
+    "industry": "entertainment",
+    "country": "US",
+    "founded": 1997,
+    "employeesBand": 3
+  },
+  {
+    "id": "google",
+    "name": "Google",
+    "aliases": ["Alphabet"],
+    "industry": "tech",
+    "country": "US",
+    "founded": 1998,
+    "employeesBand": 4
+  },
+  {
+    "id": "doordash",
+    "name": "DoorDash",
+    "aliases": [],
+    "industry": "food-drink",
+    "country": "US",
+    "founded": 2012,
+    "employeesBand": 3
+  },
+  {
+    "id": "spotify",
+    "name": "Spotify",
+    "aliases": [],
+    "industry": "entertainment",
+    "country": "LU",
+    "founded": 2007,
+    "employeesBand": 2
+  },
+  {
+    "id": "ford",
+    "name": "Ford",
+    "aliases": ["Ford Motor Company"],
+    "industry": "automotive",
+    "country": "US",
+    "founded": 1903,
+    "employeesBand": 5
+  },
+  {
+    "id": "microsoft",
+    "name": "Microsoft",
+    "aliases": [],
+    "industry": "tech",
+    "country": "US",
+    "founded": 1975,
+    "employeesBand": 5
+  },
+  {
+    "id": "valve",
+    "name": "Valve",
+    "aliases": [],
+    "industry": "gaming",
+    "country": "US",
+    "founded": 1996,
+    "employeesBand": 1
+  },
+  {
+    "id": "ebay",
+    "name": "eBay",
+    "aliases": [],
+    "industry": "retail",
+    "country": "US",
+    "founded": 1995,
+    "employeesBand": 3
+  },
+  {
+    "id": "comcast",
+    "name": "Comcast",
+    "aliases": ["NBCUniversal"],
+    "industry": "entertainment",
+    "country": "US",
+    "founded": 1963,
+    "employeesBand": 5
+  }
+]

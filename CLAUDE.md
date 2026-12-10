@@ -27,7 +27,7 @@ The quotes are real statements by real companies. A made-up or changed quote wou
 
 **How this was set up, and what it means for you, Claude:**
 
-- The 3 fictional companies live in `content/companies.example.json`. `content/companies.json` (real companies) started as an empty list `[]`, so the fictional ones never mix with real ones. Dev and demo builds load both files; production builds load only `companies.json`.
+- The 3 placeholder puzzles and `content/companies.example.json` were removed once the puzzle pipeline found real puzzles (December 2026). `content/companies.json` holds real companies only: the puzzles' answers, plus the watched brands that the pipeline's `companies` command adds so players have more to guess from.
 - When a person asks you to add a puzzle, **they** must give you the exact quote text and the source URL. You may format it into JSON, but never type, complete, "clean up", translate or reconstruct quote text from memory. If any wording is missing or uncertain, stop and ask. Always set `verified: false`; only a human sets it to `true` after the checklist in `content/CONTENT_GUIDE.md`.
 - Never put real company quotes in tests or code examples. Use the fictional fixtures in `tests/fixtures.ts`.
 - Company facts (country, founded, employees) must come from a source the person checked, not from your memory.
@@ -59,7 +59,7 @@ src/ui/                 Svelte components: App (screens/phases), MeaningRound, C
                         format.ts (pure display helpers), motion.ts (transitions)
 src/share/              share text, stats and streaks, localStorage
 src/main.ts             entry point: mounts App.svelte
-content/                puzzles.json, companies.json, companies.example.json, CONTENT_GUIDE.md
+content/                puzzles.json, companies.json, CONTENT_GUIDE.md
 scripts/                validate-content.ts (CLI) + content-rules.ts (the rules, tested)
 tools/puzzle-pipeline/  Python: puzzle suggestions from company announcements (README + docs/, pytest)
 tests/                  Vitest unit tests; fixtures.ts has fictional test data
@@ -103,10 +103,10 @@ npm run dev            dev server at http://localhost:5173/decorped/
 npm run check          typecheck + lint + tests + content check (run before every push)
 npm test               unit tests only
 npm run test:watch     tests in watch mode
-npm run validate       content check (development rules: placeholders allowed)
+npm run validate       content check (development rules: unverified puzzles allowed)
 npm run format         format all files with Prettier
 npm run build          production build: FAILS while any puzzle is a placeholder or unverified
-npm run build:demo     build that allows placeholders and shows the "demo content" banner
+npm run build:demo     build that allows unverified puzzles and shows the test banner and admin tools
 npm run preview        serve the last build locally
 ```
 

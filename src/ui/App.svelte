@@ -2,16 +2,20 @@
   // The game: header, round 1, round 2 and the end screen, for today or (practice) a past puzzle. Saves after every move.
   import type { Company, GameState } from '../shared/types';
   import {
+    ADMIN_TOOLS,
     IS_DEMO_CONTENT,
     PUZZLES,
     answerMeaning,
+    anyPuzzleFromQuery,
     companyById,
     guessCompany,
     newGame,
     practiceFromQuery,
     puzzleFor,
     puzzleNumberFor,
+    randomPuzzleNumber,
     resultFor,
+    skipMeaningRound,
   } from '../game';
   import {
     computeStats,
@@ -24,8 +28,9 @@
     saveGame,
   } from '../share/stats';
   import type { Mode } from '../share/stats';
+  import AdminPanel from './AdminPanel.svelte';
   import Archive from './Archive.svelte';
-  import { browserStore, readJson, writeJson } from '../share/storage';
+  import { browserStore, clearSaved, readJson, writeJson } from '../share/storage';
   import { THEME_COLOR, loadTheme, saveTheme } from '../share/theme';
   import type { Theme } from '../share/theme';
   import CompanyRound from './CompanyRound.svelte';
@@ -44,7 +49,11 @@
   const today = Math.max(1, puzzleNumberFor(new Date()));
   const modeFor = (n: number): Mode => (n === today ? 'daily' : 'practice');
   // A `?puzzle=3` link (from the archive or a shared practice result) opens that past puzzle as practice.
-  const start = practiceFromQuery(location.search, today) ?? today;
+  // With the admin tools, a link can open any puzzle, future ones included.
+  const start =
+    (ADMIN_TOOLS
+      ? anyPuzzleFromQuery(location.search, PUZZLES.length)
+      : practiceFromQuery(location.search, today)) ?? today;
   let number = $state(start);
   const mode = $derived(modeFor(number));
   const puzzle = $derived(puzzleFor(number));
@@ -54,7 +63,7 @@
   let game: GameState = $state.raw(loadGame(store, start, modeFor(start)) ?? newGame(start));
   // Keeps the previous screen up for a moment so the player sees the result of their last move.
   let held: GameState['phase'] | null = $state(null);
-  let dialog: 'help' | 'stats' | 'archive' | null = $state(null);
+  let dialog: 'help' | 'stats' | 'archive' | 'admin' | null = $state(null);
   // First visit: let the page appear before the help sheet slides over it.
   $effect(() => {
     if (readJson<boolean>(store, 'seenHelp')) return;
@@ -132,6 +141,21 @@
     scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   }
 
+  /** Admin: answers round 1 correctly, straight to round 2. */
+  function skipRound(): void {
+    update(skipMeaningRound(game, puzzle));
+  }
+
+  /** Admin: deletes everything the game saved, then starts over on today's puzzle. */
+  function resetAll(): void {
+    try {
+      clearSaved(typeof localStorage === 'undefined' ? null : localStorage);
+    } catch {
+      // Storage blocked: nothing was saved.
+    }
+    location.replace(location.pathname);
+  }
+
   function showToast(message: string): void {
     toast = message;
     setTimeout(() => (toast = ''), 1800);
@@ -143,18 +167,21 @@
   }
 </script>
 
-{#if IS_DEMO_CONTENT}
+{#if ADMIN_TOOLS || IS_DEMO_CONTENT}
   <div class="demo" role="note">
-    <span>Demo puzzles: placeholder text, not real quotes.</span>
-    <span class="dev">
-      Puzzle
-      {#each PUZZLES.map((_v, i) => i + 1) as n (n)}
-        <button type="button" aria-pressed={number === n} onclick={() => play(n)}>
-          {n}
+    <span>Test version: the puzzles aren’t checked against their sources yet.</span>
+    {#if ADMIN_TOOLS}
+      <span class="dev">
+        <button
+          type="button"
+          onclick={() => play(randomPuzzleNumber(PUZZLES.length, number, Math.random()), true)}
+        >
+          Random puzzle
         </button>
-      {/each}
-      <button type="button" onclick={() => play(number, true)}>Play again</button>
-    </span>
+        <button type="button" onclick={() => play(number, true)}>Restart</button>
+        <button type="button" onclick={() => (dialog = 'admin')}>Admin</button>
+      </span>
+    {/if}
   </div>
 {/if}
 
@@ -237,6 +264,20 @@
     today={mode === 'daily' && game.phase === 'done' && result.companySolved
       ? result.guessesUsed
       : null}
+    onclose={closeDialog}
+  />
+{:else if dialog === 'admin'}
+  <AdminPanel
+    {number}
+    count={PUZZLES.length}
+    {today}
+    {puzzle}
+    {answer}
+    phase={game.phase}
+    onplay={(n, fresh) => play(n, fresh)}
+    onrandom={() => play(randomPuzzleNumber(PUZZLES.length, number, Math.random()), true)}
+    onskip={skipRound}
+    onreset={resetAll}
     onclose={closeDialog}
   />
 {:else if dialog === 'archive'}

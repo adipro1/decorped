@@ -6,7 +6,8 @@ export { searchCompanies, searchCompanyList, normalize } from './search';
 export { newGame, answerMeaning, guessCompany, missCount } from './state';
 export { visibleRevealSteps } from './reveal';
 export { resultFor } from './score';
-export { PUZZLES, COMPANIES, IS_DEMO_CONTENT, companyById } from './content';
+export { PUZZLES, COMPANIES, ADMIN_TOOLS, IS_DEMO_CONTENT, companyById } from './content';
+export { anyPuzzleFromQuery, randomPuzzleNumber, skipMeaningRound } from './admin';
 export {
   DAYS_PER_WEEK,
   archiveWeek,

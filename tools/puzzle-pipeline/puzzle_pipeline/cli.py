@@ -71,6 +71,9 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     one.add_argument("--dry-run", action="store_true", help="print the suggestion, change no files")
 
     sub.add_parser("list", help="show the suggestions waiting to be added")
+    sub.add_parser(
+        "companies", help="add every brand of brands.toml to content/companies.json, as companies players can guess"
+    )
 
     add = sub.add_parser("add", help="append suggestions to content/puzzles.json, in the order given")
     add.add_argument("ids", type=ids, nargs="+", help='suggestion ids, e.g. "3 5 8"')
@@ -79,6 +82,32 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     drop = sub.add_parser("drop", help="discard suggestions (they are never suggested again)")
     drop.add_argument("ids", type=ids, nargs="+", help='suggestion ids, e.g. "4 6"')
     return parser.parse_args(argv)
+
+
+def add_companies(builder: Builder, config) -> str:
+    """Adds every brand of `config` that content/companies.json lacks, so round 2 offers the players
+    more companies than the puzzles' answers. The facts come from the same place as a puzzle's
+    company: brands.toml where it gives them, else Wikidata and Wikipedia. A brand whose facts are
+    incomplete or marked for review (`review` in brands.toml) is left out and listed. Returns the
+    report as Markdown."""
+    builder.prefetch_facts(config.brands)
+    added, left_out = [], []
+    for brand in config.brands:
+        if brand.review and not builder.content.company_for(brand):
+            left_out.append(f"- {brand.name}: {brand.review}")
+            continue
+        try:
+            company, new = builder.company(brand, builder.facts(brand))
+        except Skip as reason:
+            left_out.append(f"- {reason}")
+            continue
+        if new:
+            builder.content.add_company(company)
+            added.append(f"- {company['name']} ({company['country']}, founded {company['founded']}, band {company['employeesBand']})")
+    lines = [f"## Added {len(added)} companies to content/companies.json", "", *added, ""]
+    if left_out:
+        lines += [f"## Left out {len(left_out)} brands with facts to check", "", *left_out, ""]
+    return "\n".join(lines)
 
 
 def fetch_documents(args, config) -> list[Document]:
@@ -322,6 +351,10 @@ def main(argv: list[str] | None = None) -> int:
             if checked is not None:
                 checked.save(date.today())
         log.info("Suggested %d, skipped %d announcement(s)", len(new), len(skipped))
+
+    elif args.command == "companies":
+        output(args, add_companies(Builder(content, classifier=None), load_config(args.brands, args.repo_root)))
+        content.save(prettier=not args.no_prettier)
 
     elif args.command == "list":
         output(args, markdown(suggestions.items, "All suggestions waiting"))

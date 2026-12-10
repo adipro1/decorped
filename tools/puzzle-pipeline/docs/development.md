@@ -103,6 +103,18 @@ companies to `content/companies.json`, formats both with Prettier and removes th
 the list. `add --verified` sets `verified: true`; use it only after checking each puzzle against its
 source. Ids may be separated by spaces or commas; each id may appear only once.
 
+### Add the watched brands as companies players can guess
+
+```bash
+python -m puzzle_pipeline companies
+```
+
+`companies` adds every brand of `brands.toml` that `content/companies.json` lacks, so round 2 offers
+more companies than the puzzles' answers. The facts come from the same lookup as a suggestion's
+company (step 6 of [how it works](how-it-works.md)). A brand with an incomplete fact, or with a
+`review` field in `brands.toml`, is left out and listed in the output. Check the added facts before
+the site goes live: they come from Wikidata and Wikipedia, not from a person.
+
 ### Options for every command
 
 | Option               | Effect                                                                           |

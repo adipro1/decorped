@@ -73,6 +73,10 @@ Add it to `content/companies.json`. Check each fact in at least one of: the comp
 investor relations page, its latest annual report, or its Wikipedia infobox (then confirm the number
 in the cited source).
 
+`companies.json` also holds companies that are no puzzle's answer, so players have more to guess
+from. The pipeline's `companies` command adds them from `brands.toml`, with facts from Wikidata and
+Wikipedia; check those facts the same way before the site goes live.
+
 | Field           | How to fill it in                                                                                                                                                                      |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `id`            | Lowercase slug, e.g. `"epic-games"`. Never change it once a puzzle uses it.                                                                                                            |

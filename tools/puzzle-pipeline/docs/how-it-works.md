@@ -222,6 +222,11 @@ when Wikidata did not answer. The `industry` always comes from
 `brands.toml`, because it is a game category, not a fact. The suggestion records the Wikidata link,
 the employee count, its year and its source, so a reviewer can judge how current it is.
 
+A `review` field in `brands.toml` marks a fact the lookup got wrong, may have got wrong (for example
+a founding year that is the year of a later merger), or could not find. The suggestion then carries
+the warning "company facts to check", and the `companies` command leaves the brand out of
+`content/companies.json` until a person fixes the fact and removes the field.
+
 ## 7. Choose and save
 
 From one `suggest` run, the pipeline keeps the best results, at most `--max-new`: results with the
