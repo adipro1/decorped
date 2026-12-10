@@ -21,34 +21,40 @@ def entry_date(entry) -> date | None:
 
 
 def fetch(brands: list[Brand], start: date, end: date) -> list[Document]:
-    documents = []
-    for brand in brands:
-        for feed_url in brand.feeds:
-            try:
-                feed = feedparser.parse(http.get(feed_url).content)
-            except Exception as error:
-                log.warning("Feed %s failed: %s", feed_url, error)
-                continue
-            for entry in feed.entries:
-                day = entry_date(entry)
-                link = entry.get("link", "")
-                if not day or not (start <= day <= end) or not link.startswith("https://"):
-                    continue
-                try:
-                    paragraphs = html_to_paragraphs(http.get(link).text)
-                except Exception as error:
-                    log.warning("Could not fetch %s: %s", link, error)
-                    continue
-                documents.append(
-                    Document(
-                        brand=brand,
-                        url=link,
-                        title=clean(entry.get("title", "")) or f"{brand.name} newsroom",
-                        date=day.isoformat(),
-                        paragraphs=paragraphs,
-                        kind="official",
-                        source="rss",
-                    )
-                )
-    log.info("RSS: %d newsroom posts", len(documents))
+    def read_feed(item: tuple[Brand, str]) -> list[tuple[Brand, dict, date]]:
+        brand, feed_url = item
+        try:
+            feed = feedparser.parse(http.get(feed_url).content)
+        except Exception as error:
+            log.warning("Feed %s failed: %s", feed_url, error)
+            return []
+        posts = []
+        for entry in feed.entries:
+            day = entry_date(entry)
+            if day and start <= day <= end and entry.get("link", "").startswith("https://"):
+                posts.append((brand, entry, day))
+        return posts
+
+    feeds = [(brand, url) for brand in brands for url in brand.feeds]
+    posts = [p for group in http.map_concurrently(read_feed, feeds) for p in group]
+
+    def read_post(post: tuple[Brand, dict, date]) -> Document | None:
+        brand, entry, day = post
+        try:
+            paragraphs = html_to_paragraphs(http.get(entry["link"]).text)
+        except Exception as error:
+            log.warning("Could not fetch %s: %s", entry["link"], error)
+            return None
+        return Document(
+            brand=brand,
+            url=entry["link"],
+            title=clean(entry.get("title", "")) or f"{brand.name} newsroom",
+            date=day.isoformat(),
+            paragraphs=paragraphs,
+            kind="official",
+            source="rss",
+        )
+
+    documents = [d for d in http.map_concurrently(read_post, posts) if d is not None]
+    log.info("RSS: %d newsroom posts from %d feeds", len(documents), len(feeds))
     return documents

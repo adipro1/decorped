@@ -20,7 +20,7 @@ class Document:
     title: str
     date: str  # YYYY-MM-DD
     paragraphs: list[str]
-    kind: str  # "official" (newsroom, SEC filing) or "news" (outlet quoting the company)
+    kind: str  # "official" (newsroom post, SEC filing or its exhibit) or "news" (outlet quoting the company)
     source: str  # "edgar", "rss", "news" or "url"
     sentences: list[str] = field(default_factory=list)
 

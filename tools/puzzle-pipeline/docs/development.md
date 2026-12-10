@@ -151,8 +151,9 @@ The tests use a fake classifier, so they need no model download, and only fictio
 | `test_explain.py`   | Explanation templates and the numbers they pick up.                        |
 | `test_wikidata.py`  | Picking facts from Wikidata rows, employee bands, Wikipedia infoboxes.     |
 | `test_content.py`   | Company ids, puzzle numbering, the remembered source URLs, content checks. |
-| `test_cli.py`       | The `from-url` → `add` / `drop` cycle and the list commands.               |
-| `test_sources.py`   | Text normalisation, news-quote attribution, outlet filter, feed dates.     |
+| `test_cli.py`       | The `from-url` → `add` / `drop` cycle, the list commands, failing sources. |
+| `test_sources.py`   | News search and quote attribution, EDGAR filing lists and indexes, feeds.  |
+| `test_http.py`      | Contact header, concurrent fetching, skipping a failing site, pacing.      |
 | `test_config.py`    | `brands.toml` and reading `INDUSTRIES` from `src/shared/types.ts`.         |
 
 ## Code map
@@ -161,11 +162,11 @@ The tests use a fake classifier, so they need no model download, and only fictio
 | ------------------ | ------------------------------------------------------------------------------------------------- |
 | `cli.py`           | Command line; runs the sources, the builder and the suggestion list.                              |
 | `config.py`        | Loads `brands.toml`; reads `INDUSTRIES` and `MEANING_OPTION_COUNT` from `src/shared/types.ts`.    |
-| `http.py`          | Shared HTTP session: contact header, retries, per-site pacing.                                    |
+| `http.py`          | Concurrent fetching: contact header, retries, per-site pacing and limits, skipping failing sites. |
 | `documents.py`     | The `Document` type, HTML to paragraphs, sentence splitting, ports of `plain()` and `mentions()`. |
-| `sources/edgar.py` | SEC EDGAR full-text search and exhibit download.                                                  |
+| `sources/edgar.py` | SEC EDGAR filing lists, filing indexes, exhibit and form download.                                |
 | `sources/rss.py`   | Newsroom feeds.                                                                                   |
-| `sources/news.py`  | GDELT search and quoted-text extraction.                                                          |
+| `sources/news.py`  | Bing News search and quoted-text extraction.                                                      |
 | `euphemism.py`     | Sentence scoring and quote choice.                                                                |
 | `classify.py`      | Zero-shot classifier, meanings, tragedy filter.                                                   |
 | `mask.py`          | `[COMPANY]` / `[PRODUCT]` masking.                                                                |
@@ -185,11 +186,16 @@ The pipeline reads the game's own definitions instead of copying them: `INDUSTRI
 - **Brands**: add a `[[brand]]` entry to `brands.toml`. The comments at the top of that file explain
   every field. `industry` must be one of the `INDUSTRIES` in `src/shared/types.ts`. Add newsroom
   feeds only after checking that the URL returns RSS or Atom.
-- **SEC search phrases**: `edgar_phrases` in `brands.toml`. Each phrase costs one request per run.
-- **News outlets**: `news_domains` in `brands.toml`.
+- **News searches**: `news_queries` in `brands.toml`. Each query costs one Bing request per brand
+  and run.
+- **News outlets**: `news_domains` in `brands.toml`. Add only outlets whose articles open without a
+  login and that answer automated requests.
 - **Euphemisms**: `LEXICON` (phrase → weight) and `BLUNT` in `puzzle_pipeline/euphemism.py`. A phrase
   is a regular expression matched at the start of a word, so `streamlin` matches "streamline" and
-  "streamlining". `MIN_SCORE` sets how euphemistic a quote must be.
+  "streamlining". `MIN_SCORE` sets how euphemistic a quote must be, and `MIN_SCORE_IN_BAD_NEWS` the
+  lower bar for announcements that `BAD_NEWS_CONTEXT` marks as bad news.
+- **Speed and politeness**: `SITE_DELAY`, `PER_SITE`, `TIMEOUT` and `MAX_HOST_FAILURES` in
+  `puzzle_pipeline/http.py`.
 - **Meanings**: `MEANINGS` in `puzzle_pipeline/classify.py` maps the option players see to the
   statement the classifier tests. Add a matching template to `TEMPLATES` in `explain.py`; a test
   checks that every meaning has one. Keep at least four meanings.

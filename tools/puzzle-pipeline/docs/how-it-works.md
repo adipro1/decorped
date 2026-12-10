@@ -19,47 +19,69 @@ flowchart LR
 the announcement cannot become a puzzle. `cli.py` runs the whole pipeline and manages the suggestion
 list.
 
+The steps are numbered by what they produce, but `suggest` runs the cheap ones first, because most
+announcements are good news and drop out early. It first picks a quote for every announcement
+without network or classifier (`Builder.prepare`, step 2 with the names in `brands.toml`); then it
+looks up the company facts (step 6) of the brands still in, all at the same time; then, one
+announcement at a time, it builds the reveal steps (step 4) and only then runs the classifier
+(step 3), the slowest step.
+
 ## 1. Fetch
 
-The pipeline reads announcements of the brands listed in [`brands.toml`](../brands.toml): about 45
+The pipeline reads announcements of the brands listed in [`brands.toml`](../brands.toml): about 140
 companies teenagers know, each with a game industry, an optional US stock ticker, aliases, product
 names and newsroom feeds. `suggest --days N` reads announcements from today and the N days before.
 
-| Source                | Module             | What it reads                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| --------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `edgar`: SEC EDGAR    | `sources/edgar.py` | Press releases attached as "exhibit 99" to Form 8-K and 6-K filings. The SEC's ticker list maps each brand's ticker to its SEC company number (CIK); EDGAR full-text search then finds those companies' filings that contain a phrase from `edgar_phrases` in `brands.toml`, such as "workforce reduction". The 8-K form itself is legal boilerplate, so only the exhibits are read. Needs `PIPELINE_USER_AGENT` ([setup](setup.md#1-a-contact-for-the-sec)). |
-| `rss`: newsroom feeds | `sources/rss.py`   | Every post in the RSS/Atom feeds listed under `feeds` for a brand, such as a company's official newsroom.                                                                                                                                                                                                                                                                                                                                                     |
-| `news`: news articles | `sources/news.py`  | Articles from the outlets in `news_domains` (Reuters, AP, BBC, The Verge, …) that mention a brand, found through the [GDELT](https://www.gdeltproject.org/) news search. Only text inside quotation marks counts, and only when its paragraph attributes it to the company: a spokesperson, a statement, a memo, the CEO, or the company's name with "said". Paragraphs that mention an analyst, a union, customers or another outside speaker are skipped.   |
+| Source                | Module             | What it reads                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| --------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `edgar`: SEC EDGAR    | `sources/edgar.py` | Every Form 8-K and 6-K that a watched company filed in the searched days. The SEC's ticker list maps each brand's ticker to its SEC company number (CIK), and the company's filing list on EDGAR names its recent filings. From each filing the pipeline reads the press releases attached as "exhibit 99". It also reads the form's own text when that text is the announcement: a 6-K without exhibits, and an 8-K for item 1.05 (a cybersecurity incident) or item 2.05 (the costs of closing sites or cutting jobs). Needs `PIPELINE_USER_AGENT` ([setup](setup.md#1-a-contact-for-the-sec)).                                                                                                                                                                                         |
+| `rss`: newsroom feeds | `sources/rss.py`   | Every post in the RSS/Atom feeds listed under `feeds` for a brand, such as a company's official newsroom.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `news`: news articles | `sources/news.py`  | Articles from the outlets in `news_domains` (BBC, The Guardian, The Verge, TechCrunch, Variety, …) found through Bing News. For each brand the pipeline runs one search per entry of `news_queries`, such as `"Spotify" (layoffs OR "job cuts" OR restructuring OR workforce)`, because companies write euphemisms about bad news. An article must name the brand. Only text inside quotation marks counts, and only when its paragraph attributes it to the company: a spokesperson, a statement, a memo, the CEO, or the company's name with "said". A paragraph that is itself one quotation, as when an article reproduces a memo, takes its attribution from the paragraph before it. Paragraphs that mention an analyst, a union, customers or another outside speaker are skipped. |
 
 `documents.py` turns each web page into paragraphs with [trafilatura](https://trafilatura.readthedocs.io/),
 which drops menus, tables and footers, and collapses line breaks into single spaces. It changes no
 words. spaCy (`en_core_web_sm`) splits the paragraphs into sentences; a sentence never spans two
 paragraphs.
 
-`http.py` names the pipeline in the User-Agent header of every request. Requests to the SEC carry
-the contact from `PIPELINE_USER_AGENT`; requests to every other site carry only "Decorped puzzle
-pipeline" and the repository URL, so the email address goes to the SEC alone. It retries failed requests up to
-four times, and paces requests per site: at most five per second to the SEC and one every 5.5 seconds
-to GDELT, which allows no more.
+`http.py` downloads many pages at the same time, so a run spends its time waiting on many sites at
+once instead of one after another. The three sources also run at the same time, and the classifier
+model loads in the background meanwhile. To stay polite, `http.py` limits each site to four requests
+at a time (two for Bing) and spaces requests to some sites: the SEC gets at most ten per second
+across all its hosts, its published limit. A request times out after 20 seconds without an answer.
+Failed requests are retried up to three times, but a timeout is not retried. A site that fails at
+least three requests, and at least as many as it answers, is skipped for the rest of the run, so one
+site that hangs cannot hold up the others.
+
+`http.py` also names the pipeline in the User-Agent header of every request. Requests to the SEC
+carry the contact from `PIPELINE_USER_AGENT`; requests to every other site carry only "Decorped
+puzzle pipeline" and the repository URL, so the email address goes to the SEC alone.
 
 ## 2. Pick the quote
 
 `euphemism.py` scores each sentence with a weighted phrase list (`LEXICON`). Softening phrases raise
-the score: "right-size" and "difficult decision" add 4, "streamline" and "realign" add 3,
-"efficiencies" adds 2, and so on. The score is 0 for a sentence that:
+the score: "right-size", "difficult decision" and "saying goodbye" add 4, "streamline", "realign" and
+"organizational changes" add 3, "efficiencies" adds 2, and so on. The score is 0 for a sentence that:
 
 - has fewer than 8 or more than 45 words;
 - uses blunt words that state the bad news (`BLUNT`: "layoffs", "fired", "job cuts", "price
   increase", "hackers", "closing stores");
 - contains legal or formatting boilerplate (`BOILERPLATE`: "forward-looking statements", "pursuant
-  to", "Exhibit", links, email addresses);
+  to", "Exhibit", links, email addresses) or the accounting terms of an earnings release's footnotes
+  ("stock-based compensation", "impairment", "net income");
 - starts with a lowercase letter or ends with a colon (a cut-off fragment).
 
 Each digit lowers the score by 0.15, because numbers make a sentence concrete, the opposite of a
 euphemism.
 
-The quote is the best-scoring sentence with a score of at least 4. When the next sentence also
-scores at least 2 and both together stay within 60 words, the quote is both sentences. A sentence
+The quote is the best-scoring sentence with a score of at least 4, or at least 3 in an announcement
+that talks about bad news anywhere in its text (`BAD_NEWS_CONTEXT`: "workforce", "severance", "price
+increase", "shutting down", "data breach", "delayed" and similar). There, a milder euphemism most
+likely softens that news; in the many product and marketing posts, a sentence needs more softening
+phrases to count. When the sentence before or after also scores at least 2 and both together stay
+within 60 words, the quote is both sentences. Before splitting an announcement into sentences, the
+pipeline adds up the weights of all phrases found anywhere in it (`could_score`); when the sum stays
+below the score a quote needs, no sentence can reach it, and the announcement is skipped at once. A
+sentence
 that names the company or one of its products, or that contains any person or organisation name
 spaCy recognises, never becomes a quote: the quote is shown to players before they guess the
 company, and it cannot be masked.
@@ -108,8 +130,9 @@ same announcement is built again. A suggestion whose answer scored below 0.3 car
 ## 4. Reveal steps
 
 `build.py` builds up to five reveal steps. Each step is the quote plus one more neighbouring sentence
-than the step before, alternately the sentence after and the sentence before. A step longer than 110
-words ends the list; fewer than three steps skips the announcement as too short.
+than the step before, alternately the sentence after and the sentence before. When the sentence on
+one side would make the step longer than 110 words, the step takes the sentence on the other side;
+when neither fits, the list ends. Fewer than three steps skips the announcement as too short.
 
 `mask.py` then replaces, in every step:
 
@@ -150,7 +173,8 @@ For a company not yet in `content/companies.json`, `wikidata.py` builds the comp
   company's English Wikipedia infobox.
 
 `country`, `founded` and `employeesBand` in `brands.toml` override these. When a fact is still
-missing, the announcement is skipped with "Wikidata has no …". The `industry` always comes from
+missing, the announcement is skipped with "Wikidata has no …", or with "the Wikidata lookup failed"
+when Wikidata did not answer. The `industry` always comes from
 `brands.toml`, because it is a game category, not a fact. The suggestion records the Wikidata link,
 the employee count, its year and its source, so a reviewer can judge how current it is.
 
@@ -159,8 +183,10 @@ the employee count, its year and its source, so a reviewer can judge how current
 From one `suggest` run, the pipeline keeps the best results, at most `--max-new`: results without
 warnings first, then the most euphemistic, then the most confident. It skips results whose source or
 quote is already in `puzzles.json` or in the suggestion list, so two feeds carrying the same
-statement give one suggestion. Results beyond the limit are not recorded, so a later run can still
-offer them.
+statement give one suggestion. Two quotes of one company whose first eight words match
+(`STATEMENT_WORDS`) are one statement too, as when a news article quotes the company's memo with a
+word changed; the better-ranked one stays, which is the company's own copy, since news results carry
+a warning. Results beyond the limit are not recorded, so a later run can still offer them.
 
 Before a suggestion is saved, and again before `add` writes a puzzle, `content.py` runs the checks of
 `scripts/content-rules.ts` that the pipeline could fail: four different options, an answer in range,
@@ -193,14 +219,18 @@ never change the list at the same time.
 ## Known limits
 
 - **Few results.** Most company announcements are good news or product news, which the pipeline
-  skips. Expect a handful of suggestions per week of announcements.
+  skips. A 30-day search of about 60 brands found three suggestions in December 2026; more brands in `brands.toml`
+  give more.
 - **Masking misses names.** spaCy's small English model misses some product names and tags some
   ordinary words as products. Reveal steps always need a human look.
 - **The classifier makes mistakes**, mostly between neighbouring meanings ("Layoffs" and "Closing
   locations" for a factory closure). Its confidence and top scores are in each suggestion.
 - **Facts can be old.** Wikidata employee counts are sometimes several years old; the suggestion
   shows the year.
-- **GDELT limits requests** to one every five seconds and blocks some networks entirely. When it
-  refuses, the run carries on with the other sources.
+- **Bing News returns about a dozen articles per search**, so each brand gets several topic
+  searches (`news_queries`). Articles from outlets outside `news_domains`, and outlets that refuse
+  automated requests (Reuters, AP, CNBC, Axios), are not read.
+- **News quotes are short.** A news article gives only the company's quoted sentences, which often
+  make fewer than three reveal steps; the company's own announcement usually works better.
 - **Only English.** The sentence splitter, the euphemism list and the classifier work on English
   text.

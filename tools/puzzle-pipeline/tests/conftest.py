@@ -38,6 +38,9 @@ class FakeClassifier:
     def __init__(self, bad_news: bool = True, tragedy: float = 0.0):
         self.bad_news, self.tragedy = bad_news, tragedy
 
+    def preload(self) -> None:
+        pass
+
     def __call__(self, text: str, labels: list[str], multi_label: bool) -> dict[str, float]:
         if multi_label:  # the tragedy check
             return {label: self.tragedy for label in labels}

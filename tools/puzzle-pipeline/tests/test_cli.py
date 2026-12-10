@@ -14,6 +14,7 @@ def run(repo, tmp_path, document, monkeypatch):
     monkeypatch.setattr(cli.classify, "ZeroShotClassifier", lambda model: FakeClassifier())
     monkeypatch.setattr(cli, "url_document", lambda args, config: document)
     monkeypatch.setattr(cli.Builder, "facts", lambda self, brand: None)
+    monkeypatch.setattr(cli.Builder, "prefetch_facts", lambda self, brands: None)
     monkeypatch.setattr(cli, "load_config", lambda brands, root: None)
     files = [
         "--repo-root", str(repo),
@@ -96,11 +97,28 @@ def test_results_beyond_max_new_stay_available(repo, document):
 
 
 def test_a_failing_source_is_skipped(monkeypatch, document):
-    def refused(*args):
+    def refused(brands, start, end):
         raise cli.requests.HTTPError("403 Client Error: Forbidden")
 
+    def broken(brands, domains, queries, start, end):
+        raise ValueError("a bug in one source")
+
     monkeypatch.setattr(cli.edgar, "fetch", refused)
-    monkeypatch.setattr(cli.rss, "fetch", lambda brands, start, end: [document])
+    monkeypatch.setattr(cli.news, "fetch", broken)
+    monkeypatch.setattr(cli.rss, "fetch", lambda brands, start, end: [document, document])
     config = cli.load_config(PIPELINE_DIR / "brands.toml", PIPELINE_DIR.parent.parent)
-    args = cli.parse_args(["suggest", "--sources", "edgar,rss"])
+    args = cli.parse_args(["suggest", "--sources", "edgar,rss,news"])
+    # The other sources still run, and a URL found twice is read once.
     assert cli.fetch_documents(args, config) == [document]
+
+
+def test_a_reworded_copy_of_a_statement_is_kept_once(repo, document):
+    from puzzle_pipeline.build import Builder
+    from puzzle_pipeline.content import Content
+
+    builder = Builder(Content(repo), FakeClassifier(), use_wikidata=False)
+    copy = type(document)(**{**document.__dict__, "url": "https://example.com/news/copy", "sentences": []})
+    copy.paragraphs = [p.replace("core priorities", "main priorities") for p in copy.paragraphs]
+    kept, skipped = cli.build_all(builder, [document, copy], max_new=5)
+    assert len(kept) == 1
+    assert any("same statement" in s for s in skipped)

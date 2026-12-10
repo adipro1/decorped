@@ -3,8 +3,8 @@
 # Fields of each [[brand]]:
 #   name        Display name used in the game and in companies.json.
 #   industry    One of the INDUSTRIES in src/shared/types.ts (a game category, chosen by hand).
-#   ticker      US stock ticker. The pipeline looks up the SEC CIK for it and searches the company's
-#               8-K / 6-K filings. Leave it out for companies that do not file with the SEC.
+#   ticker      US stock ticker. The pipeline looks up the SEC CIK for it and reads all of the
+#               company's 8-K / 6-K filings. Leave it out for companies that do not file with the SEC.
 #   aliases     Other names players might type. They also get masked as [COMPANY] in reveal steps.
 #   products    Product, brand or subsidiary names masked as [PRODUCT] in reveal steps (the pipeline
 #               adds subsidiaries and owned brands from Wikidata on top).
@@ -14,38 +14,57 @@
 #               Optional overrides for when Wikidata lacks a fact. Check them in a cited source.
 #
 # Company facts (country, founded year, employee band) come from Wikidata and Wikipedia, unless a
-# brand overrides them here.
+# brand overrides them here. A "REVIEW:" comment above a brand marks a fact the automatic lookup got
+# wrong or could not find; until someone fixes it from a checked source, that brand's announcements
+# are skipped with the reason.
 
 [settings]
-# Phrases searched in SEC full-text search. Each phrase is one request per run.
-edgar_phrases = [
-  "workforce reduction",
-  "reduction in force",
-  "restructuring plan",
-  "realignment",
-  "streamline",
-  "difficult decision",
-  "step down",
-  "wind down",
-  "pricing",
-  "unauthorized access",
-  "strategic alternatives",
-  "discontinue",
+# News searches per brand: the pipeline searches Bing News for '"<brand name>" (<query>)' with each
+# query below, so each query is one request per brand and run. They aim at bad news, which is where
+# companies write euphemisms.
+news_queries = [
+  'layoffs OR "job cuts" OR restructuring OR workforce',
+  '"price increase" OR "raising prices" OR "price hike" OR "prices going up"',
+  '"shutting down" OR "shut down" OR discontinued OR "end of service" OR closing',
+  '"data breach" OR "security incident" OR "steps down" OR delayed OR postponed',
 ]
 # News outlets whose articles may be used. Only text inside quotation marks counts as the company's
-# words; the rest of an article is the outlet's summary.
+# words; the rest of an article is the outlet's summary. Reuters, AP, CNBC and Axios are not listed:
+# they refuse automated requests, so the pipeline cannot read their articles.
 news_domains = [
-  "reuters.com",
-  "apnews.com",
   "bbc.com",
   "bbc.co.uk",
-  "theverge.com",
-  "cnbc.com",
-  "techcrunch.com",
   "theguardian.com",
+  "independent.co.uk",
+  "npr.org",
+  "cbsnews.com",
+  "nbcnews.com",
+  "abcnews.go.com",
+  "cnn.com",
+  "usatoday.com",
+  "latimes.com",
+  "businessinsider.com",
+  "theverge.com",
+  "techcrunch.com",
   "engadget.com",
   "arstechnica.com",
-  "axios.com",
+  "wired.com",
+  "theregister.com",
+  "therecord.media",
+  "9to5mac.com",
+  "macrumors.com",
+  "variety.com",
+  "hollywoodreporter.com",
+  "deadline.com",
+  "billboard.com",
+  "polygon.com",
+  "ign.com",
+  "kotaku.com",
+  "pcgamer.com",
+  "eurogamer.net",
+  "gamesindustry.biz",
+  "retaildive.com",
+  "fooddive.com",
 ]
 
 [[brand]]
@@ -416,3 +435,554 @@ name = "Ferrari"
 industry = "automotive"
 ticker = "RACE"
 products = ["Scuderia Ferrari", "Purosangue", "Roma", "SF90"]
+
+# --- social-media ---
+
+# REVIEW: Wikidata has no employee count: add employeesBand from a checked source. Consider
+# whether the answer should be TikTok or ByteDance.
+[[brand]]
+name = "TikTok"
+industry = "social-media"
+aliases = ["ByteDance"]
+products = ["CapCut", "Lemon8"]
+
+# REVIEW: No SEC ticker found (not listed on a US exchange): news and its blog feed only.
+[[brand]]
+name = "Discord"
+industry = "social-media"
+products = ["Nitro"]
+feeds = ["https://discord.com/blog/rss.xml"]
+
+[[brand]]
+name = "Match Group"
+industry = "social-media"
+ticker = "MTCH"
+products = ["Tinder", "Hinge"]
+feeds = ["https://mtch.com/feed/"]
+
+# --- tech ---
+
+# REVIEW: Wikidata lookup picked an item founded 2020 (likely a subsidiary, not OpenAI itself):
+# set `wikidata` to the right item. No ticker: news only.
+[[brand]]
+name = "OpenAI"
+industry = "tech"
+products = ["ChatGPT", "Sora", "DALL-E"]
+feeds = ["https://openai.com/news/rss.xml"]
+
+[[brand]]
+name = "Adobe"
+industry = "tech"
+ticker = "ADBE"
+products = ["Photoshop", "Premiere", "Firefly", "Acrobat"]
+
+[[brand]]
+name = "AMD"
+industry = "tech"
+ticker = "AMD"
+aliases = ["Advanced Micro Devices"]
+products = ["Ryzen", "Radeon"]
+
+[[brand]]
+name = "Qualcomm"
+industry = "tech"
+ticker = "QCOM"
+products = ["Snapdragon"]
+
+[[brand]]
+name = "Dell"
+industry = "tech"
+ticker = "DELL"
+aliases = ["Dell Technologies"]
+products = ["Alienware", "XPS"]
+
+[[brand]]
+name = "HP"
+industry = "tech"
+ticker = "HPQ"
+aliases = ["HP Inc."]
+products = ["Omen", "Pavilion"]
+
+[[brand]]
+name = "Xiaomi"
+industry = "tech"
+products = ["Redmi", "POCO"]
+
+[[brand]]
+name = "Lenovo"
+industry = "tech"
+products = ["ThinkPad", "Legion", "Motorola"]
+feeds = ["https://news.lenovo.com/feed/"]
+
+[[brand]]
+name = "GoPro"
+industry = "tech"
+ticker = "GPRO"
+products = ["HERO"]
+
+[[brand]]
+name = "Sonos"
+industry = "tech"
+ticker = "SONO"
+
+# --- gaming ---
+
+[[brand]]
+name = "Epic Games"
+industry = "gaming"
+aliases = ["Epic"]
+products = ["Fortnite", "Unreal Engine", "Rocket League", "Fall Guys"]
+
+# REVIEW: Wikidata lookup returned country GB, which is wrong for Tencent (Shenzhen): set
+# `wikidata` to the right item or add country from a checked source.
+[[brand]]
+name = "Tencent"
+industry = "gaming"
+products = ["WeChat", "Riot Games", "League of Legends", "Honor of Kings"]
+
+[[brand]]
+name = "Capcom"
+industry = "gaming"
+products = ["Resident Evil", "Monster Hunter", "Street Fighter"]
+
+[[brand]]
+name = "Square Enix"
+industry = "gaming"
+products = ["Final Fantasy", "Dragon Quest", "Kingdom Hearts"]
+
+# REVIEW: Wikidata's employee count (790) is likely the holding company's alone: check it and set
+# employeesBand.
+[[brand]]
+name = "Bandai Namco"
+industry = "gaming"
+products = ["Pac-Man", "Tekken", "Elden Ring", "Gundam"]
+
+# REVIEW: Wikidata lookup failed with an error: set `wikidata` to the company's item.
+[[brand]]
+name = "Sega"
+industry = "gaming"
+aliases = ["Sega Sammy"]
+products = ["Sonic", "Yakuza", "Football Manager", "Persona"]
+
+[[brand]]
+name = "CD Projekt"
+industry = "gaming"
+aliases = ["CD PROJEKT RED"]
+products = ["The Witcher", "Cyberpunk 2077", "GOG"]
+
+[[brand]]
+name = "Krafton"
+industry = "gaming"
+products = ["PUBG", "inZOI", "Subnautica"]
+
+[[brand]]
+name = "Valve"
+industry = "gaming"
+products = ["Steam", "Counter-Strike", "Dota", "Half-Life", "Steam Deck"]
+
+# --- entertainment ---
+
+# REVIEW: ticker SKYD: the SEC lists Paramount's parent as Skydance Corp (formerly Paramount
+# Skydance Corp, renamed 2026-10). Wikidata has no employee count: add employeesBand from a
+# checked source.
+[[brand]]
+name = "Paramount"
+industry = "entertainment"
+ticker = "SKYD"
+aliases = ["Paramount Skydance"]
+products = ["Paramount+", "Nickelodeon", "MTV", "CBS", "Pluto TV"]
+feeds = ["https://www.paramount.com/rss.xml"]
+
+[[brand]]
+name = "Comcast"
+industry = "entertainment"
+ticker = "CMCSA"
+aliases = ["NBCUniversal"]
+products = ["Peacock", "Universal", "Xfinity", "DreamWorks", "Sky"]
+
+[[brand]]
+name = "Live Nation"
+industry = "entertainment"
+ticker = "LYV"
+aliases = ["Ticketmaster"]
+
+[[brand]]
+name = "Warner Music Group"
+industry = "entertainment"
+ticker = "WMG"
+aliases = ["Warner Music"]
+products = ["Atlantic Records"]
+feeds = ["https://www.wmg.com/feed"]
+
+[[brand]]
+name = "Hasbro"
+industry = "entertainment"
+ticker = "HAS"
+products = ["Monopoly", "Nerf", "Transformers", "Magic: The Gathering", "Play-Doh"]
+
+[[brand]]
+name = "Mattel"
+industry = "entertainment"
+ticker = "MAT"
+products = ["Barbie", "Hot Wheels", "UNO", "Fisher-Price"]
+
+[[brand]]
+name = "LEGO"
+industry = "entertainment"
+aliases = ["The LEGO Group"]
+
+[[brand]]
+name = "AMC Theatres"
+industry = "entertainment"
+ticker = "AMC"
+aliases = ["AMC Entertainment"]
+feeds = ["https://investor.amctheatres.com/news-events/press-releases/rss"]
+
+# --- retail ---
+
+[[brand]]
+name = "Costco"
+industry = "retail"
+ticker = "COST"
+products = ["Kirkland Signature"]
+
+[[brand]]
+name = "Best Buy"
+industry = "retail"
+ticker = "BBY"
+products = ["Geek Squad"]
+feeds = ["https://corporate.bestbuy.com/feed/"]
+
+[[brand]]
+name = "eBay"
+industry = "retail"
+ticker = "EBAY"
+feeds = ["https://www.ebayinc.com/stories/news/rss/"]
+
+[[brand]]
+name = "Etsy"
+industry = "retail"
+ticker = "ETSY"
+products = ["Depop"]
+
+# REVIEW: Facts and filings are PDD Holdings' (country IE).
+[[brand]]
+name = "Temu"
+industry = "retail"
+ticker = "PDD"
+aliases = ["PDD Holdings", "Pinduoduo"]
+
+[[brand]]
+name = "Shein"
+industry = "retail"
+
+# REVIEW: Wikidata has no country: add country from a checked source.
+[[brand]]
+name = "IKEA"
+industry = "retail"
+aliases = ["Ingka"]
+
+[[brand]]
+name = "Ulta Beauty"
+industry = "retail"
+ticker = "ULTA"
+aliases = ["Ulta"]
+feeds = ["https://www.ulta.com/investor/news-events/press-releases/rss"]
+
+# REVIEW: Wikidata has no employee count: add employeesBand from a checked source. Owned by LVMH;
+# no ticker of its own.
+[[brand]]
+name = "Sephora"
+industry = "retail"
+feeds = ["https://newsroom.sephora.com/feed/"]
+
+# --- food-drink ---
+
+# REVIEW: Wikidata has no employee count: add employeesBand from a checked source.
+[[brand]]
+name = "Wendy's"
+industry = "food-drink"
+ticker = "WEN"
+products = ["Frosty", "Baconator"]
+
+[[brand]]
+name = "Yum! Brands"
+industry = "food-drink"
+ticker = "YUM"
+aliases = ["Yum Brands"]
+products = ["KFC", "Taco Bell", "Pizza Hut", "Habit Burger"]
+
+# REVIEW: Facts and filings are Restaurant Brands International's (also Tim Hortons, Popeyes); the
+# game would show the name Burger King.
+[[brand]]
+name = "Burger King"
+industry = "food-drink"
+ticker = "QSR"
+aliases = ["Restaurant Brands International"]
+products = ["Whopper", "Tim Hortons", "Popeyes"]
+
+[[brand]]
+name = "Krispy Kreme"
+industry = "food-drink"
+ticker = "DNUT"
+
+[[brand]]
+name = "Monster Beverage"
+industry = "food-drink"
+ticker = "MNST"
+aliases = ["Monster Energy"]
+products = ["Reign", "Bang"]
+
+# REVIEW: Wikidata lookup returned country US and no employees, likely the drink, not Red Bull
+# GmbH: set `wikidata` to the company's item.
+[[brand]]
+name = "Red Bull"
+industry = "food-drink"
+
+[[brand]]
+name = "Mondelez"
+industry = "food-drink"
+ticker = "MDLZ"
+aliases = ["Mondelez International"]
+products = ["Oreo", "Cadbury", "Milka", "Toblerone", "Sour Patch Kids"]
+
+[[brand]]
+name = "Hershey"
+industry = "food-drink"
+ticker = "HSY"
+aliases = ["The Hershey Company"]
+products = ["Reese's", "Kit Kat", "Jolly Rancher"]
+
+[[brand]]
+name = "Nestlé"
+industry = "food-drink"
+aliases = ["Nestle"]
+products = ["Nescafé", "KitKat", "Nesquik", "Maggi"]
+
+# REVIEW: Wikidata lookup picked the wrong item (country GB, no founding year): set `wikidata` to
+# the company's item.
+[[brand]]
+name = "Celsius"
+industry = "food-drink"
+ticker = "CELH"
+aliases = ["Celsius Holdings"]
+products = ["Alani Nu"]
+
+# --- fashion ---
+
+[[brand]]
+name = "Crocs"
+industry = "fashion"
+ticker = "CROX"
+products = ["HEYDUDE", "Jibbitz"]
+
+[[brand]]
+name = "VF Corporation"
+industry = "fashion"
+ticker = "VFC"
+aliases = ["VF"]
+products = ["Vans", "The North Face", "Timberland"]
+feeds = ["https://www.vfc.com/news/press-releases/rss"]
+
+[[brand]]
+name = "Levi's"
+industry = "fashion"
+ticker = "LEVI"
+aliases = ["Levi Strauss"]
+products = ["Dockers"]
+
+[[brand]]
+name = "Gap"
+industry = "fashion"
+ticker = "GAP"
+aliases = ["Gap Inc."]
+products = ["Old Navy", "Banana Republic", "Athleta"]
+
+[[brand]]
+name = "Abercrombie & Fitch"
+industry = "fashion"
+ticker = "ANF"
+aliases = ["Abercrombie"]
+products = ["Hollister", "Gilly Hicks"]
+feeds = ["https://corporate.abercrombie.com/feed/"]
+
+# REVIEW: Wikidata found no facts under this name: set `wikidata` to Inditex's item, or name the
+# brand Inditex.
+[[brand]]
+name = "Zara"
+industry = "fashion"
+aliases = ["Inditex"]
+products = ["Pull&Bear", "Bershka", "Stradivarius", "Massimo Dutti"]
+
+[[brand]]
+name = "Puma"
+industry = "fashion"
+feeds = ["https://about.puma.com/rss.xml"]
+
+[[brand]]
+name = "Uniqlo"
+industry = "fashion"
+aliases = ["Fast Retailing"]
+products = ["GU"]
+
+# --- automotive ---
+
+# REVIEW: Wikidata has no employee count: add employeesBand from a checked source.
+[[brand]]
+name = "Volkswagen"
+industry = "automotive"
+aliases = ["VW"]
+products = ["Audi", "Porsche", "Lamborghini", "Bentley", "Škoda", "SEAT", "Cupra", "Ducati"]
+feeds = ["https://www.volkswagen-group.com/en/feeds/press-releases"]
+
+[[brand]]
+name = "BMW"
+industry = "automotive"
+aliases = ["BMW Group"]
+products = ["MINI", "Rolls-Royce"]
+
+[[brand]]
+name = "Hyundai"
+industry = "automotive"
+aliases = ["Hyundai Motor"]
+products = ["Ioniq", "Genesis"]
+
+# REVIEW: Wikidata has no country: add country from a checked source.
+[[brand]]
+name = "Stellantis"
+industry = "automotive"
+ticker = "STLA"
+products = ["Jeep", "Fiat", "Peugeot", "Dodge", "Chrysler", "Ram", "Opel", "Citroën", "Maserati"]
+
+[[brand]]
+name = "Rivian"
+industry = "automotive"
+ticker = "RIVN"
+
+[[brand]]
+name = "BYD"
+industry = "automotive"
+
+# --- travel ---
+
+[[brand]]
+name = "Lyft"
+industry = "travel"
+ticker = "LYFT"
+
+[[brand]]
+name = "Delta Air Lines"
+industry = "travel"
+ticker = "DAL"
+aliases = ["Delta"]
+products = ["SkyMiles"]
+feeds = ["https://news.delta.com/rss.xml"]
+
+[[brand]]
+name = "United Airlines"
+industry = "travel"
+ticker = "UAL"
+aliases = ["United"]
+products = ["MileagePlus"]
+
+[[brand]]
+name = "Ryanair"
+industry = "travel"
+ticker = "RYAAY"
+
+[[brand]]
+name = "Booking.com"
+industry = "travel"
+ticker = "BKNG"
+aliases = ["Booking Holdings"]
+products = ["Priceline", "Kayak", "Agoda", "OpenTable"]
+feeds = ["https://news.booking.com/feed/"]
+
+[[brand]]
+name = "Expedia"
+industry = "travel"
+ticker = "EXPE"
+aliases = ["Expedia Group"]
+products = ["Vrbo", "Hotels.com", "Trivago"]
+
+# REVIEW: Wikidata's employee count (107) looks wrong: check it and set employeesBand.
+[[brand]]
+name = "Royal Caribbean"
+industry = "travel"
+ticker = "RCL"
+aliases = ["Royal Caribbean Group"]
+products = ["Celebrity Cruises"]
+feeds = ["https://www.rclinvestor.com/rss.xml"]
+
+# REVIEW: Wikidata gives founded 2024 (the merged company); decide whether players should see that
+# year.
+[[brand]]
+name = "Six Flags"
+industry = "travel"
+ticker = "FUN"
+products = ["Cedar Point", "Knott's Berry Farm"]
+
+# --- health ---
+
+[[brand]]
+name = "Planet Fitness"
+industry = "health"
+ticker = "PLNT"
+
+[[brand]]
+name = "CVS"
+industry = "health"
+ticker = "CVS"
+aliases = ["CVS Health"]
+products = ["Aetna", "Caremark"]
+
+[[brand]]
+name = "Garmin"
+industry = "health"
+ticker = "GRMN"
+products = ["Forerunner", "Fenix"]
+feeds = ["https://www.garmin.com/en-US/newsroom/feed/"]
+
+# --- telecom ---
+
+[[brand]]
+name = "AT&T"
+industry = "telecom"
+ticker = "T"
+aliases = ["ATT"]
+products = ["Cricket Wireless"]
+
+[[brand]]
+name = "Vodafone"
+industry = "telecom"
+ticker = "VOD"
+
+# --- finance ---
+
+[[brand]]
+name = "Visa"
+industry = "finance"
+ticker = "V"
+
+[[brand]]
+name = "Mastercard"
+industry = "finance"
+ticker = "MA"
+
+[[brand]]
+name = "Block"
+industry = "finance"
+ticker = "XYZ"
+aliases = ["Square"]
+products = ["Cash App", "Afterpay", "Tidal"]
+
+[[brand]]
+name = "Coinbase"
+industry = "finance"
+ticker = "COIN"
+
+# REVIEW: Wikidata has no employee count: add employeesBand from a checked source.
+[[brand]]
+name = "Klarna"
+industry = "finance"
+ticker = "KLAR"
