@@ -69,8 +69,11 @@ pipeline first looks for the plain words, then for the sentence that avoids them
 "layoffs", "job cuts", "400 employees", "5% of our workforce" for layoffs; "shut down" and "sunset"
 for a service shutting down; "breach" and "hackers" for a data breach; "outage" for a service outage;
 and so on. An announcement is about bad news (`states_bad_news`) when its title contains such words,
-or when at least two sentences of its text do; a single plain sentence in a long post is often a side
-remark ("a delay in the supply chain"). In an SEC filing, figures and accounting notes always contain
+or when two sentences of its text do and they either state the same meaning or stand at most three
+sentences apart (`NEARBY`). A single plain sentence in a long post is often a side remark ("a delay in
+the supply chain"), and so are two about different meanings pages apart ("this doesn't imply layoffs",
+"she proposes to delay the launch"), while a real announcement repeats its news or states it in one
+place. In an SEC filing, figures and accounting notes always contain
 words such as "decline" and "loss", so there the words for falling profits do not count, and neither
 do sentences with boilerplate (see below): a filing is about bad news only when it plainly states
 another meaning, such as layoffs or closures (`build.plain_rules`).
