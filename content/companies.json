@@ -79,5 +79,950 @@
     "country": "US",
     "founded": 1963,
     "employeesBand": 5
+  },
+  {
+    "id": "apple",
+    "name": "Apple",
+    "aliases": [],
+    "industry": "tech",
+    "country": "US",
+    "founded": 1976,
+    "employeesBand": 5
+  },
+  {
+    "id": "meta",
+    "name": "Meta",
+    "aliases": ["Facebook"],
+    "industry": "social-media",
+    "country": "US",
+    "founded": 2004,
+    "employeesBand": 4
+  },
+  {
+    "id": "snap",
+    "name": "Snap",
+    "aliases": ["Snapchat"],
+    "industry": "social-media",
+    "country": "US",
+    "founded": 2011,
+    "employeesBand": 2
+  },
+  {
+    "id": "reddit",
+    "name": "Reddit",
+    "aliases": [],
+    "industry": "social-media",
+    "country": "US",
+    "founded": 2005,
+    "employeesBand": 2
+  },
+  {
+    "id": "disney",
+    "name": "Disney",
+    "aliases": ["Walt Disney", "The Walt Disney Company"],
+    "industry": "entertainment",
+    "country": "US",
+    "founded": 1923,
+    "employeesBand": 5
+  },
+  {
+    "id": "warner-bros-discovery",
+    "name": "Warner Bros. Discovery",
+    "aliases": ["Warner Bros", "WBD"],
+    "industry": "entertainment",
+    "country": "US",
+    "founded": 2022,
+    "employeesBand": 3
+  },
+  {
+    "id": "sony",
+    "name": "Sony",
+    "aliases": [],
+    "industry": "entertainment",
+    "country": "JP",
+    "founded": 1946,
+    "employeesBand": 5
+  },
+  {
+    "id": "roblox",
+    "name": "Roblox",
+    "aliases": [],
+    "industry": "gaming",
+    "country": "US",
+    "founded": 2004,
+    "employeesBand": 2
+  },
+  {
+    "id": "electronic-arts",
+    "name": "Electronic Arts",
+    "aliases": ["EA"],
+    "industry": "gaming",
+    "country": "US",
+    "founded": 1982,
+    "employeesBand": 3
+  },
+  {
+    "id": "take-two",
+    "name": "Take-Two",
+    "aliases": ["Take-Two Interactive"],
+    "industry": "gaming",
+    "country": "US",
+    "founded": 1993,
+    "employeesBand": 2
+  },
+  {
+    "id": "unity",
+    "name": "Unity",
+    "aliases": ["Unity Technologies"],
+    "industry": "gaming",
+    "country": "US",
+    "founded": 2004,
+    "employeesBand": 2
+  },
+  {
+    "id": "nintendo",
+    "name": "Nintendo",
+    "aliases": [],
+    "industry": "gaming",
+    "country": "JP",
+    "founded": 1889,
+    "employeesBand": 2
+  },
+  {
+    "id": "ubisoft",
+    "name": "Ubisoft",
+    "aliases": [],
+    "industry": "gaming",
+    "country": "FR",
+    "founded": 1986,
+    "employeesBand": 3
+  },
+  {
+    "id": "nike",
+    "name": "Nike",
+    "aliases": [],
+    "industry": "fashion",
+    "country": "US",
+    "founded": 1964,
+    "employeesBand": 4
+  },
+  {
+    "id": "lululemon",
+    "name": "Lululemon",
+    "aliases": [],
+    "industry": "fashion",
+    "country": "CA",
+    "founded": 1998,
+    "employeesBand": 3
+  },
+  {
+    "id": "under-armour",
+    "name": "Under Armour",
+    "aliases": [],
+    "industry": "fashion",
+    "country": "US",
+    "founded": 1996,
+    "employeesBand": 3
+  },
+  {
+    "id": "adidas",
+    "name": "Adidas",
+    "aliases": [],
+    "industry": "fashion",
+    "country": "DE",
+    "founded": 1924,
+    "employeesBand": 4
+  },
+  {
+    "id": "mcdonalds",
+    "name": "McDonald's",
+    "aliases": ["McDonalds"],
+    "industry": "food-drink",
+    "country": "US",
+    "founded": 1940,
+    "employeesBand": 5
+  },
+  {
+    "id": "starbucks",
+    "name": "Starbucks",
+    "aliases": [],
+    "industry": "food-drink",
+    "country": "US",
+    "founded": 1971,
+    "employeesBand": 5
+  },
+  {
+    "id": "chipotle",
+    "name": "Chipotle",
+    "aliases": ["Chipotle Mexican Grill"],
+    "industry": "food-drink",
+    "country": "US",
+    "founded": 1993,
+    "employeesBand": 3
+  },
+  {
+    "id": "coca-cola",
+    "name": "Coca-Cola",
+    "aliases": ["Coke", "The Coca-Cola Company"],
+    "industry": "food-drink",
+    "country": "US",
+    "founded": 1886,
+    "employeesBand": 4
+  },
+  {
+    "id": "pepsico",
+    "name": "PepsiCo",
+    "aliases": ["Pepsi"],
+    "industry": "food-drink",
+    "country": "US",
+    "founded": 1961,
+    "employeesBand": 5
+  },
+  {
+    "id": "dominos",
+    "name": "Domino's",
+    "aliases": ["Dominos", "Domino's Pizza"],
+    "industry": "food-drink",
+    "country": "US",
+    "founded": 1960,
+    "employeesBand": 3
+  },
+  {
+    "id": "tesla",
+    "name": "Tesla",
+    "aliases": [],
+    "industry": "automotive",
+    "country": "US",
+    "founded": 2003,
+    "employeesBand": 5
+  },
+  {
+    "id": "general-motors",
+    "name": "General Motors",
+    "aliases": ["GM"],
+    "industry": "automotive",
+    "country": "US",
+    "founded": 1908,
+    "employeesBand": 5
+  },
+  {
+    "id": "amazon",
+    "name": "Amazon",
+    "aliases": [],
+    "industry": "retail",
+    "country": "US",
+    "founded": 1994,
+    "employeesBand": 6
+  },
+  {
+    "id": "walmart",
+    "name": "Walmart",
+    "aliases": [],
+    "industry": "retail",
+    "country": "US",
+    "founded": 1962,
+    "employeesBand": 6
+  },
+  {
+    "id": "target",
+    "name": "Target",
+    "aliases": [],
+    "industry": "retail",
+    "country": "US",
+    "founded": 1902,
+    "employeesBand": 5
+  },
+  {
+    "id": "gamestop",
+    "name": "GameStop",
+    "aliases": [],
+    "industry": "retail",
+    "country": "US",
+    "founded": 1980,
+    "employeesBand": 2
+  },
+  {
+    "id": "uber",
+    "name": "Uber",
+    "aliases": [],
+    "industry": "travel",
+    "country": "US",
+    "founded": 2009,
+    "employeesBand": 3
+  },
+  {
+    "id": "airbnb",
+    "name": "Airbnb",
+    "aliases": [],
+    "industry": "travel",
+    "country": "US",
+    "founded": 2008,
+    "employeesBand": 2
+  },
+  {
+    "id": "peloton",
+    "name": "Peloton",
+    "aliases": [],
+    "industry": "health",
+    "country": "US",
+    "founded": 2012,
+    "employeesBand": 2
+  },
+  {
+    "id": "nvidia",
+    "name": "Nvidia",
+    "aliases": [],
+    "industry": "tech",
+    "country": "US",
+    "founded": 1993,
+    "employeesBand": 3
+  },
+  {
+    "id": "intel",
+    "name": "Intel",
+    "aliases": [],
+    "industry": "tech",
+    "country": "US",
+    "founded": 1968,
+    "employeesBand": 5
+  },
+  {
+    "id": "verizon",
+    "name": "Verizon",
+    "aliases": [],
+    "industry": "telecom",
+    "country": "US",
+    "founded": 1983,
+    "employeesBand": 5
+  },
+  {
+    "id": "t-mobile",
+    "name": "T-Mobile",
+    "aliases": [],
+    "industry": "telecom",
+    "country": "US",
+    "founded": 2001,
+    "employeesBand": 3
+  },
+  {
+    "id": "robinhood",
+    "name": "Robinhood",
+    "aliases": [],
+    "industry": "finance",
+    "country": "US",
+    "founded": 2013,
+    "employeesBand": 2
+  },
+  {
+    "id": "samsung",
+    "name": "Samsung",
+    "aliases": ["Samsung Electronics"],
+    "industry": "tech",
+    "country": "KR",
+    "founded": 1969,
+    "employeesBand": 5
+  },
+  {
+    "id": "arm",
+    "name": "Arm",
+    "aliases": ["Arm Holdings"],
+    "industry": "tech",
+    "country": "GB",
+    "founded": 1990,
+    "employeesBand": 2
+  },
+  {
+    "id": "shopify",
+    "name": "Shopify",
+    "aliases": [],
+    "industry": "tech",
+    "country": "CA",
+    "founded": 2006,
+    "employeesBand": 2
+  },
+  {
+    "id": "nokia",
+    "name": "Nokia",
+    "aliases": [],
+    "industry": "telecom",
+    "country": "FI",
+    "founded": 1865,
+    "employeesBand": 5
+  },
+  {
+    "id": "netease",
+    "name": "NetEase",
+    "aliases": [],
+    "industry": "gaming",
+    "country": "CN",
+    "founded": 1997,
+    "employeesBand": 3
+  },
+  {
+    "id": "alibaba",
+    "name": "Alibaba",
+    "aliases": ["Alibaba Group"],
+    "industry": "retail",
+    "country": "CN",
+    "founded": 1999,
+    "employeesBand": 5
+  },
+  {
+    "id": "h-m",
+    "name": "H&M",
+    "aliases": ["H&M Group", "Hennes & Mauritz"],
+    "industry": "fashion",
+    "country": "SE",
+    "founded": 1947,
+    "employeesBand": 5
+  },
+  {
+    "id": "canada-goose",
+    "name": "Canada Goose",
+    "aliases": [],
+    "industry": "fashion",
+    "country": "CA",
+    "founded": 1957,
+    "employeesBand": 2
+  },
+  {
+    "id": "toyota",
+    "name": "Toyota",
+    "aliases": ["Toyota Motor"],
+    "industry": "automotive",
+    "country": "JP",
+    "founded": 1937,
+    "employeesBand": 5
+  },
+  {
+    "id": "honda",
+    "name": "Honda",
+    "aliases": ["Honda Motor", "American Honda"],
+    "industry": "automotive",
+    "country": "JP",
+    "founded": 1948,
+    "employeesBand": 5
+  },
+  {
+    "id": "nissan",
+    "name": "Nissan",
+    "aliases": ["Nissan Motor"],
+    "industry": "automotive",
+    "country": "JP",
+    "founded": 1933,
+    "employeesBand": 5
+  },
+  {
+    "id": "discord",
+    "name": "Discord",
+    "aliases": [],
+    "industry": "social-media",
+    "country": "US",
+    "founded": 2012,
+    "employeesBand": 1
+  },
+  {
+    "id": "match-group",
+    "name": "Match Group",
+    "aliases": [],
+    "industry": "social-media",
+    "country": "US",
+    "founded": 2009,
+    "employeesBand": 2
+  },
+  {
+    "id": "adobe",
+    "name": "Adobe",
+    "aliases": [],
+    "industry": "tech",
+    "country": "US",
+    "founded": 1982,
+    "employeesBand": 3
+  },
+  {
+    "id": "amd",
+    "name": "AMD",
+    "aliases": ["Advanced Micro Devices"],
+    "industry": "tech",
+    "country": "US",
+    "founded": 1969,
+    "employeesBand": 3
+  },
+  {
+    "id": "qualcomm",
+    "name": "Qualcomm",
+    "aliases": [],
+    "industry": "tech",
+    "country": "US",
+    "founded": 1985,
+    "employeesBand": 3
+  },
+  {
+    "id": "dell",
+    "name": "Dell",
+    "aliases": ["Dell Technologies"],
+    "industry": "tech",
+    "country": "US",
+    "founded": 1989,
+    "employeesBand": 5
+  },
+  {
+    "id": "hp",
+    "name": "HP",
+    "aliases": ["HP Inc."],
+    "industry": "tech",
+    "country": "US",
+    "founded": 1939,
+    "employeesBand": 3
+  },
+  {
+    "id": "xiaomi",
+    "name": "Xiaomi",
+    "aliases": [],
+    "industry": "tech",
+    "country": "CN",
+    "founded": 2010,
+    "employeesBand": 3
+  },
+  {
+    "id": "lenovo",
+    "name": "Lenovo",
+    "aliases": [],
+    "industry": "tech",
+    "country": "CN",
+    "founded": 1984,
+    "employeesBand": 4
+  },
+  {
+    "id": "gopro",
+    "name": "GoPro",
+    "aliases": [],
+    "industry": "tech",
+    "country": "US",
+    "founded": 2002,
+    "employeesBand": 1
+  },
+  {
+    "id": "sonos",
+    "name": "Sonos",
+    "aliases": [],
+    "industry": "tech",
+    "country": "US",
+    "founded": 2002,
+    "employeesBand": 2
+  },
+  {
+    "id": "epic-games",
+    "name": "Epic Games",
+    "aliases": ["Epic"],
+    "industry": "gaming",
+    "country": "US",
+    "founded": 1991,
+    "employeesBand": 2
+  },
+  {
+    "id": "capcom",
+    "name": "Capcom",
+    "aliases": [],
+    "industry": "gaming",
+    "country": "JP",
+    "founded": 1979,
+    "employeesBand": 2
+  },
+  {
+    "id": "square-enix",
+    "name": "Square Enix",
+    "aliases": [],
+    "industry": "gaming",
+    "country": "JP",
+    "founded": 1975,
+    "employeesBand": 2
+  },
+  {
+    "id": "cd-projekt",
+    "name": "CD Projekt",
+    "aliases": ["CD PROJEKT RED"],
+    "industry": "gaming",
+    "country": "PL",
+    "founded": 1994,
+    "employeesBand": 2
+  },
+  {
+    "id": "krafton",
+    "name": "Krafton",
+    "aliases": [],
+    "industry": "gaming",
+    "country": "KR",
+    "founded": 2007,
+    "employeesBand": 2
+  },
+  {
+    "id": "live-nation",
+    "name": "Live Nation",
+    "aliases": ["Ticketmaster"],
+    "industry": "entertainment",
+    "country": "US",
+    "founded": 2005,
+    "employeesBand": 3
+  },
+  {
+    "id": "warner-music-group",
+    "name": "Warner Music Group",
+    "aliases": ["Warner Music"],
+    "industry": "entertainment",
+    "country": "US",
+    "founded": 1958,
+    "employeesBand": 2
+  },
+  {
+    "id": "hasbro",
+    "name": "Hasbro",
+    "aliases": [],
+    "industry": "entertainment",
+    "country": "US",
+    "founded": 1923,
+    "employeesBand": 2
+  },
+  {
+    "id": "mattel",
+    "name": "Mattel",
+    "aliases": [],
+    "industry": "entertainment",
+    "country": "US",
+    "founded": 1945,
+    "employeesBand": 3
+  },
+  {
+    "id": "lego",
+    "name": "LEGO",
+    "aliases": ["The LEGO Group"],
+    "industry": "entertainment",
+    "country": "DK",
+    "founded": 1932,
+    "employeesBand": 3
+  },
+  {
+    "id": "amc-theatres",
+    "name": "AMC Theatres",
+    "aliases": ["AMC Entertainment"],
+    "industry": "entertainment",
+    "country": "US",
+    "founded": 1920,
+    "employeesBand": 3
+  },
+  {
+    "id": "costco",
+    "name": "Costco",
+    "aliases": [],
+    "industry": "retail",
+    "country": "US",
+    "founded": 1983,
+    "employeesBand": 5
+  },
+  {
+    "id": "best-buy",
+    "name": "Best Buy",
+    "aliases": [],
+    "industry": "retail",
+    "country": "US",
+    "founded": 1966,
+    "employeesBand": 4
+  },
+  {
+    "id": "etsy",
+    "name": "Etsy",
+    "aliases": [],
+    "industry": "retail",
+    "country": "US",
+    "founded": 2005,
+    "employeesBand": 2
+  },
+  {
+    "id": "shein",
+    "name": "Shein",
+    "aliases": [],
+    "industry": "retail",
+    "country": "CN",
+    "founded": 2008,
+    "employeesBand": 3
+  },
+  {
+    "id": "ulta-beauty",
+    "name": "Ulta Beauty",
+    "aliases": ["Ulta"],
+    "industry": "retail",
+    "country": "US",
+    "founded": 1990,
+    "employeesBand": 4
+  },
+  {
+    "id": "yum-brands",
+    "name": "Yum! Brands",
+    "aliases": ["Yum Brands"],
+    "industry": "food-drink",
+    "country": "US",
+    "founded": 1997,
+    "employeesBand": 4
+  },
+  {
+    "id": "krispy-kreme",
+    "name": "Krispy Kreme",
+    "aliases": [],
+    "industry": "food-drink",
+    "country": "US",
+    "founded": 1937,
+    "employeesBand": 2
+  },
+  {
+    "id": "monster-beverage",
+    "name": "Monster Beverage",
+    "aliases": ["Monster Energy"],
+    "industry": "food-drink",
+    "country": "US",
+    "founded": 1935,
+    "employeesBand": 2
+  },
+  {
+    "id": "hershey",
+    "name": "Hershey",
+    "aliases": ["The Hershey Company"],
+    "industry": "food-drink",
+    "country": "US",
+    "founded": 1894,
+    "employeesBand": 3
+  },
+  {
+    "id": "nestle",
+    "name": "Nestlé",
+    "aliases": ["Nestle"],
+    "industry": "food-drink",
+    "country": "CH",
+    "founded": 1866,
+    "employeesBand": 5
+  },
+  {
+    "id": "crocs",
+    "name": "Crocs",
+    "aliases": [],
+    "industry": "fashion",
+    "country": "US",
+    "founded": 2002,
+    "employeesBand": 2
+  },
+  {
+    "id": "vf-corporation",
+    "name": "VF Corporation",
+    "aliases": ["VF"],
+    "industry": "fashion",
+    "country": "US",
+    "founded": 1899,
+    "employeesBand": 3
+  },
+  {
+    "id": "levis",
+    "name": "Levi's",
+    "aliases": ["Levi Strauss"],
+    "industry": "fashion",
+    "country": "US",
+    "founded": 1853,
+    "employeesBand": 3
+  },
+  {
+    "id": "gap",
+    "name": "Gap",
+    "aliases": ["Gap Inc."],
+    "industry": "fashion",
+    "country": "US",
+    "founded": 1969,
+    "employeesBand": 5
+  },
+  {
+    "id": "abercrombie-fitch",
+    "name": "Abercrombie & Fitch",
+    "aliases": ["Abercrombie"],
+    "industry": "fashion",
+    "country": "US",
+    "founded": 1892,
+    "employeesBand": 2
+  },
+  {
+    "id": "puma",
+    "name": "Puma",
+    "aliases": [],
+    "industry": "fashion",
+    "country": "DE",
+    "founded": 1948,
+    "employeesBand": 3
+  },
+  {
+    "id": "uniqlo",
+    "name": "Uniqlo",
+    "aliases": ["Fast Retailing"],
+    "industry": "fashion",
+    "country": "JP",
+    "founded": 1984,
+    "employeesBand": 3
+  },
+  {
+    "id": "bmw",
+    "name": "BMW",
+    "aliases": ["BMW Group"],
+    "industry": "automotive",
+    "country": "DE",
+    "founded": 1916,
+    "employeesBand": 5
+  },
+  {
+    "id": "hyundai",
+    "name": "Hyundai",
+    "aliases": ["Hyundai Motor"],
+    "industry": "automotive",
+    "country": "KR",
+    "founded": 1967,
+    "employeesBand": 5
+  },
+  {
+    "id": "rivian",
+    "name": "Rivian",
+    "aliases": [],
+    "industry": "automotive",
+    "country": "US",
+    "founded": 2009,
+    "employeesBand": 3
+  },
+  {
+    "id": "byd",
+    "name": "BYD",
+    "aliases": [],
+    "industry": "automotive",
+    "country": "CN",
+    "founded": 1995,
+    "employeesBand": 6
+  },
+  {
+    "id": "lyft",
+    "name": "Lyft",
+    "aliases": [],
+    "industry": "travel",
+    "country": "US",
+    "founded": 2013,
+    "employeesBand": 2
+  },
+  {
+    "id": "delta-air-lines",
+    "name": "Delta Air Lines",
+    "aliases": ["Delta"],
+    "industry": "travel",
+    "country": "US",
+    "founded": 1925,
+    "employeesBand": 5
+  },
+  {
+    "id": "united-airlines",
+    "name": "United Airlines",
+    "aliases": ["United"],
+    "industry": "travel",
+    "country": "US",
+    "founded": 1926,
+    "employeesBand": 5
+  },
+  {
+    "id": "ryanair",
+    "name": "Ryanair",
+    "aliases": [],
+    "industry": "travel",
+    "country": "IE",
+    "founded": 1985,
+    "employeesBand": 3
+  },
+  {
+    "id": "booking-com",
+    "name": "Booking.com",
+    "aliases": ["Booking Holdings"],
+    "industry": "travel",
+    "country": "US",
+    "founded": 1997,
+    "employeesBand": 3
+  },
+  {
+    "id": "expedia",
+    "name": "Expedia",
+    "aliases": ["Expedia Group"],
+    "industry": "travel",
+    "country": "US",
+    "founded": 1996,
+    "employeesBand": 3
+  },
+  {
+    "id": "planet-fitness",
+    "name": "Planet Fitness",
+    "aliases": [],
+    "industry": "health",
+    "country": "US",
+    "founded": 1992,
+    "employeesBand": 2
+  },
+  {
+    "id": "cvs",
+    "name": "CVS",
+    "aliases": ["CVS Health"],
+    "industry": "health",
+    "country": "US",
+    "founded": 1963,
+    "employeesBand": 5
+  },
+  {
+    "id": "garmin",
+    "name": "Garmin",
+    "aliases": [],
+    "industry": "health",
+    "country": "US",
+    "founded": 1989,
+    "employeesBand": 3
+  },
+  {
+    "id": "vodafone",
+    "name": "Vodafone",
+    "aliases": [],
+    "industry": "telecom",
+    "country": "GB",
+    "founded": 1984,
+    "employeesBand": 4
+  },
+  {
+    "id": "visa",
+    "name": "Visa",
+    "aliases": [],
+    "industry": "finance",
+    "country": "US",
+    "founded": 1958,
+    "employeesBand": 3
+  },
+  {
+    "id": "mastercard",
+    "name": "Mastercard",
+    "aliases": [],
+    "industry": "finance",
+    "country": "US",
+    "founded": 1966,
+    "employeesBand": 3
+  },
+  {
+    "id": "block",
+    "name": "Block",
+    "aliases": ["Square"],
+    "industry": "finance",
+    "country": "US",
+    "founded": 2009,
+    "employeesBand": 2
+  },
+  {
+    "id": "coinbase",
+    "name": "Coinbase",
+    "aliases": [],
+    "industry": "finance",
+    "country": "US",
+    "founded": 2012,
+    "employeesBand": 2
   }
 ]
