@@ -26,10 +26,13 @@ def test_plain_sentences_finds_the_facts():
     assert plain_sentences([text]) == ["It said it will lay off 200 workers."]
 
 
-def test_bad_news_needs_a_headline_or_two_plain_sentences():
+def test_bad_news_needs_a_headline_or_two_sentences_with_the_same_meaning():
     assert states_bad_news("Example Corp A closes 30 stores", [])
     assert not states_bad_news("A new app", ["Our supply chain had a delay last spring. We love apps."])
     assert states_bad_news("A new app", ["There was a delay last spring.", "We are cutting 50 jobs."])
+    far_apart = ["There was a delay last spring.", "We love apps. " * 10, "We are cutting 50 jobs."]
+    assert not states_bad_news("A new app", far_apart)
+    assert states_bad_news("An update", ["We are cutting 50 jobs.", "Severance pay continues to March."])
 
 
 def test_ignored_labels_and_skipped_sentences_do_not_count():
