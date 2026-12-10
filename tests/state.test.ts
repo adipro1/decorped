@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { answerMeaning, guessCompany, missCount, newGame } from '../src/game/state';
+import { answerMeaning, guessCompany, missCount, newGame, restoreGame } from '../src/game/state';
 import { visibleRevealSteps } from '../src/game/reveal';
 import { resultFor } from '../src/game/score';
-import { makePuzzle } from './fixtures';
+import { companies, makePuzzle } from './fixtures';
 
 const puzzle = makePuzzle({ companyId: 'alpha-co', correctMeaning: 2 });
 
@@ -83,5 +83,35 @@ describe('reveal steps', () => {
     expect(visibleRevealSteps(s, puzzle)).toHaveLength(3);
     s = guessCompany(s, puzzle, 'alpha-co');
     expect(visibleRevealSteps(s, puzzle)).toEqual(puzzle.revealSteps);
+  });
+});
+
+describe('restoring a saved game', () => {
+  const ids = companies.map((c) => c.id);
+  const saved = {
+    puzzleNumber: 3,
+    phase: 'company',
+    meaningGuess: 2,
+    companyGuesses: ['beta-games'],
+  };
+
+  it('keeps a save that fits the content', () => {
+    expect(restoreGame(saved, 3, puzzle, ids)).toEqual(saved);
+  });
+
+  it('starts over when a guessed company no longer exists', () => {
+    const old = { ...saved, companyGuesses: ['removed-co'] };
+    expect(restoreGame(old, 3, puzzle, ids)).toEqual(newGame(3));
+  });
+
+  it('starts over on a damaged or mismatched save', () => {
+    expect(restoreGame(null, 3, puzzle, ids)).toEqual(newGame(3));
+    expect(restoreGame('junk', 3, puzzle, ids)).toEqual(newGame(3));
+    expect(restoreGame({ ...saved, puzzleNumber: 4 }, 3, puzzle, ids)).toEqual(newGame(3));
+    expect(restoreGame({ ...saved, phase: 'won' }, 3, puzzle, ids)).toEqual(newGame(3));
+    expect(restoreGame({ ...saved, meaningGuess: 9 }, 3, puzzle, ids)).toEqual(newGame(3));
+    expect(restoreGame({ ...saved, companyGuesses: undefined }, 3, puzzle, ids)).toEqual(
+      newGame(3),
+    );
   });
 });
