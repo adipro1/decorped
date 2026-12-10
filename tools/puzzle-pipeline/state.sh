@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Moves the suggestion list (suggestions.json, proposed.txt) and the announcements earlier runs turned
-# down (checked.json) between this checkout and the branch that stores them, puzzle-suggestions. Used by the "Suggest puzzles" and "Add puzzles" workflows.
+# down (checked.json) between this checkout and the branch that stores them, puzzle-suggestions. Used by the "Suggest puzzles" and "Drop suggestions" workflows.
 #   state.sh get            copy the files from the branch into tools/puzzle-pipeline/
 #   state.sh put MESSAGE    commit the files to the branch (replacing its single commit) and push
 # `get` fails when the branch exists but cannot be read, so `put` never overwrites the stored list
@@ -38,7 +38,7 @@ case "${1:-}" in
 
 This branch stores the puzzle pipeline's suggestion list (`suggestions.json`), the source URLs
 it has suggested (`proposed.txt`) and the announcements it checked and turned down
-(`checked.json`), so later runs skip them. The "Suggest puzzles" and "Add puzzles" workflows rewrite it;
+(`checked.json`), so later runs skip them. The "Suggest puzzles" and "Drop suggestions" workflows rewrite it;
 do not edit it by hand. See `tools/puzzle-pipeline/README.md` on `main`.
 README
     cd "$dir"

@@ -30,3 +30,23 @@ export function writeJson(store: KeyValueStore | null, key: string, value: unkno
     // Storage full or blocked: the game still works, it just won't remember.
   }
 }
+
+/** A store whose keys can be listed and removed, such as localStorage. */
+export interface ClearableStore extends KeyValueStore {
+  readonly length: number;
+  key(index: number): string | null;
+  removeItem(key: string): void;
+}
+
+/** Admin tools only: removes everything the game saved (games, results, stats, settings). */
+export function clearSaved(store: ClearableStore | null): void {
+  try {
+    if (!store) return;
+    const keys = Array.from({ length: store.length }, (_v, i) => store.key(i)).filter(
+      (k): k is string => k !== null && k.startsWith(KEY_PREFIX),
+    );
+    for (const k of keys) store.removeItem(k);
+  } catch {
+    // Storage blocked: nothing was saved either.
+  }
+}

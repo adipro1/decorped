@@ -12,11 +12,14 @@
 #   wikidata    Optional Wikidata item id (Q…), for when the automatic lookup picks the wrong item.
 #   country, founded, employeesBand
 #               Optional overrides for when Wikidata lacks a fact. Check them in a cited source.
+#   review      A company fact the automatic lookup got wrong, may have got wrong, or could not
+#               find. The `companies` command leaves the brand out of content/companies.json, and
+#               the brand's suggestions carry this text as a warning. Remove the field once the
+#               fact is fixed from a checked source.
 #
 # Company facts (country, founded year, employee band) come from Wikidata and Wikipedia, unless a
-# brand overrides them here. A "REVIEW:" comment above a brand marks a fact the automatic lookup got
-# wrong or could not find; until someone fixes it from a checked source, that brand's announcements
-# are skipped with the reason.
+# brand overrides them here. A brand that still lacks one is skipped with the reason. A "REVIEW:"
+# comment above a brand marks something else to check, such as a missing SEC ticker.
 
 [settings]
 # News searches per brand: the pipeline searches Bing News for '"<brand name>" (<query>)' with each
@@ -337,6 +340,7 @@ ticker = "TMUS"
 
 [[brand]]
 name = "PayPal"
+review = "Wikidata gives founded 2015, which may be the year of a spin-off rather than the brand's start: check it and set founded."
 industry = "finance"
 ticker = "PYPL"
 products = ["Venmo"]
@@ -372,6 +376,7 @@ products = ["Shop Pay", "Shop app"]
 
 [[brand]]
 name = "Logitech"
+review = "Wikidata gives country US: check where the company has its headquarters and set country."
 industry = "tech"
 ticker = "LOGI"
 aliases = ["Logi"]
@@ -432,16 +437,16 @@ feeds = ["https://global.nissannews.com/en/rss"]
 
 [[brand]]
 name = "Ferrari"
+review = "Wikidata gives founded 2013, which may be the year the listed holding company started: check it and set founded."
 industry = "automotive"
 ticker = "RACE"
 products = ["Scuderia Ferrari", "Purosangue", "Roma", "SF90"]
 
 # --- social-media ---
 
-# REVIEW: Wikidata has no employee count: add employeesBand from a checked source. Consider
-# whether the answer should be TikTok or ByteDance.
 [[brand]]
 name = "TikTok"
+review = "Wikidata has no employee count: add employeesBand from a checked source. Consider whether the answer should be TikTok or ByteDance."
 industry = "social-media"
 aliases = ["ByteDance"]
 products = ["CapCut", "Lemon8"]
@@ -462,10 +467,9 @@ feeds = ["https://mtch.com/feed/"]
 
 # --- tech ---
 
-# REVIEW: Wikidata lookup picked an item founded 2020 (likely a subsidiary, not OpenAI itself):
-# set `wikidata` to the right item. No ticker: news only.
 [[brand]]
 name = "OpenAI"
+review = "Wikidata lookup picked an item founded 2020 (likely a subsidiary, not OpenAI itself): set `wikidata` to the right item. No ticker: news only."
 industry = "tech"
 products = ["ChatGPT", "Sora", "DALL-E"]
 feeds = ["https://openai.com/news/rss.xml"]
@@ -533,10 +537,9 @@ industry = "gaming"
 aliases = ["Epic"]
 products = ["Fortnite", "Unreal Engine", "Rocket League", "Fall Guys"]
 
-# REVIEW: Wikidata lookup returned country GB, which is wrong for Tencent (Shenzhen): set
-# `wikidata` to the right item or add country from a checked source.
 [[brand]]
 name = "Tencent"
+review = "Wikidata lookup returned country GB, which is wrong for Tencent (Shenzhen): set `wikidata` to the right item or add country from a checked source."
 industry = "gaming"
 products = ["WeChat", "Riot Games", "League of Legends", "Honor of Kings"]
 
@@ -550,16 +553,15 @@ name = "Square Enix"
 industry = "gaming"
 products = ["Final Fantasy", "Dragon Quest", "Kingdom Hearts"]
 
-# REVIEW: Wikidata's employee count (790) is likely the holding company's alone: check it and set
-# employeesBand.
 [[brand]]
 name = "Bandai Namco"
+review = "Wikidata's employee count (790) is likely the holding company's alone: check it and set employeesBand."
 industry = "gaming"
 products = ["Pac-Man", "Tekken", "Elden Ring", "Gundam"]
 
-# REVIEW: Wikidata lookup failed with an error: set `wikidata` to the company's item.
 [[brand]]
 name = "Sega"
+review = "Wikidata lookup failed with an error: set `wikidata` to the company's item."
 industry = "gaming"
 aliases = ["Sega Sammy"]
 products = ["Sonic", "Yakuza", "Football Manager", "Persona"]
@@ -582,11 +584,9 @@ products = ["Steam", "Counter-Strike", "Dota", "Half-Life", "Steam Deck"]
 
 # --- entertainment ---
 
-# REVIEW: ticker SKYD: the SEC lists Paramount's parent as Skydance Corp (formerly Paramount
-# Skydance Corp, renamed 2026-10). Wikidata has no employee count: add employeesBand from a
-# checked source.
 [[brand]]
 name = "Paramount"
+review = "ticker SKYD: the SEC lists Paramount's parent as Skydance Corp (formerly Paramount Skydance Corp, renamed 2026-10). Wikidata has no employee count: add employeesBand from a checked source."
 industry = "entertainment"
 ticker = "SKYD"
 aliases = ["Paramount Skydance"]
@@ -665,9 +665,9 @@ industry = "retail"
 ticker = "ETSY"
 products = ["Depop"]
 
-# REVIEW: Facts and filings are PDD Holdings' (country IE).
 [[brand]]
 name = "Temu"
+review = "Facts and filings are PDD Holdings' (country IE)."
 industry = "retail"
 ticker = "PDD"
 aliases = ["PDD Holdings", "Pinduoduo"]
@@ -676,9 +676,9 @@ aliases = ["PDD Holdings", "Pinduoduo"]
 name = "Shein"
 industry = "retail"
 
-# REVIEW: Wikidata has no country: add country from a checked source.
 [[brand]]
 name = "IKEA"
+review = "Wikidata has no country: add country from a checked source."
 industry = "retail"
 aliases = ["Ingka"]
 
@@ -689,18 +689,17 @@ ticker = "ULTA"
 aliases = ["Ulta"]
 feeds = ["https://www.ulta.com/investor/news-events/press-releases/rss"]
 
-# REVIEW: Wikidata has no employee count: add employeesBand from a checked source. Owned by LVMH;
-# no ticker of its own.
 [[brand]]
 name = "Sephora"
+review = "Wikidata has no employee count: add employeesBand from a checked source. Owned by LVMH; no ticker of its own."
 industry = "retail"
 feeds = ["https://newsroom.sephora.com/feed/"]
 
 # --- food-drink ---
 
-# REVIEW: Wikidata has no employee count: add employeesBand from a checked source.
 [[brand]]
 name = "Wendy's"
+review = "Wikidata has no employee count: add employeesBand from a checked source."
 industry = "food-drink"
 ticker = "WEN"
 products = ["Frosty", "Baconator"]
@@ -712,10 +711,9 @@ ticker = "YUM"
 aliases = ["Yum Brands"]
 products = ["KFC", "Taco Bell", "Pizza Hut", "Habit Burger"]
 
-# REVIEW: Facts and filings are Restaurant Brands International's (also Tim Hortons, Popeyes); the
-# game would show the name Burger King.
 [[brand]]
 name = "Burger King"
+review = "Facts and filings are Restaurant Brands International's (also Tim Hortons, Popeyes); the game would show the name Burger King."
 industry = "food-drink"
 ticker = "QSR"
 aliases = ["Restaurant Brands International"]
@@ -733,14 +731,14 @@ ticker = "MNST"
 aliases = ["Monster Energy"]
 products = ["Reign", "Bang"]
 
-# REVIEW: Wikidata lookup returned country US and no employees, likely the drink, not Red Bull
-# GmbH: set `wikidata` to the company's item.
 [[brand]]
 name = "Red Bull"
+review = "Wikidata lookup returned country US and no employees, likely the drink, not Red Bull GmbH: set `wikidata` to the company's item."
 industry = "food-drink"
 
 [[brand]]
 name = "Mondelez"
+review = "Wikidata gives founded 2012, the year of a spin-off: check whether players should see that year and set founded."
 industry = "food-drink"
 ticker = "MDLZ"
 aliases = ["Mondelez International"]
@@ -759,10 +757,9 @@ industry = "food-drink"
 aliases = ["Nestle"]
 products = ["Nescafé", "KitKat", "Nesquik", "Maggi"]
 
-# REVIEW: Wikidata lookup picked the wrong item (country GB, no founding year): set `wikidata` to
-# the company's item.
 [[brand]]
 name = "Celsius"
+review = "Wikidata lookup picked the wrong item (country GB, no founding year): set `wikidata` to the company's item."
 industry = "food-drink"
 ticker = "CELH"
 aliases = ["Celsius Holdings"]
@@ -806,10 +803,9 @@ aliases = ["Abercrombie"]
 products = ["Hollister", "Gilly Hicks"]
 feeds = ["https://corporate.abercrombie.com/feed/"]
 
-# REVIEW: Wikidata found no facts under this name: set `wikidata` to Inditex's item, or name the
-# brand Inditex.
 [[brand]]
 name = "Zara"
+review = "Wikidata found no facts under this name: set `wikidata` to Inditex's item, or name the brand Inditex."
 industry = "fashion"
 aliases = ["Inditex"]
 products = ["Pull&Bear", "Bershka", "Stradivarius", "Massimo Dutti"]
@@ -827,9 +823,9 @@ products = ["GU"]
 
 # --- automotive ---
 
-# REVIEW: Wikidata has no employee count: add employeesBand from a checked source.
 [[brand]]
 name = "Volkswagen"
+review = "Wikidata has no employee count: add employeesBand from a checked source."
 industry = "automotive"
 aliases = ["VW"]
 products = ["Audi", "Porsche", "Lamborghini", "Bentley", "Škoda", "SEAT", "Cupra", "Ducati"]
@@ -847,9 +843,9 @@ industry = "automotive"
 aliases = ["Hyundai Motor"]
 products = ["Ioniq", "Genesis"]
 
-# REVIEW: Wikidata has no country: add country from a checked source.
 [[brand]]
 name = "Stellantis"
+review = "Wikidata has no country: add country from a checked source."
 industry = "automotive"
 ticker = "STLA"
 products = ["Jeep", "Fiat", "Peugeot", "Dodge", "Chrysler", "Ram", "Opel", "Citroën", "Maserati"]
@@ -905,19 +901,18 @@ ticker = "EXPE"
 aliases = ["Expedia Group"]
 products = ["Vrbo", "Hotels.com", "Trivago"]
 
-# REVIEW: Wikidata's employee count (107) looks wrong: check it and set employeesBand.
 [[brand]]
 name = "Royal Caribbean"
+review = "Wikidata's employee count (107) looks wrong: check it and set employeesBand."
 industry = "travel"
 ticker = "RCL"
 aliases = ["Royal Caribbean Group"]
 products = ["Celebrity Cruises"]
 feeds = ["https://www.rclinvestor.com/rss.xml"]
 
-# REVIEW: Wikidata gives founded 2024 (the merged company); decide whether players should see that
-# year.
 [[brand]]
 name = "Six Flags"
+review = "Wikidata gives founded 2024 (the merged company); decide whether players should see that year."
 industry = "travel"
 ticker = "FUN"
 products = ["Cedar Point", "Knott's Berry Farm"]
@@ -947,6 +942,7 @@ feeds = ["https://www.garmin.com/en-US/newsroom/feed/"]
 
 [[brand]]
 name = "AT&T"
+review = "Wikidata gives founded 2005, which may be the year of a merger rather than the brand's start: check it and set founded."
 industry = "telecom"
 ticker = "T"
 aliases = ["ATT"]
@@ -981,8 +977,8 @@ name = "Coinbase"
 industry = "finance"
 ticker = "COIN"
 
-# REVIEW: Wikidata has no employee count: add employeesBand from a checked source.
 [[brand]]
 name = "Klarna"
+review = "Wikidata has no employee count: add employeesBand from a checked source."
 industry = "finance"
 ticker = "KLAR"

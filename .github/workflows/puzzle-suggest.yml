@@ -1,6 +1,7 @@
 # Suggest puzzles (run by hand): finds corporate euphemisms in recent company announcements and adds
 # them to the suggestion list on the branch puzzle-suggestions. The run summary lists every waiting
-# suggestion with its id; the "Add puzzles" workflow adds the ones you pick to content/puzzles.json.
+# suggestion with its id. Chosen ones are added by hand in a pull request whose "Drops: …" line
+# names them; the "Drop suggestions" workflow then removes them from the list.
 name: Suggest puzzles
 
 on:

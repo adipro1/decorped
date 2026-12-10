@@ -190,3 +190,11 @@ def test_a_news_quote_missing_from_the_article_uses_the_quotes_alone(repo, docum
     built = builder(repo).build(document)
     assert not any("article's words" in note for note in built.notes)
     assert built.puzzle["quote"] in built.puzzle["revealSteps"][0]
+
+
+def test_a_brand_to_review_warns_in_its_suggestions(repo, document):
+    from dataclasses import replace
+
+    document.brand = replace(document.brand, review="check the founding year")
+    built = Builder(Content(repo), FakeClassifier(), use_wikidata=False).build(document)
+    assert "company facts to check (brands.toml): check the founding year" in built.notes

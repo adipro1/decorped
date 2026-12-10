@@ -139,3 +139,23 @@ describe('stats', () => {
     expect(computeStats(results, 4).currentStreak).toBe(0);
   });
 });
+
+describe('clearSaved', () => {
+  it('removes only the game’s own keys', async () => {
+    const { clearSaved, writeJson } = await import('../src/share/storage');
+    const data = new Map<string, string>([['other:key', 'x']]);
+    const store = {
+      get length() {
+        return data.size;
+      },
+      key: (i: number) => [...data.keys()][i] ?? null,
+      getItem: (k: string) => data.get(k) ?? null,
+      setItem: (k: string, v: string) => void data.set(k, v),
+      removeItem: (k: string) => void data.delete(k),
+    };
+    writeJson(store, 'results', { 1: true });
+    writeJson(store, 'seenHelp', true);
+    clearSaved(store);
+    expect([...data.keys()]).toEqual(['other:key']);
+  });
+});

@@ -12,10 +12,7 @@ function load<T>(file: string): T {
   return JSON.parse(readFileSync(new URL(`../content/${file}`, import.meta.url), 'utf8')) as T;
 }
 
-const realCompanies = load<Company[]>('companies.json');
-const exampleCompanies = load<Company[]>('companies.example.json');
-// Production builds may only use real companies; dev and demo builds also see the examples.
-const companies = production ? realCompanies : [...realCompanies, ...exampleCompanies];
+const companies = load<Company[]>('companies.json');
 const puzzles = load<Puzzle[]>('puzzles.json');
 
 const errors = [
@@ -26,8 +23,8 @@ const errors = [
 const mode = production
   ? 'production'
   : demo
-    ? 'demo (placeholders allowed)'
-    : 'development (placeholders allowed)';
+    ? 'demo (unverified puzzles allowed)'
+    : 'development (unverified puzzles allowed)';
 if (errors.length > 0) {
   console.error(`✗ Content check failed [${mode}]:`);
   for (const e of errors) console.error(`  - ${e}`);

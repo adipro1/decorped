@@ -6,7 +6,7 @@ import { defineConfig } from 'vitest/config';
 const REPO_NAME = 'decorped';
 
 export default defineConfig(({ mode }) => {
-  // DEMO_CONTENT=1 (or `--mode demo`) lets placeholder puzzles into a build and shows a banner.
+  // DEMO_CONTENT=1 (or `--mode demo`) lets unverified puzzles into a build and shows the test banner and admin tools.
   const demoContent = process.env.DEMO_CONTENT === '1' || mode === 'demo';
   return {
     plugins: [svelte()],

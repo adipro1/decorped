@@ -1,8 +1,9 @@
 # Using the puzzle pipeline
 
-This guide is for whoever fills the game with puzzles. It needs no programming: everything happens
-in the browser, on the repository's GitHub page. The [setup guide](setup.md) must be done once
-before the first run.
+This guide is for whoever fills the game with puzzles. Finding and dropping suggestions happens in
+the browser, on the repository's GitHub page; adding puzzles happens in a pull request made on a
+computer with the project checked out (or by Claude Code). The [setup guide](setup.md) must be done
+once before the first run.
 
 ## The idea in one paragraph
 
@@ -61,29 +62,42 @@ Open the links of the suggestions you like and read the source around the quote.
 Note the ids of the ones you want, in the order you want them played, e.g. `7 3 9`. Note the ids of
 the ones you never want to see again, too.
 
-## Step 3: add them to the game
+## Step 3: add them in a pull request
 
-1. In the **Actions** tab, click **Add puzzles**, then **Run workflow**.
-2. Fill in the form:
+Puzzles are always added by hand, so each one can be fixed before it goes in. On your computer, in
+the project folder (or ask Claude Code to do these steps):
 
-   | Field                           | What to enter                                                                                                                                                                                                             |
-   | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-   | Suggestion ids to add, in order | The ids you chose, separated by spaces or commas: `7 3 9`. They are added in this order.                                                                                                                                  |
-   | Suggestion ids to discard       | Ids you do not want. They leave the list, and the same announcements are never suggested again. Leave empty to keep everything else waiting.                                                                              |
-   | I checked the added puzzles …   | Tick this only if you already compared each quote with its source using the checklist in the [content guide](../../../content/CONTENT_GUIDE.md#checklist-before-setting-verified-true). It marks the puzzles as verified. |
+1. Get the waiting suggestions and create a branch:
 
-3. Click **Run workflow**. The run takes about two minutes. It appends the chosen puzzles to the end
-   of `content/puzzles.json`, adds any new company to `content/companies.json`, checks that both
-   files are valid, and opens a pull request called "Content: add puzzles from suggestions …". The
-   run's summary shows the puzzle number each suggestion became.
+   ```bash
+   tools/puzzle-pipeline/state.sh get
+   ```
 
-To see the waiting suggestions again without searching, run **Add puzzles** with both id fields
-empty: the run's summary lists them.
+2. Append the chosen suggestions to `content/puzzles.json`, in the order given, with their companies
+   (from `tools/puzzle-pipeline/`, see the [developer guide](development.md#manage-the-list)):
+
+   ```bash
+   python -m puzzle_pipeline add 7 3 9
+   ```
+
+3. Fix what the checklist below finds, then run `npm run check`.
+4. Open a pull request. Put a line in its description that lists the suggestions it uses, and any
+   you want to discard as well:
+
+   ```text
+   Drops: 7, 3, 9
+   ```
+
+The **Drop suggestions** check on the pull request confirms that every listed id is waiting. When
+the pull request is merged, the same workflow drops them from the list, so they are not suggested
+again. `add` itself changes only your local copy of the list.
+
+To discard suggestions without a pull request, run **Drop suggestions** from the **Actions** tab
+with their ids. Run it with the field empty to list the waiting suggestions and their ids.
 
 ## Step 4: review and merge
 
-Open the pull request (the **Pull requests** tab). Its "Files changed" view shows the new puzzles
-in `content/puzzles.json`. Before merging:
+Before merging the pull request:
 
 1. Go through the checklist in the [content guide](../../../content/CONTENT_GUIDE.md#checklist-before-setting-verified-true)
    for each puzzle. The parts the pipeline fills in automatically need the closest look:
@@ -92,16 +106,15 @@ in `content/puzzles.json`. Before merging:
    - **answer options and explanation**: the classifier picked them; fix the answer or the wording
      if needed;
    - **company facts**: the employee count can be years old.
-2. Fix anything wrong by editing the file in the pull request (the pencil icon in "Files changed",
-   or on your computer). Set `"verified": true` on each puzzle you checked.
+2. Set `"verified": true` on each puzzle you checked.
 3. Merge the pull request. The puzzles go live on the website after the next deploy; the game plays
    them on the days matching their numbers. While any puzzle still has `"verified": false`, the site
-   shows a "demo content" banner and `npm run build` (the production build) fails, so set
+   shows a test banner with admin tools, and `npm run build` (the production build) fails, so set
    `verified: true` once you have checked each one.
 
 If you decide against a puzzle after adding it, delete it from `content/puzzles.json` in the pull
-request and renumber the puzzles after it (`npm run validate` checks the numbering). A suggestion
-that was added is no longer in the list, so the pipeline does not offer it again.
+request and renumber the puzzles after it (`npm run validate` checks the numbering). Keep its id on
+the "Drops:" line if it should never be suggested again; remove the id to leave it waiting.
 
 ## Adding your own find
 

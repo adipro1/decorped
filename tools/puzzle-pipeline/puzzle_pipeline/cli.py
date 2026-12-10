@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import re
 import sys
 import time
 from datetime import date, timedelta
@@ -33,6 +34,23 @@ def ids(text: str) -> list[int]:
         return [int(part) for part in text.replace(",", " ").split()]
     except ValueError:
         raise argparse.ArgumentTypeError(f'"{text}" is not a list of suggestion ids') from None
+
+
+# A pull request that turns suggestions into puzzles by hand names them on a line of its description,
+# e.g. "Drops: 3, 5, 8"; the "Drop suggestions" workflow drops them once it is merged.
+DROPS_LINE = re.compile(r"^\s*Drops:(.*)$", re.I | re.M)
+
+
+def listed_drops(text: str) -> list[int]:
+    """The suggestion ids on the "Drops:" lines of a pull request description, in order, each once."""
+    found: list[int] = []
+    for line in DROPS_LINE.findall(text):
+        for part in line.replace(",", " ").split():
+            if not part.isdigit():
+                raise SystemExit(f'"Drops:" line: "{part}" is not a suggestion id')
+            if int(part) not in found:
+                found.append(int(part))
+    return found
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
@@ -71,6 +89,16 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     one.add_argument("--dry-run", action="store_true", help="print the suggestion, change no files")
 
     sub.add_parser("list", help="show the suggestions waiting to be added")
+    listed = sub.add_parser(
+        "drop-listed", help='drop the suggestions on the "Drops:" lines of a pull request description'
+    )
+    listed.add_argument("description", type=Path, help="file with the pull request description")
+    listed.add_argument(
+        "--check", action="store_true", help="only check that every listed id is waiting; change nothing"
+    )
+    sub.add_parser(
+        "companies", help="add every brand of brands.toml to content/companies.json, as companies players can guess"
+    )
 
     add = sub.add_parser("add", help="append suggestions to content/puzzles.json, in the order given")
     add.add_argument("ids", type=ids, nargs="+", help='suggestion ids, e.g. "3 5 8"')
@@ -79,6 +107,32 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     drop = sub.add_parser("drop", help="discard suggestions (they are never suggested again)")
     drop.add_argument("ids", type=ids, nargs="+", help='suggestion ids, e.g. "4 6"')
     return parser.parse_args(argv)
+
+
+def add_companies(builder: Builder, config) -> str:
+    """Adds every brand of `config` that content/companies.json lacks, so round 2 offers the players
+    more companies than the puzzles' answers. The facts come from the same place as a puzzle's
+    company: brands.toml where it gives them, else Wikidata and Wikipedia. A brand whose facts are
+    incomplete or marked for review (`review` in brands.toml) is left out and listed. Returns the
+    report as Markdown."""
+    builder.prefetch_facts(config.brands)
+    added, left_out = [], []
+    for brand in config.brands:
+        if brand.review and not builder.content.company_for(brand):
+            left_out.append(f"- {brand.name}: {brand.review}")
+            continue
+        try:
+            company, new = builder.company(brand, builder.facts(brand))
+        except Skip as reason:
+            left_out.append(f"- {reason}")
+            continue
+        if new:
+            builder.content.add_company(company)
+            added.append(f"- {company['name']} ({company['country']}, founded {company['founded']}, band {company['employeesBand']})")
+    lines = [f"## Added {len(added)} companies to content/companies.json", "", *added, ""]
+    if left_out:
+        lines += [f"## Left out {len(left_out)} brands with facts to check", "", *left_out, ""]
+    return "\n".join(lines)
 
 
 def fetch_documents(args, config) -> list[Document]:
@@ -323,6 +377,10 @@ def main(argv: list[str] | None = None) -> int:
                 checked.save(date.today())
         log.info("Suggested %d, skipped %d announcement(s)", len(new), len(skipped))
 
+    elif args.command == "companies":
+        output(args, add_companies(Builder(content, classifier=None), load_config(args.brands, args.repo_root)))
+        content.save(prettier=not args.no_prettier)
+
     elif args.command == "list":
         output(args, markdown(suggestions.items, "All suggestions waiting"))
 
@@ -338,6 +396,22 @@ def main(argv: list[str] | None = None) -> int:
         content.save(prettier=not args.no_prettier)
         suggestions.save()
         output(args, "\n".join([f"## Added {len(added)} puzzle(s) to content/puzzles.json", "", *added, ""]))
+
+    elif args.command == "drop-listed":
+        wanted = listed_drops(args.description.read_text(encoding="utf-8"))
+        waiting = {s["id"] for s in suggestions.items}
+        missing = [i for i in wanted if i not in waiting]
+        if args.check:
+            if missing:
+                raise SystemExit(f"Not in the suggestion list: {', '.join(map(str, missing))}")
+            output(args, f"Drops after merging: {', '.join(map(str, wanted)) or 'none'}.")
+            return 0
+        # After the merge an id may already be gone (dropped by hand meanwhile): drop the others.
+        dropped = suggestions.take([i for i in wanted if i in waiting])
+        if dropped:
+            suggestions.save()
+        gone = f" Already gone: {', '.join(map(str, missing))}." if missing else ""
+        output(args, f"Dropped suggestion(s) {', '.join(str(s['id']) for s in dropped) or 'none'}.{gone}")
 
     elif args.command == "drop":
         dropped = suggestions.take(args.ids)

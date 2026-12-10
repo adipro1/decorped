@@ -73,6 +73,10 @@ Add it to `content/companies.json`. Check each fact in at least one of: the comp
 investor relations page, its latest annual report, or its Wikipedia infobox (then confirm the number
 in the cited source).
 
+`companies.json` also holds companies that are no puzzle's answer, so players have more to guess
+from. The pipeline's `companies` command adds them from `brands.toml`, with facts from Wikidata and
+Wikipedia; check those facts the same way before the site goes live.
+
 | Field           | How to fill it in                                                                                                                                                                      |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `id`            | Lowercase slug, e.g. `"epic-games"`. Never change it once a puzzle uses it.                                                                                                            |
@@ -99,8 +103,10 @@ and fix anything it reports. Open a pull request labelled `content` and merge it
 The [puzzle pipeline](../tools/puzzle-pipeline/README.md) suggests puzzles. It copies quotes and
 reveal steps word for word from SEC filings, official newsroom feeds and quoted statements in news
 articles, and it fills in the meaning options, `meaningExplained` and company facts automatically.
-Run "Suggest puzzles" in the GitHub Actions tab to get a list of suggestions, then "Add puzzles" with
-the ids you pick; it appends them to the end of `puzzles.json` and opens a pull request.
+Run "Suggest puzzles" in the GitHub Actions tab to get a list of suggestions. Add the ones you pick
+in a pull request: the pipeline's `add` command appends them to the end of `puzzles.json`, and a
+`Drops: 3, 5` line in the description removes them from the list once the pull request is merged
+(see the [usage guide](../tools/puzzle-pipeline/docs/using.md#step-3-add-them-in-a-pull-request)).
 
 Review each added puzzle with the checklist below, like a puzzle a person added. The automatic parts
 need the closest look:

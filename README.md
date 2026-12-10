@@ -136,23 +136,37 @@ Rules (full list in [CLAUDE.md](CLAUDE.md)):
 
 ## Commands
 
-| Command              | What it does                                                           |
-| -------------------- | ---------------------------------------------------------------------- |
-| `npm run dev`        | Dev server with hot reload                                             |
-| `npm run check`      | Typecheck, lint, tests and content check                               |
-| `npm test`           | Unit tests                                                             |
-| `npm run validate`   | Check `content/*.json` against the content rules                       |
-| `npm run format`     | Format everything with Prettier                                        |
-| `npm run build`      | Production build (fails while placeholder or unverified puzzles exist) |
-| `npm run build:demo` | Build that allows placeholder content and shows a banner               |
-| `npm run preview`    | Serve the last build                                                   |
+| Command              | What it does                                                                   |
+| -------------------- | ------------------------------------------------------------------------------ |
+| `npm run dev`        | Dev server with hot reload                                                     |
+| `npm run check`      | Typecheck, lint, tests and content check                                       |
+| `npm test`           | Unit tests                                                                     |
+| `npm run validate`   | Check `content/*.json` against the content rules                               |
+| `npm run format`     | Format everything with Prettier                                                |
+| `npm run build`      | Production build (fails while placeholder or unverified puzzles exist)         |
+| `npm run build:demo` | Build that allows unverified puzzles and shows the test banner and admin tools |
+| `npm run preview`    | Serve the last build                                                           |
 
 The puzzle pipeline in [`tools/puzzle-pipeline`](tools/puzzle-pipeline/README.md) is a separate
 Python tool. Run "Suggest puzzles" in the GitHub Actions tab to get a list of puzzle suggestions
-taken from company announcements, then "Add puzzles" with the ids you pick to append them to
-`content/puzzles.json` through a pull request. Its [usage guide](tools/puzzle-pipeline/docs/using.md)
-walks through both workflows; its [README](tools/puzzle-pipeline/README.md) links the rest of its
+taken from company announcements. Add the ones you pick to `content/puzzles.json` in a pull request,
+with the pipeline's `add` command and any fixes, and list their ids on a `Drops: 3, 5` line of its
+description: the "Drop suggestions" workflow checks the line and, after the merge, removes them from
+the list. Its [usage guide](tools/puzzle-pipeline/docs/using.md) walks through every step; its [README](tools/puzzle-pipeline/README.md) links the rest of its
 documentation.
+
+### Admin tools
+
+The dev server and the demo build (`npm run build:demo`, which the GitHub Pages site uses until the
+puzzles are verified) show a test banner at the top. Its buttons:
+
+- **Random puzzle** opens a random puzzle other than the one on screen, from the start.
+- **Restart** forgets your game of the puzzle on screen and starts it again.
+- **Admin** opens a panel that also goes to any puzzle (future ones included), skips round 1 with the
+  right answer, shows the answer and its source, and deletes all saved stats and games.
+
+A link such as `?puzzle=7` opens that puzzle too. Production builds (`npm run build`) have no
+banner and no admin tools.
 
 ## Troubleshooting
 

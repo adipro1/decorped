@@ -313,3 +313,56 @@ def test_from_url_builds_a_page_even_when_it_repeats_a_waiting_story(run, tmp_pa
     document.paragraphs = [p.replace("realign our teams", "realign our groups") for p in document.paragraphs]
     run("from-url", other, "--brand", "Example Corp A")
     assert len(read(tmp_path / "suggestions.json")["suggestions"]) == 2
+
+
+def test_companies_adds_brands_with_complete_facts_and_skips_those_to_review(repo):
+    from dataclasses import replace
+
+    from puzzle_pipeline.build import Builder
+    from puzzle_pipeline.config import Config, Settings
+    from puzzle_pipeline.content import Content
+
+    from conftest import BRAND
+
+    complete = replace(BRAND, name="Example Corp B", aliases=())
+    to_review = replace(BRAND, name="Example Corp C", aliases=(), review="founded may be a merger year")
+    missing = replace(BRAND, name="Example Corp D", aliases=(), founded=None)
+    config = Config(brands=(BRAND, complete, to_review, missing), settings=Settings())
+    content = Content(repo)
+    report = cli.add_companies(Builder(content, classifier=None, use_wikidata=False), config)
+    assert [c["name"] for c in content.companies] == ["Example Corp A", "Example Corp B"]
+    assert "Example Corp C: founded may be a merger year" in report
+    assert "Example Corp D: Wikidata has no founded" in report
+    content.save(prettier=False)
+    assert [c["id"] for c in read(repo / "content" / "companies.json")] == ["example-corp-a", "example-corp-b"]
+
+
+def test_drops_lines_of_a_pull_request_description():
+    text = "## What changed\nAdds puzzles.\n\nDrops: 3, 5 8\ndrops: 8 12\nNot a Drops: line 9"
+    assert cli.listed_drops(text) == [3, 5, 8, 12]
+    assert cli.listed_drops("No list here") == []
+    with pytest.raises(SystemExit, match='"x" is not a suggestion id'):
+        cli.listed_drops("Drops: 3, x")
+
+
+def test_drop_listed_checks_before_and_drops_after_merging(run, tmp_path, document):
+    run("from-url", "https://example.com/news/update", "--brand", "Example Corp A")
+    description = tmp_path / "pr.md"
+    description.write_text("Drops: 1, 7\n")
+    with pytest.raises(SystemExit, match="Not in the suggestion list: 7"):
+        run("drop-listed", str(description), "--check")
+    description.write_text("Drops: 1\n")
+    run("drop-listed", str(description), "--check")
+    assert len(waiting(tmp_path)) == 1
+    description.write_text("Drops: 1, 7\n")
+    run("drop-listed", str(description))
+    assert waiting(tmp_path) == []
+
+
+def waiting(tmp_path):
+    return json.loads((tmp_path / "suggestions.json").read_text())["suggestions"]
+
+
+def test_the_pull_request_template_lists_no_drops():
+    template = PIPELINE_DIR.parents[1] / ".github" / "pull_request_template.md"
+    assert cli.listed_drops(template.read_text()) == []

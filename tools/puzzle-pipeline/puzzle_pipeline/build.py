@@ -274,6 +274,8 @@ class Builder:
             notes.append("the reveal steps are the article's words around the quote: check they fit the content guide")
         if quote[:1].islower():
             notes.append("part of a longer statement: check the cut keeps its meaning")
+        if brand.review and new_company:
+            notes.append(f"company facts to check (brands.toml): {brand.review}")
         return Built(puzzle, company, new_company, meaning, pick.phrases, pick.score, facts, stated, notes)
 
 
