@@ -13,7 +13,9 @@ from puzzle_pipeline.config import Brand
 
 @dataclass
 class Document:
-    """One announcement. `paragraphs` hold the source's own words, whitespace collapsed."""
+    """One announcement. `paragraphs` hold the company's own words, whitespace collapsed. For a news
+    article `context` holds the whole article: the facts it states in plain words, and the sentences
+    around a quote that its reveal steps show."""
 
     brand: Brand
     url: str
@@ -22,6 +24,7 @@ class Document:
     paragraphs: list[str]
     kind: str  # "official" (newsroom post, SEC filing or its exhibit) or "news" (outlet quoting the company)
     source: str  # "edgar", "rss", "news" or "url"
+    context: list[str] = field(default_factory=list)
     sentences: list[str] = field(default_factory=list)
 
 

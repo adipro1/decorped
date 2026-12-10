@@ -30,6 +30,7 @@ def record(built: Built, today: date) -> dict:
             "scores": {k: round(v, 3) for k, v in sorted(built.meaning.scores.items(), key=lambda kv: -kv[1])[:4]},
         },
         "euphemisms": list(dict.fromkeys(built.phrases)),
+        "stated": built.stated,
         "facts": facts,
         "notes": built.notes,
         "suggested": today.isoformat(),
@@ -81,6 +82,7 @@ def markdown(items: list[dict], heading: str, new_ids: frozenset[int] = frozense
             "",
             f"- Source: [{p['sourceTitle']}]({p['sourceUrl']}) ({p['date']})",
             f"- Options: {options} (classifier confidence {m['confidence']:.2f})",
+            *([f"- Headline or text states: {', '.join(s['stated'])}"] if s.get("stated") else []),
             f"- Explained: {p['meaningExplained']}",
             f"- Euphemisms found: {', '.join(s['euphemisms'])}",
         ]

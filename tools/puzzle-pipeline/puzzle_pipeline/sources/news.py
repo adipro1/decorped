@@ -142,6 +142,7 @@ def fetch(
             paragraphs=segments,
             kind="news",
             source="news",
+            context=paragraphs,
         )
 
     documents = [d for d in http.map_concurrently(read, list(articles.items())) if d is not None]

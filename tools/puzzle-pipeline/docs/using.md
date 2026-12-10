@@ -34,13 +34,17 @@ the game: it keeps them in a **suggestion list**, and you choose which ones go i
    - the **source**: a link to the original announcement and its date;
    - the four **options**, with the answer in bold, and how confident the classifier was;
    - the one-sentence **explanation** shown on the end screen;
-   - the **euphemisms** that made the pipeline pick this sentence;
+   - the **euphemisms** that made the pipeline pick this sentence, and the meanings the headline or
+     text **states** plainly, which the answer was chosen from;
    - for a company new to the game, its **facts** (country, founding year, size) and where they came
      from;
-   - **⚠️ warnings**, such as low classifier confidence or a quote taken from a news article.
+   - **⚠️ warnings**, such as a quote taken from a news article, reveal steps taken from the
+     article around it, or a quote that is part of a longer statement.
 
    At the bottom, a folded list ("Announcements skipped") shows every announcement the run looked at
-   and why it did not become a suggestion. Most are skipped because they contain no euphemism.
+   and why it did not become a suggestion. Most are skipped because they contain no euphemism. An
+   announcement an earlier run turned down is not read again; its reason ends with "in an earlier
+   run".
 
 Few company announcements are bad news, so a run often finds only a handful of suggestions, and
 sometimes none. Searching more days or running again a week later finds more.

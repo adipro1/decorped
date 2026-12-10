@@ -4,6 +4,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from puzzle_pipeline import topics
+
 # Phrases that soften bad news, with weights. Matched case-insensitively at word starts.
 LEXICON: dict[str, float] = {
     r"realign": 3,
@@ -52,7 +54,7 @@ LEXICON: dict[str, float] = {
     r"suspicious activity": 3,
     r"abundance of caution": 3,
     r"(?:may have been|was|were) (?:accessed|exposed)": 2,
-    r"(?:need|take) (?:a (?:little|bit) )?more time": 3,
+    r"(?:need|needs|take|takes|taking) (?:a (?:little|bit) )?more time": 3,
     r"new (?:release|launch) (?:date|window)": 3,
     r"(?:move|moving|shift\w*) (?:the |its |our )?(?:release|launch)": 3,
     r"step(?:ping)? down": 3,
@@ -113,18 +115,52 @@ LEXICON: dict[str, float] = {
     r"smaller footprint": 4,
     r"footprint": 2,
     r"opportunit": 1,
+    # Vaguer talk around bad news: steps, costs, constraints, incidents and improvements.
+    r"(?:these|necessary|difficult|important|decisive) steps": 2,
+    r"changes like these": 3,
+    r"not easy": 2,
+    r"mov\w* faster": 2,
+    r"adapt": 1,
+    r"more (?:focused|efficient|competitive|capable|agile|sustainable)": 2,
+    r"continual\w* assess": 3,
+    r"assess\w* (?:our|the)": 2,
+    r"priorities and resources": 3,
+    r"appropriately": 2,
+    r"(?:personnel|labou?r|operating) costs": 3,
+    r"cost gap": 3,
+    r"competitive": 1,
+    r"lessons": 2,
+    r"(?:this|the) incident": 2,
+    r"supply constraints": 3,
+    r"constraint": 2,
+    r"impacts? (?:on )?our ability": 3,
+    r"(?:timeline|schedule) adjustments": 3,
+    r"adjustments": 2,
+    r"unavailable": 2,
+    r"unexpected": 1,
+    r"improvements": 1,
+    r"(?:won't|will not) be ready": 3,
+    r"(?:smart|better|seamless|unified|simpler|streamlined) (?:\w+ )?experience": 2,
+    r"more capable": 1,
+    r"career (?:change|paths?|transition)": 3,
+    r"voluntary": 2,
+    r"groundwork": 2,
+    r"remain committed": 2,
+    r"deliberate": 1,
+    r"evaluat\w* (?:our|the)": 2,
+    r"review\w* (?:what happened|the allegations|our options)": 2,
+    r"reshap|rebalanc|repositi": 3,
+    r"pivot": 2,
 }
-# Plain words that say the bad news directly; a sentence using them is not a euphemism.
-BLUNT = re.compile(
-    r"\b(lay ?offs?|laid off|lay off|fir(?:e|ed|ing)|sack|cut(?:ting)? (?:\d[\d,]* )?jobs|"
-    r"job cuts|price (?:increase|hike|rise)s?|rais\w* prices|hack(?:ed|ers)?|clos(?:e|ing) (?:\d+ )?stores)\b",
-    re.I,
-)
+# Plain words that say the bad news directly; a sentence using them is not a euphemism. topics.PLAIN
+# holds the plain words of each meaning; these are the few that belong to none.
+BLUNT = re.compile(r"\b(fir(?:e|ed|ing) (?:\w+ )?(?:employees|staff|workers|people)|sack\w*)\b", re.I)
 # Legal and formatting boilerplate that never makes a good quote.
 BOILERPLATE = re.compile(
     r"forward-looking|safe harbor|Securities Exchange Act|Securities Act|pursuant to|Form 8-K|Form 6-K|"
     r"incorporated (?:herein )?by reference|Item \d\.\d\d|Exhibit|http|www\.|@|©|\bGAAP\b|"
-    r"risk factors|annual report on form|undertakes no obligation|"
+    r"risk factors|annual report on form|undertakes no obligation|such statements|could cause|risk of|"
+    r"tax (?:expenses?|benefits?|adjustments|rates?)|"
     # accounting footnotes of earnings releases: a list of charges is not an announcement
     r"stock-based compensation|impairment|depreciation|amortization|per share|EBITDA|basis points|"
     r"discontinued operations|net income|operating income|consolidated|"
@@ -135,34 +171,19 @@ BOILERPLATE = re.compile(
 _PATTERNS = [(re.compile(r"\b" + p + r"[\w-]*", re.I), w) for p, w in LEXICON.items()]
 
 MIN_WORDS, MAX_WORDS, MAX_QUOTE_WORDS = 8, 45, 60
-# The score a quote's sentence needs. In a document that talks about bad news (BAD_NEWS_CONTEXT) a
-# milder euphemism is enough, since it most likely softens that news; elsewhere, in the many product
-# and marketing posts, a sentence needs more softening phrases to count.
+# The score a quote's sentence needs. In a document that states bad news in plain words (a headline
+# such as "X cuts 400 jobs", see topics.states_bad_news) a milder euphemism is enough, since it most likely
+# softens that news; elsewhere, in the many product and marketing posts, a sentence needs more
+# softening phrases to count.
 MIN_SCORE = 4.0
 MIN_SCORE_IN_BAD_NEWS = 3.0
-# Plain words for bad news anywhere in a document (not in the quote itself, which BLUNT rules out).
-BAD_NEWS_CONTEXT = re.compile(
-    r"\b(lay ?offs?|laid off|job cuts|workforce|headcount|severance|"
-    r"(?:cut\w*|eliminat\w*|reduc\w*|affect\w*|impact\w*) (?:\w+ ){0,3}(?:jobs|roles|positions|employees)|"
-    r"price (?:increase|hike|rise)s?|(?:rais\w*|increas\w*) (?:\w+ )?prices|shut(?:ting)? down|shutdown|"
-    r"closures?|clos\w* (?:\w+ )?(?:stores|locations|offices|plants|factories|studios|sites)|"
-    r"discontinu\w*|breach\w*|hack(?:ed|ers?)|delay(?:ed|s)?|postpon\w*|step(?:s|ping)? down|"
-    r"resign\w*|cancel(?:l?ed|s|ling)?|recall\w*|profit warning|(?:lower|cut\w*) (?:\w+ )?(?:outlook|forecast|guidance))\b",
-    re.I,
-)
 
 
-def min_score(text: str) -> float:
-    """The score a quote from this document needs: MIN_SCORE_IN_BAD_NEWS when the document talks
-    about bad news, else MIN_SCORE."""
-    return MIN_SCORE_IN_BAD_NEWS if BAD_NEWS_CONTEXT.search(text) else MIN_SCORE
-
-
-def could_score(text: str) -> bool:
-    """False when no sentence of `text` can reach `min_score(text)`: the weights of every LEXICON
-    phrase found anywhere in it add up to less. A sentence's score never exceeds that sum, so this
-    cheap check can skip a document before it is split into sentences."""
-    return sum(w for p, w in _PATTERNS if p.search(text)) >= min_score(text)
+def could_score(text: str, needed: float = MIN_SCORE) -> bool:
+    """False when no sentence of `text` can reach `needed`: the weights of every LEXICON phrase found
+    anywhere in it add up to less. A sentence's score never exceeds that sum, so this cheap check can
+    skip a document before it is split into sentences."""
+    return sum(w for p, w in _PATTERNS if p.search(text)) >= needed
 
 
 @dataclass(frozen=True)
@@ -171,12 +192,16 @@ class Scored:
     phrases: tuple[str, ...]
 
 
-def score(sentence: str) -> Scored:
-    """Euphemism score of one sentence; 0 when it is too short, too long, boilerplate or blunt."""
+def score(sentence: str, fragments: bool = False) -> Scored:
+    """Euphemism score of one sentence; 0 when it is too short, too long, boilerplate or blunt. A
+    sentence that starts in lower case is a fragment of a longer one: it scores only with `fragments`
+    (news articles often quote a statement in part)."""
     words = len(sentence.split())
-    if not (MIN_WORDS <= words <= MAX_WORDS) or BOILERPLATE.search(sentence) or BLUNT.search(sentence):
+    if not (MIN_WORDS <= words <= MAX_WORDS) or BOILERPLATE.search(sentence):
         return Scored(0.0, ())
-    if sentence.lstrip("“\"'‘")[:1].islower() or sentence.endswith(":"):
+    if BLUNT.search(sentence) or topics.blunt(sentence):
+        return Scored(0.0, ())
+    if (sentence.lstrip("“\"'‘")[:1].islower() and not fragments) or sentence.endswith(":"):
         return Scored(0.0, ())
     found = [(m.group(0), w) for p, w in _PATTERNS if (m := p.search(sentence))]
     total = sum(w for _, w in found)
@@ -207,15 +232,21 @@ class Pick:
     phrases: tuple[str, ...]
 
 
-def pick_quote(sentences: list[str], forbidden, needed: float = MIN_SCORE) -> Pick | None:
-    """The best quote: one sentence scoring at least `needed` (see `min_score`), joined with the
-    sentence before or after it when that neighbour also scores and the pair stays within
-    MAX_QUOTE_WORDS.
+def ends_sentence(text: str) -> bool:
+    """`text` ends with end punctuation, perhaps followed by a closing quotation mark or bracket."""
+    return text.rstrip("”\"’')")[-1:] in ".!?"
+
+
+def pick_quote(sentences: list[str], forbidden, needed: float = MIN_SCORE, fragments: bool = False) -> Pick | None:
+    """The best quote: one sentence scoring at least `needed` (see build.needed), joined with the
+    sentence before or after it when that neighbour also scores, the first of the two ends a sentence
+    (two quoted fragments are not one statement) and the pair stays within MAX_QUOTE_WORDS.
+    `fragments` lets sentences that start in lower case score (see `score`).
 
     `forbidden(text)` returns True for text that must not be in a quote (company names, people,
     products), since a quote cannot be masked.
     """
-    scored = [score(s) for s in sentences]
+    scored = [score(s, fragments) for s in sentences]
     allowed: dict[int, bool] = {}
 
     def ok(i: int) -> bool:
@@ -225,7 +256,9 @@ def pick_quote(sentences: list[str], forbidden, needed: float = MIN_SCORE) -> Pi
 
     def joins(i: int, j: int) -> bool:
         """Sentence j can join sentence i's quote."""
-        if not 0 <= j < len(sentences) or scored[j].score < 2:
+        if not 0 <= j < len(sentences) or scored[j].score < 2 or not ends_sentence(sentences[min(i, j)]):
+            return False
+        if sentences[max(i, j)].lstrip("“\"'‘")[:1].islower():  # a fragment never continues a quote
             return False
         return len(sentences[i].split()) + len(sentences[j].split()) <= MAX_QUOTE_WORDS and ok(j)
 

@@ -17,9 +17,10 @@ The cycle runs by hand from the repository's GitHub **Actions** tab:
    suggestions you never want to see again.
 3. You check the pull request against the [content guide](../../content/CONTENT_GUIDE.md) and merge.
 
-For each suggestion the pipeline copies the quote word for word from the source, builds reveal
-steps with `[COMPANY]` and `[PRODUCT]` masking, lets a zero-shot classifier choose the answer and
-three plausible wrong options, writes the one-sentence explanation, and reads the company's country,
+For each suggestion the pipeline finds what bad news an announcement is about from its plain words
+(a headline such as "X cuts 400 jobs"), copies word for word the company's sentence that talks
+around it, builds reveal steps with `[COMPANY]` and `[PRODUCT]` masking, lets a zero-shot classifier
+confirm the answer and choose three plausible wrong options, writes the one-sentence explanation, and reads the company's country,
 founding year and size from Wikidata. It skips good news and anything about deaths, accidents or
 violence.
 

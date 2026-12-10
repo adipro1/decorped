@@ -107,8 +107,13 @@ need the closest look:
 
 - **Reveal steps**: the masking catches the company's names and known products, but it can miss a
   product, a person (a CEO's name gives the company away) or a place.
-- **Meaning options**: a classifier picks them. The suggestion list shows its confidence; a
-  suggestion marked "low classifier confidence" often has the wrong answer.
+- **Meaning options**: a classifier picks them, and skips announcements whose meaning it is unsure
+  of. When the headline or text states the news plainly, the answer is one of the meanings it states;
+  the suggestion list shows them and the classifier's confidence. Check that the source supports the
+  answer.
+- **Reveal steps from a news article**: they are the reporter's sentences around the quote, not the
+  company's announcement. The suggestion carries a warning; replace them with excerpts of the
+  company's own statement where you can find it.
 - **Company facts**: they come from Wikidata or Wikipedia, which can be years out of date. The
   suggestion list names the source and the year of the employee count.
 

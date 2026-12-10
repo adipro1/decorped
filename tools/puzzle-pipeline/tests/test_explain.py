@@ -14,3 +14,10 @@ def test_uses_numbers_from_the_text():
 
 def test_falls_back_to_the_template():
     assert explain("CEO leaving", "the chief executive will step down") == TEMPLATES["CEO leaving"]
+
+
+def test_numbers_in_the_quote_come_first():
+    quote = "Today that means saying goodbye to around 400 colleagues."
+    nearby = "About 250 positions will be affected next year."
+    assert explain("Layoffs", quote, nearby) == "The company cut about 400 jobs."
+    assert explain("Layoffs", "We are simplifying how we work.", nearby) == "The company cut about 250 jobs."
