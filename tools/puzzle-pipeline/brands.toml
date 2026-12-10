@@ -26,7 +26,7 @@ news_queries = [
   'layoffs OR "job cuts" OR restructuring OR workforce',
   '"price increase" OR "raising prices" OR "price hike" OR "prices going up"',
   '"shutting down" OR "shut down" OR discontinued OR "end of service" OR closing',
-  '"data breach" OR "security incident" OR "steps down" OR delayed OR postponed',
+  '"data breach" OR "security incident" OR "steps down" OR delayed OR postponed OR cancelled OR outage',
 ]
 # News outlets whose articles may be used. Only text inside quotation marks counts as the company's
 # words; the rest of an article is the outlet's summary. Reuters, AP, CNBC and Axios are not listed:

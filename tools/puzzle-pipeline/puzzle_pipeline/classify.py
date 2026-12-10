@@ -26,6 +26,8 @@ MEANINGS: dict[str, str] = {
     "Feature removed": "a feature is being removed from a product",
     "Company being sold": "the company or part of it is being sold",
     "Smaller for same price": "products are getting smaller or worse for the same price",
+    "Event cancelled": "an event, show or festival is being cancelled",
+    "Service outage": "an app or online service stopped working for many people",
 }
 # Not an answer option: when this wins, the announcement is not bad news and is skipped.
 NOT_BAD_NEWS = "nothing bad is happening; it is good news or a normal update"
@@ -43,7 +45,10 @@ TRAGEDY_WORDS = re.compile(
     re.I,
 )
 TRAGEDY_THRESHOLD = 0.6
-MIN_CONFIDENCE = 0.3
+MIN_CONFIDENCE = 0.3  # below this the answer is mostly wrong, so the announcement is skipped
+# Text and hypothesis pairs the model reads in one pass. A batch costs little more than one pair on a
+# CPU, and every call compares a text with at least four labels.
+BATCH_SIZE = 16
 
 
 class Classifier(Protocol):
@@ -82,7 +87,9 @@ class ZeroShotClassifier:
         threading.Thread(target=load, name="load-classifier", daemon=True).start()
 
     def __call__(self, text: str, labels: list[str], multi_label: bool) -> dict[str, float]:
-        out = self._load()(text, labels, multi_label=multi_label, hypothesis_template=HYPOTHESIS)
+        out = self._load()(
+            text, labels, multi_label=multi_label, hypothesis_template=HYPOTHESIS, batch_size=BATCH_SIZE
+        )
         return dict(zip(out["labels"], out["scores"]))
 
 
@@ -99,15 +106,19 @@ class Meaning:
     scores: dict[str, float]
 
 
-def choose_meaning(classifier: Classifier, text: str, seed: str) -> Meaning:
-    """Top label is the answer; the next ones, which the model nearly chose, are the wrong options.
-    `seed` places the answer at a stable, varied position (0–3 with 4 options)."""
+def choose_meaning(classifier: Classifier, text: str, seed: str, stated: list[str] | None = None) -> Meaning:
+    """The answer is the meaning the model rates highest, among `stated` when given: the meanings the
+    document states in plain words (topics.stated), since the model reads plain facts well but can be
+    drawn to a side topic. The other meanings it rates highest, which it nearly chose, are the wrong
+    options. `seed` places the answer at a stable, varied position (0–3 with 4
+    options). Raises NotBadNews when the model rates NOT_BAD_NEWS above the answer."""
     by_description = classifier(text, [*MEANINGS.values(), NOT_BAD_NEWS], multi_label=False)
-    if max(by_description, key=by_description.get) == NOT_BAD_NEWS:
-        raise NotBadNews(f"not bad news ({by_description[NOT_BAD_NEWS]:.2f})")
     scores = {label: by_description[d] for label, d in MEANINGS.items()}
     ranked = sorted(scores, key=scores.get, reverse=True)
-    answer, wrong = ranked[0], ranked[1:MEANING_OPTION_COUNT]
+    answer = next((label for label in ranked if label in stated), ranked[0]) if stated else ranked[0]
+    if by_description[NOT_BAD_NEWS] > scores[answer]:
+        raise NotBadNews(f"not bad news ({by_description[NOT_BAD_NEWS]:.2f})")
+    wrong = [label for label in ranked if label != answer][: MEANING_OPTION_COUNT - 1]
     position = int(hashlib.sha256(seed.encode()).hexdigest()[:8], 16) % MEANING_OPTION_COUNT
     options = wrong[:position] + [answer] + wrong[position:]
     return Meaning(options, position, answer, scores[answer], scores)

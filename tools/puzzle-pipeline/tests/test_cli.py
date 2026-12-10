@@ -21,6 +21,7 @@ def run(repo, tmp_path, document, monkeypatch):
         "--brands", str(PIPELINE_DIR / "brands.toml"),
         "--suggestions", str(tmp_path / "suggestions.json"),
         "--proposed", str(tmp_path / "proposed.txt"),
+        "--checked", str(tmp_path / "checked.json"),
         "--no-prettier",
     ]
     return lambda *argv: cli.main([*files, *argv])
@@ -122,3 +123,102 @@ def test_a_reworded_copy_of_a_statement_is_kept_once(repo, document):
     kept, skipped = cli.build_all(builder, [document, copy], max_new=5)
     assert len(kept) == 1
     assert any("same statement" in s for s in skipped)
+
+
+def test_turned_down_announcements_are_not_checked_again(repo, document, tmp_path):
+    from datetime import date
+
+    from puzzle_pipeline.build import Builder
+    from puzzle_pipeline.checked import Checked
+    from puzzle_pipeline.content import Content
+
+    checked = Checked(tmp_path / "checked.json")
+    good_news = Builder(Content(repo), FakeClassifier(bad_news=False), use_wikidata=False)
+    _, skipped = cli.build_all(good_news, [document], max_new=5, checked=checked)
+    assert "not bad news" in checked.reason(document.url)
+    checked.save(date(2026, 1, 20))
+
+    class Untouchable:
+        def __call__(self, *args, **kwargs):
+            raise AssertionError("the classifier must not run")
+
+    document.sentences = []
+    later = Builder(Content(repo), Untouchable(), use_wikidata=False)
+    kept, skipped = cli.build_all(later, [document], max_new=5, checked=Checked(tmp_path / "checked.json"))
+    assert kept == [] and "in an earlier run" in skipped[0]
+
+
+def test_a_skip_a_later_run_may_undo_is_not_remembered(repo, document, monkeypatch):
+    from dataclasses import replace
+
+    from puzzle_pipeline import wikidata
+    from puzzle_pipeline.build import Builder
+    from puzzle_pipeline.checked import Checked
+    from puzzle_pipeline.content import Content
+
+    monkeypatch.setattr(wikidata, "facts_for", lambda brand: None)
+    document.brand = replace(document.brand, country=None)
+    checked = Checked(None)
+    _, skipped = cli.build_all(Builder(Content(repo), FakeClassifier()), [document], max_new=5, checked=checked)
+    assert "Wikidata has no country" in skipped[0]
+    assert len(checked) == 0
+
+
+def test_checked_announcements_expire_and_a_new_version_starts_over(tmp_path):
+    from datetime import date
+
+    from puzzle_pipeline import checked as checked_module
+    from puzzle_pipeline.checked import Checked
+
+    path = tmp_path / "checked.json"
+    checked = Checked(path)
+    checked.add("https://example.com/old", "2025-01-01", "not bad news (0.90)")
+    checked.add("https://example.com/new", "2026-01-10", "not bad news (0.90)")
+    checked.save(date(2026, 1, 20))
+    assert Checked(path).reason("https://example.com/old") is None
+    assert Checked(path).reason("https://example.com/new") == "not bad news (0.90)"
+    checked_module.VERSION += 1
+    try:
+        assert len(Checked(path)) == 0
+    finally:
+        checked_module.VERSION -= 1
+
+
+def test_one_result_per_company_and_meaning(repo, document):
+    from puzzle_pipeline.build import Builder
+    from puzzle_pipeline.content import Content
+
+    builder = Builder(Content(repo), FakeClassifier(), use_wikidata=False)
+    other = type(document)(**{**document.__dict__, "url": "https://example.com/news/other", "sentences": []})
+    other.paragraphs = [p.replace("As part of our efforts", "In our ongoing work") for p in other.paragraphs]
+    kept, skipped = cli.build_all(builder, [document, other], max_new=5)
+    assert len(kept) == 1
+    assert any("same news as another result" in s for s in skipped)
+
+
+def test_an_unclear_meaning_is_skipped(repo, document):
+    from puzzle_pipeline.build import Builder, Skip
+    from puzzle_pipeline.content import Content
+
+    class Unsure:
+        def __call__(self, text, labels, multi_label):
+            return {label: (0.0 if multi_label else 0.1) for label in labels}
+
+    with pytest.raises(Skip, match="unclear meaning"):
+        Builder(Content(repo), Unsure(), use_wikidata=False).build(document)
+
+
+def test_a_dry_run_saves_no_checked_announcements(run, tmp_path, document, monkeypatch):
+    from datetime import date
+
+    document.date = date.today().isoformat()  # older announcements expire from the file
+    monkeypatch.setattr(cli, "fetch_documents", lambda args, config: [document])
+    monkeypatch.setattr(cli.classify, "ZeroShotClassifier", lambda model: FakeClassifier(bad_news=False))
+    run("suggest", "--dry-run")
+    assert not (tmp_path / "checked.json").exists()
+    run("suggest")
+    assert "not bad news" in read_checked(tmp_path)
+
+
+def read_checked(tmp_path) -> str:
+    return (tmp_path / "checked.json").read_text()

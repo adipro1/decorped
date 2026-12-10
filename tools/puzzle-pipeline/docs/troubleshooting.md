@@ -9,7 +9,11 @@ The summary's folded list "Announcements skipped" names each announcement the ru
 was skipped.
 
 - **"no euphemistic sentence"** for most of them: normal. Most company news is product launches and
-  good news. Search more days (`30`), or run again a week later.
+  good news. Search more days (`30`), or run again a week later. When an announcement about bad news
+  has a sentence you would have picked, add its softening phrases to `LEXICON`
+  ([development](development.md#changing-what-it-looks-for)).
+- **"…, in an earlier run"**: an earlier run turned the announcement down for that reason, and this
+  run did not read it again (`checked.json`, [details](how-it-works.md#the-suggestion-list)).
 - **The list is empty**: the run read no announcements. Check the log of "Find suggestions" for the
   lines `EDGAR: N documents from N filings`, `RSS: N newsroom posts`, `News: N articles` and
   `Source …: N documents`, and the warnings near them.
@@ -22,10 +26,15 @@ was skipped.
   Wikidata and Wikipedia. Check the fact in a reliable source and add it to the brand in
   `brands.toml` (`employeesBand = 3`, `country = "US"`, `founded = 2004`).
 - **"the Wikidata lookup failed"**: Wikidata did not answer in time. The facts may well exist; the
-  next run asks again. A run never records a suggestion it skipped, so nothing is lost.
+  next run asks again. A run never records this reason, so nothing is lost.
 - **"same statement as another result"**: two sources carry the same statement, for example the
   company's newsroom and a news article quoting it with a word changed. The pipeline keeps the
   company's own copy.
+- **"same news as another result"**: another result of this run has the same company and meaning,
+  usually the same news reported by several outlets. The pipeline keeps the one with the fewest
+  warnings.
+- **"unclear meaning"**: the classifier could not tell which meaning the announcement has. Most
+  such announcements are not about bad news at all.
 
 ## "Skipping EDGAR: the SEC requires a contact email"
 

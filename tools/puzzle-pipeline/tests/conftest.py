@@ -48,7 +48,8 @@ class FakeClassifier:
         if not self.bad_news:
             scores[labels[-1]] = 0.9  # the "not bad news" description is always last
         else:
-            scores[next(label for label in labels if "cutting jobs" in label)] = 0.8
+            topic = "is shutting down" if "shut down" in text else "cutting jobs"
+            scores[next(label for label in labels if topic in label)] = 0.8
         return scores
 
 

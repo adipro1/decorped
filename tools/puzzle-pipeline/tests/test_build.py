@@ -105,3 +105,74 @@ def test_a_failed_wikidata_lookup_is_not_reported_as_missing_facts(repo, documen
     b = Builder(Content(repo), FakeClassifier(), use_wikidata=True)
     with pytest.raises(Skip, match="the Wikidata lookup failed"):
         b.build(document)
+
+
+def test_a_news_quote_reveals_the_article_around_it(repo, document):
+    quote = "As part of our efforts to streamline the organization, we will realign our teams around our core priorities."
+    document.kind = "news"
+    document.title = "Example Corp A cuts 300 jobs"
+    document.paragraphs = [quote]
+    document.context = [
+        "Example Corp A is cutting about 300 jobs, the company confirmed on Tuesday.",
+        "The cuts follow a weak year for the Gizmo Pro.",
+        f"“{quote}” a spokesperson said in a statement.",
+        "The company did not say which offices are affected.",
+        "Example Corp A employs about 3,000 people.",
+    ]
+    built = builder(repo).build(document)
+    steps = built.puzzle["revealSteps"]
+    assert built.puzzle["quote"] == quote
+    assert len(steps) >= 3 and quote in steps[0]
+    assert any("offices are affected" in s for s in steps) and any("weak year" in s for s in steps)
+    assert built.stated == ["Layoffs"]
+    assert built.puzzle["meaningOptions"][built.puzzle["correctMeaning"]] == "Layoffs"
+    assert "from a news article: check the quote is the company's words" in built.notes
+
+
+def test_a_news_fragment_carries_a_warning(repo, document):
+    fragment = "simplify how we work and realign our teams around the products that matter most to our customers"
+    document.kind = "news"
+    document.title = "Example Corp A to shut down its Gizmo Pro app"
+    document.paragraphs = [fragment]
+    document.context = [
+        "Example Corp A will shut down the Gizmo Pro app next month.",
+        f"The company said the change would “{fragment}.”",
+        "Users can download their data until March.",
+        "The app launched in 2019.",
+    ]
+    built = builder(repo).build(document)
+    assert built.puzzle["quote"] == fragment
+    assert "part of a longer statement: check the cut keeps its meaning" in built.notes
+
+
+def test_a_side_remark_does_not_decide_the_answer(repo, document):
+    # A single plain sentence about a delay does not make the announcement about bad news, so the
+    # answer is the model's own top meaning, not "Launch delayed".
+    document.paragraphs = [
+        "Example Corp A today shared an update on its plans for the coming year.",
+        "As part of our efforts to streamline the organization, we have made the difficult decision to "
+        "realign our teams around our core priorities. "
+        "We are deeply grateful to our team members for everything they have built. "
+        "A shipping delay last spring did not change our plans.",
+        "Example Corp A will share more details with its investors next month.",
+    ]
+    built = builder(repo).build(document)
+    assert built.stated == []
+    assert built.meaning.label == "Layoffs"  # the fake classifier rates job cuts highest
+
+
+def test_documents_about_bad_news_need_a_milder_euphemism(document):
+    from puzzle_pipeline.build import needed
+    from puzzle_pipeline.euphemism import MIN_SCORE, MIN_SCORE_IN_BAD_NEWS
+
+    assert needed(document) == MIN_SCORE  # one plain sentence ("About 1,200 employees") is not enough
+    document.title = "Example Corp A cuts 1,200 jobs"
+    assert needed(document) == MIN_SCORE_IN_BAD_NEWS
+
+
+def test_a_news_quote_missing_from_the_article_uses_the_quotes_alone(repo, document):
+    document.kind = "news"
+    document.context = ["An unrelated article text that never contains the quoted words."]
+    built = builder(repo).build(document)
+    assert not any("article's words" in note for note in built.notes)
+    assert built.puzzle["quote"] in built.puzzle["revealSteps"][0]

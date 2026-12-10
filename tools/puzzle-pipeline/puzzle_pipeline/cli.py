@@ -12,6 +12,7 @@ import requests
 
 from puzzle_pipeline import classify, http
 from puzzle_pipeline.build import Builder, Built, Skip
+from puzzle_pipeline.checked import DEFAULT_CHECKED_FILE, Checked
 from puzzle_pipeline.config import DEFAULT_BRANDS_FILE, DEFAULT_REPO_ROOT, PIPELINE_DIR, load_config
 from puzzle_pipeline.content import Content, problems
 from puzzle_pipeline.documents import Document, clean, html_to_paragraphs, plain
@@ -39,6 +40,12 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--suggestions", type=Path, default=DEFAULT_SUGGESTIONS_FILE, help="the suggestion list")
     parser.add_argument(
         "--proposed", type=Path, default=DEFAULT_PROPOSED_FILE, help="source URLs suggested before (never again)"
+    )
+    parser.add_argument(
+        "--checked",
+        type=Path,
+        default=DEFAULT_CHECKED_FILE,
+        help="announcements earlier runs turned down (suggest skips them)",
     )
     parser.add_argument("--model", default=classify.DEFAULT_MODEL, help="zero-shot model on Hugging Face")
     parser.add_argument("--report", type=Path, help="also append the Markdown output to this file")
@@ -115,18 +122,20 @@ def url_document(args, config) -> Document:
 
     brand = config.brand(args.brand)
     html = http.get(args.url).text
-    paragraphs = html_to_paragraphs(html)
-    if args.news:
-        paragraphs = news.quoted_segments(paragraphs, brand)
+    article = html_to_paragraphs(html)
     meta = trafilatura.extract_metadata(html)
     title = args.title or clean(meta.title if meta and meta.title else "") or args.url
-    kind = "news" if args.news else "official"
-    return Document(brand, args.url, title, args.date, paragraphs, kind, "url")
+    if args.news:
+        return Document(brand, args.url, title, args.date, news.quoted_segments(article, brand), "news", "url", article)
+    return Document(brand, args.url, title, args.date, article, "official", "url")
 
 
-def build_all(builder: Builder, documents: list[Document], max_new: int) -> tuple[list[Built], list[str]]:
+def build_all(
+    builder: Builder, documents: list[Document], max_new: int, checked: Checked | None = None
+) -> tuple[list[Built], list[str]]:
     """Builds every document that passes the cheap checks and keeps the `max_new` best, the most
-    euphemistic first."""
+    euphemistic first. With `checked`, documents an earlier run turned down are skipped, and the ones
+    this run turns down for good (`Skip.final`) are added to it."""
     built: list[Built] = []
     skipped: list[str] = []
 
@@ -136,8 +145,14 @@ def build_all(builder: Builder, documents: list[Document], max_new: int) -> tupl
 
     # First the checks without network or classifier, which rule out most announcements; then the
     # company facts of the brands still in, all at the same time; then the full build, one by one.
+    began = time.monotonic()
     candidates = []
+    earlier = 0
     for doc in documents:
+        if checked is not None and (reason := checked.reason(doc.url)):
+            skipped.append(f"{doc.brand.name}: {doc.url} ({reason}, in an earlier run)")
+            earlier += 1
+            continue
         try:
             builder.prepare(doc)
         except Skip as reason:
@@ -148,35 +163,54 @@ def build_all(builder: Builder, documents: list[Document], max_new: int) -> tupl
             log.exception("Error reading %s", doc.url)
             continue
         candidates.append(doc)
+    log.info(
+        "Quick checks: %d of %d announcements left in %.0fs (%d turned down in earlier runs)",
+        len(candidates),
+        len(documents),
+        time.monotonic() - began,
+        earlier,
+    )
+    began = time.monotonic()
     builder.prefetch_facts(doc.brand for doc in candidates)
-    for doc in candidates:
+    log.info("Company facts looked up in %.0fs", time.monotonic() - began)
+    began = time.monotonic()
+    for n, doc in enumerate(candidates, 1):
+        log.info("Building %d/%d: %s %s", n, len(candidates), doc.brand.name, doc.url)
         try:
             result = builder.build(doc)
         except Skip as reason:
             skip(doc, str(reason))
+            if checked is not None and reason.final:
+                checked.add(doc.url, doc.date, str(reason))
             continue
         except Exception as error:  # a broken page must not stop the run
             skip(doc, f"error: {error}")
             log.exception("Error building %s", doc.url)
             continue
         built.append(result)
-    built.sort(key=lambda b: (b.notes != [], -b.score, -b.meaning.confidence))
-    # Keep the best `max_new`, skipping repeats: two feeds can carry the same statement, and a news
-    # article can quote a statement with a word changed. Results without notes (official sources) sort
-    # first, so the company's own copy wins. Only kept results are reserved, so the rest can be
-    # suggested by a later run.
+    log.info("Built %d of %d candidates in %.0fs", len(built), len(candidates), time.monotonic() - began)
+    built.sort(key=lambda b: (len(b.notes), -b.score, -b.meaning.confidence))
+    # Keep the best `max_new`, skipping repeats: two feeds can carry the same statement, a news article
+    # can quote a statement with a word changed, and several outlets report the same news. One result
+    # per company and meaning stays; results with fewer warnings sort first, so the company's own
+    # copy wins over a news article. Only kept results are reserved, so the rest can be suggested by a
+    # later run.
     kept: list[Built] = []
     statements: set[tuple[str, str]] = set()
+    stories: set[tuple[str, str]] = set()
     for b in built:
         if len(kept) == max_new:
             break
         if builder.content.has_source(b.puzzle["sourceUrl"]) or builder.content.has_quote(b.puzzle["quote"]):
             continue
         statement = (b.company["id"], statement_key(b.puzzle["quote"]))
-        if statement in statements:
-            skipped.append(f"{b.company['name']}: {b.puzzle['sourceUrl']} (same statement as another result)")
+        story = (b.company["id"], b.meaning.label)
+        if statement in statements or story in stories:
+            reason = "same statement" if statement in statements else "same news"
+            skipped.append(f"{b.company['name']}: {b.puzzle['sourceUrl']} ({reason} as another result)")
             continue
         statements.add(statement)
+        stories.add(story)
         builder.content.reserve(b.puzzle["sourceUrl"], b.puzzle["quote"])
         kept.append(b)
     return kept, skipped
@@ -219,12 +253,14 @@ def main(argv: list[str] | None = None) -> int:
         config = load_config(args.brands, args.repo_root)
         classifier = classify.ZeroShotClassifier(args.model)
         classifier.preload()  # loads the model while the pages download
+        # from-url always builds its page: a person chose it, so an earlier verdict does not count.
+        checked = Checked(args.checked) if args.command == "suggest" else None
         if args.command == "suggest":
             documents, max_new = fetch_documents(args, config), args.max_new
         else:
             documents, max_new = [url_document(args, config)], 1
         builder = Builder(content, classifier)
-        chosen, skipped = build_all(builder, documents, max_new)
+        chosen, skipped = build_all(builder, documents, max_new, checked)
         new = [suggestions.add(b, date.today()) for b in chosen]
         heading = f"{len(new)} new, {len(suggestions.items)} suggestion(s) waiting"
         new_ids = frozenset(s["id"] for s in new)
@@ -232,6 +268,8 @@ def main(argv: list[str] | None = None) -> int:
         if not args.dry_run:
             suggestions.save()
             content.save_proposed()
+            if checked is not None:
+                checked.save(date.today())
         log.info("Suggested %d, skipped %d announcement(s)", len(new), len(skipped))
 
     elif args.command == "list":

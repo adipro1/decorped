@@ -1,4 +1,4 @@
-from puzzle_pipeline.euphemism import MIN_SCORE, MIN_SCORE_IN_BAD_NEWS, could_score, min_score, pick_quote, score, trim_quote_marks
+from puzzle_pipeline.euphemism import MIN_SCORE_IN_BAD_NEWS, could_score, pick_quote, score, trim_quote_marks
 
 
 def test_scores_euphemisms_and_ignores_plain_sentences():
@@ -56,8 +56,24 @@ def test_could_score_rules_out_documents_without_enough_euphemism():
 
 
 def test_documents_about_bad_news_accept_milder_euphemisms():
-    assert min_score("We updated our app with new colours.") == MIN_SCORE
-    assert min_score("The changes affect about 50 roles in our sales team.") == MIN_SCORE_IN_BAD_NEWS
     mild = "We are reimagining every process and every team across our whole company."
     assert pick_quote([mild], forbidden=lambda s: False) is None
     assert pick_quote([mild], forbidden=lambda s: False, needed=MIN_SCORE_IN_BAD_NEWS) is not None
+
+
+def test_plain_bad_news_is_never_a_quote():
+    assert score("We are reimagining every team, which means cutting 300 jobs this year.").score == 0
+    assert score("We will streamline the team and realign it as the service shuts down.").score == 0
+
+
+def test_fragments_score_only_when_allowed():
+    fragment = "simplify how we work and realign our teams around the products that matter most"
+    assert score(fragment).score == 0
+    assert score(fragment, fragments=True).score > 0
+
+
+def test_a_quote_never_joins_a_sentence_without_end_punctuation():
+    first = "We will streamline the organization and realign our teams"  # a quoted fragment, no full stop
+    second = "As a result, we made the difficult decision to say goodbye to some colleagues."
+    pick = pick_quote([first, second], forbidden=lambda s: False)
+    assert (pick.start, pick.end) == (1, 1)

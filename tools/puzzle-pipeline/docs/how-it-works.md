@@ -6,7 +6,7 @@ lives in the code. All modules are in `tools/puzzle-pipeline/puzzle_pipeline/`.
 ```mermaid
 flowchart LR
     A[SEC filings<br/>newsroom feeds<br/>news articles] --> B[Fetch<br/>sources/]
-    B --> C[Pick the quote<br/>euphemism.py]
+    B --> C[Pick the quote<br/>topics.py, euphemism.py]
     C --> D[Filter and classify<br/>classify.py]
     D --> E[Reveal steps<br/>mask.py]
     E --> F[Explanation<br/>explain.py]
@@ -20,11 +20,13 @@ the announcement cannot become a puzzle. `cli.py` runs the whole pipeline and ma
 list.
 
 The steps are numbered by what they produce, but `suggest` runs the cheap ones first, because most
-announcements are good news and drop out early. It first picks a quote for every announcement
-without network or classifier (`Builder.prepare`, step 2 with the names in `brands.toml`); then it
-looks up the company facts (step 6) of the brands still in, all at the same time; then, one
-announcement at a time, it builds the reveal steps (step 4) and only then runs the classifier
-(step 3), the slowest step.
+announcements are good news and drop out early. It first skips the announcements an earlier run
+turned down (see [the suggestion list](#the-suggestion-list)); then it picks a quote for every other
+announcement without network or classifier (`Builder.prepare`, step 2 with the names in
+`brands.toml`); then it looks up the company facts (step 6) of the brands still in, all at the same
+time; then, one announcement at a time, it builds the reveal steps (step 4) and only then runs the
+classifier (step 3), the slowest step. The log names each stage with its duration, and each
+announcement the classifier reads.
 
 ## 1. Fetch
 
@@ -32,11 +34,11 @@ The pipeline reads announcements of the brands listed in [`brands.toml`](../bran
 companies teenagers know, each with a game industry, an optional US stock ticker, aliases, product
 names and newsroom feeds. `suggest --days N` reads announcements from today and the N days before.
 
-| Source                | Module             | What it reads                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| --------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `edgar`: SEC EDGAR    | `sources/edgar.py` | Every Form 8-K and 6-K that a watched company filed in the searched days. The SEC's ticker list maps each brand's ticker to its SEC company number (CIK), and the company's filing list on EDGAR names its recent filings. From each filing the pipeline reads the press releases attached as "exhibit 99". It also reads the form's own text when that text is the announcement: a 6-K without exhibits, and an 8-K for item 1.05 (a cybersecurity incident) or item 2.05 (the costs of closing sites or cutting jobs). Needs `PIPELINE_USER_AGENT` ([setup](setup.md#1-a-contact-for-the-sec)).                                                                                                                                                                                         |
-| `rss`: newsroom feeds | `sources/rss.py`   | Every post in the RSS/Atom feeds listed under `feeds` for a brand, such as a company's official newsroom.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `news`: news articles | `sources/news.py`  | Articles from the outlets in `news_domains` (BBC, The Guardian, The Verge, TechCrunch, Variety, …) found through Bing News. For each brand the pipeline runs one search per entry of `news_queries`, such as `"Spotify" (layoffs OR "job cuts" OR restructuring OR workforce)`, because companies write euphemisms about bad news. An article must name the brand. Only text inside quotation marks counts, and only when its paragraph attributes it to the company: a spokesperson, a statement, a memo, the CEO, or the company's name with "said". A paragraph that is itself one quotation, as when an article reproduces a memo, takes its attribution from the paragraph before it. Paragraphs that mention an analyst, a union, customers or another outside speaker are skipped. |
+| Source                | Module             | What it reads                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| --------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `edgar`: SEC EDGAR    | `sources/edgar.py` | Every Form 8-K and 6-K that a watched company filed in the searched days. The SEC's ticker list maps each brand's ticker to its SEC company number (CIK), and the company's filing list on EDGAR names its recent filings. From each filing the pipeline reads the press releases attached as "exhibit 99". It also reads the form's own text when that text is the announcement: a 6-K without exhibits, and an 8-K for item 1.05 (a cybersecurity incident) or item 2.05 (the costs of closing sites or cutting jobs). Needs `PIPELINE_USER_AGENT` ([setup](setup.md#1-a-contact-for-the-sec)).                                                                                                                                                                                                                                                                                                         |
+| `rss`: newsroom feeds | `sources/rss.py`   | Every post in the RSS/Atom feeds listed under `feeds` for a brand, such as a company's official newsroom.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `news`: news articles | `sources/news.py`  | Articles from the outlets in `news_domains` (BBC, The Guardian, The Verge, TechCrunch, Variety, …) found through Bing News. For each brand the pipeline runs one search per entry of `news_queries`, such as `"Spotify" (layoffs OR "job cuts" OR restructuring OR workforce)`, because companies write euphemisms about bad news. An article must name the brand. Only text inside quotation marks counts, and only when its paragraph attributes it to the company: a spokesperson, a statement, a memo, the CEO, or the company's name with "said". A paragraph that is itself one quotation, as when an article reproduces a memo, takes its attribution from the paragraph before it. Paragraphs that mention an analyst, a union, customers or another outside speaker are skipped. The rest of the article tells the pipeline what the news is about (step 2) and gives the reveal steps (step 4). |
 
 `documents.py` turns each web page into paragraphs with [trafilatura](https://trafilatura.readthedocs.io/),
 which drops menus, tables and footers, and collapses line breaks into single spaces. It changes no
@@ -58,33 +60,47 @@ puzzle pipeline" and the repository URL, so the email address goes to the SEC al
 
 ## 2. Pick the quote
 
-`euphemism.py` scores each sentence with a weighted phrase list (`LEXICON`). Softening phrases raise
-the score: "right-size", "difficult decision" and "saying goodbye" add 4, "streamline", "realign" and
-"organizational changes" add 3, "efficiencies" adds 2, and so on. The score is 0 for a sentence that:
+A good puzzle quote talks about bad news without saying it. Companies find endless ways to do that,
+but the news itself is usually stated plainly somewhere: in a headline ("Intel cuts more jobs"), in
+the article around a quote, or in the announcement's own text ("around 400 colleagues"). So the
+pipeline first looks for the plain words, then for the sentence that avoids them.
+
+**Plain words.** `topics.py` lists, for each meaning of step 3, the words that state it (`PLAIN`):
+"layoffs", "job cuts", "400 employees", "5% of our workforce" for layoffs; "shut down" and "sunset"
+for a service shutting down; "breach" and "hackers" for a data breach; "outage" for a service outage;
+and so on. An announcement is about bad news (`states_bad_news`) when its title contains such words,
+or when at least two sentences of its text do; a single plain sentence in a long post is often a side
+remark ("a delay in the supply chain").
+
+**Softening phrases.** `euphemism.py` scores each sentence with a weighted phrase list (`LEXICON`).
+Softening phrases raise the score: "right-size", "difficult decision" and "saying goodbye" add 4,
+"streamline", "realign", "organizational changes", "continually assess" and "supply constraints" add
+3, "efficiencies", "these steps" and "lessons" add 2, and so on. The score is 0 for a sentence that:
 
 - has fewer than 8 or more than 45 words;
-- uses blunt words that state the bad news (`BLUNT`: "layoffs", "fired", "job cuts", "price
-  increase", "hackers", "closing stores");
+- states bad news in plain words (any pattern of `topics.PLAIN`, or `BLUNT`: "fired employees",
+  "sacked"): such a sentence gives its meaning away;
 - contains legal or formatting boilerplate (`BOILERPLATE`: "forward-looking statements", "pursuant
-  to", "Exhibit", links, email addresses) or the accounting terms of an earnings release's footnotes
-  ("stock-based compensation", "impairment", "net income");
-- starts with a lowercase letter or ends with a colon (a cut-off fragment).
+  to", "Exhibit", links, email addresses, "such statements") or the accounting terms of an earnings
+  release's footnotes ("stock-based compensation", "impairment", "net income", "tax benefits");
+- ends with a colon, or starts with a lowercase letter. A news article often quotes part of a
+  statement ("…said the change would “simplify how you manage your smart home”"), so in news articles
+  such a fragment may score; the suggestion then carries the warning "part of a longer statement".
 
 Each digit lowers the score by 0.15, because numbers make a sentence concrete, the opposite of a
 euphemism.
 
-The quote is the best-scoring sentence with a score of at least 4, or at least 3 in an announcement
-that talks about bad news anywhere in its text (`BAD_NEWS_CONTEXT`: "workforce", "severance", "price
-increase", "shutting down", "data breach", "delayed" and similar). There, a milder euphemism most
-likely softens that news; in the many product and marketing posts, a sentence needs more softening
-phrases to count. When the sentence before or after also scores at least 2 and both together stay
-within 60 words, the quote is both sentences. Before splitting an announcement into sentences, the
-pipeline adds up the weights of all phrases found anywhere in it (`could_score`); when the sum stays
-below the score a quote needs, no sentence can reach it, and the announcement is skipped at once. A
-sentence
-that names the company or one of its products, or that contains any person or organisation name
-spaCy recognises, never becomes a quote: the quote is shown to players before they guess the
-company, and it cannot be masked.
+**The quote** is the best-scoring sentence with a score of at least 3 in an announcement about bad
+news, or at least 4 elsewhere (`MIN_SCORE_IN_BAD_NEWS`, `MIN_SCORE`). In bad news, a milder
+euphemism most likely softens that news; in the many product and marketing posts, a sentence needs
+more softening phrases to count. When the sentence before or after also scores at least 2, the first
+of the two ends with end punctuation, the second does not start in lower case, and both together stay
+within 60 words, the quote is both sentences; two separate quoted fragments are never joined. Before
+splitting an announcement into sentences, the pipeline adds up the weights of all phrases found
+anywhere in it (`could_score`); when the sum stays below the score a quote needs, no sentence can
+reach it, and the announcement is skipped at once. A sentence that names the company or one of its
+products, or that contains any person or organisation name spaCy recognises, never becomes a quote:
+the quote is shown to players before they guess the company, and it cannot be masked.
 
 When a cut leaves a quotation mark unmatched at the start or end of the quote (the closing mark of a
 statement often falls in a later sentence), `trim_quote_marks` removes that one mark. Every other
@@ -95,16 +111,22 @@ character stays exactly as in the source.
 `classify.py` uses a zero-shot classifier,
 [`MoritzLaurer/deberta-v3-large-zeroshot-v2.0`](https://huggingface.co/MoritzLaurer/deberta-v3-large-zeroshot-v2.0),
 which rates how well the text supports each statement of the form "This announcement means that …".
-It reads the quote with up to three sentences of context on each side.
+It compares the text with all statements in one batch (`BATCH_SIZE`), which on a CPU costs little
+more than one.
+
+The model reads plain facts well but cannot decode a euphemism: it rates "we continually assess our
+workforce to ensure priorities and resources are appropriately aligned" as unrelated to job cuts. So
+in an announcement about bad news it reads the title and the first three sentences that state the
+news plainly (`topics.plain_sentences`). Elsewhere it reads the quote with up to three sentences of
+context on each side.
 
 **Tragedy filter.** The pipeline skips the announcement when any of its text contains a word such as
 "died", "killed", "injured", "crash", "shooting" or "earthquake" (`TRAGEDY_WORDS`), or when the
 classifier rates "someone died", "an accident or injury", "violence or a shooting" or "a natural
 disaster" at 0.6 or more.
 
-**Meaning.** The classifier then scores the 12 meanings below, plus "nothing bad is happening; it is
-good news or a normal update". When that last statement wins, the announcement is skipped as good
-news.
+**Meaning.** The classifier then scores the 14 meanings below, plus "nothing bad is happening; it is
+good news or a normal update".
 
 | Option shown to players | Statement the classifier tests                            |
 | ----------------------- | --------------------------------------------------------- |
@@ -120,17 +142,24 @@ news.
 | Feature removed         | a feature is being removed from a product                 |
 | Company being sold      | the company or part of it is being sold                   |
 | Smaller for same price  | products are getting smaller or worse for the same price  |
+| Event cancelled         | an event, show or festival is being cancelled             |
+| Service outage          | an app or online service stopped working for many people  |
 
-The top meaning becomes the answer. The next three, which the model nearly chose, become the wrong
+When the announcement states bad news in plain words, the answer is the meaning among those stated
+(`topics.stated`) that the model rates highest; otherwise it is the model's top meaning. When "nothing
+bad is happening" scores above the answer, the announcement is skipped as good news. The three other meanings the model rated highest become the wrong
 options, so they are plausible by construction. A hash of the source URL and the quote places the
 answer at position 0, 1, 2 or 3, so the position varies between puzzles but stays the same when the
-same announcement is built again. A suggestion whose answer scored below 0.3 carries the warning
-"low classifier confidence".
+same announcement is built again. When the answer scores below 0.3 (`MIN_CONFIDENCE`), the answer is
+mostly wrong, so the announcement is skipped as "unclear meaning".
 
 ## 4. Reveal steps
 
 `build.py` builds up to five reveal steps. Each step is the quote plus one more neighbouring sentence
-than the step before, alternately the sentence after and the sentence before. When the sentence on
+than the step before, alternately the sentence after and the sentence before. For a news article the
+neighbours are the article's own sentences around the quoted words, since the company's quoted words
+alone are often only one or two sentences. Such a suggestion carries a warning, because the
+content guide asks for excerpts of the announcement itself. When the sentence on
 one side would make the step longer than 110 words, the step takes the sentence on the other side;
 when neither fits, the list ends. Fewer than three steps skips the announcement as too short.
 
@@ -152,8 +181,9 @@ changes. A reviewer has to check that they do not give the company away.
 ## 5. Explanation
 
 `explain.py` writes `meaningExplained` from a template per meaning. For layoffs, closed locations,
-price increases and data breaches it looks for numbers within eight sentences on either side of the quote, such
-as "approximately 1,200 employees" or "10% of our workforce", and uses them: "The company cut about
+price increases and data breaches it looks for numbers, such as "approximately 1,200 employees" or "10%
+of our workforce", first in the quote and only when the quote has none within eight sentences on
+either side of it, and uses them: "The company cut about
 1,200 jobs, roughly 10% of its staff." Without a number it uses the plain template, for example "The
 company cut jobs."
 
@@ -180,13 +210,15 @@ the employee count, its year and its source, so a reviewer can judge how current
 
 ## 7. Choose and save
 
-From one `suggest` run, the pipeline keeps the best results, at most `--max-new`: results without
-warnings first, then the most euphemistic, then the most confident. It skips results whose source or
+From one `suggest` run, the pipeline keeps the best results, at most `--max-new`: results with the
+fewest warnings first, then the highest euphemism score, then the most confident. It skips results whose source or
 quote is already in `puzzles.json` or in the suggestion list, so two feeds carrying the same
 statement give one suggestion. Two quotes of one company whose first eight words match
 (`STATEMENT_WORDS`) are one statement too, as when a news article quotes the company's memo with a
 word changed; the better-ranked one stays, which is the company's own copy, since news results carry
-a warning. Results beyond the limit are not recorded, so a later run can still offer them.
+a warning. Likewise one result per company and meaning stays, since several outlets report the same
+news ("same news as another result"). Results beyond the limit are not recorded, so a later run can
+still offer them.
 
 Before a suggestion is saved, and again before `add` writes a puzzle, `content.py` runs the checks of
 `scripts/content-rules.ts` that the pipeline could fail: four different options, an answer in range,
@@ -195,21 +227,30 @@ steps. The "Add puzzles" workflow then runs `npm run validate` and the content t
 
 ## The suggestion list
 
-Two files make up the suggestion list:
+Three files make up the suggestion list:
 
 - **`suggestions.json`**: the waiting suggestions. Each has an `id`, the complete `puzzle` (exactly
   the fields of `content/puzzles.json`, without `number`), the `company` entry, the classifier's
-  `meaning` (answer, confidence, top four scores), the `euphemisms` found, the `facts` and their
+  `meaning` (answer, confidence, top four scores), the `euphemisms` found, the meanings the text
+  `stated` plainly, the `facts` and their
   sources, `notes` (warnings) and the date it was `suggested`. `nextId` holds the next id; ids are
   never reused, so an id always names the same suggestion.
 - **`proposed.txt`**: the source URL of every announcement ever suggested, one per line. A URL enters
   this file when its suggestion is made and never leaves it, so a dropped suggestion never returns.
+- **`checked.json`**: the announcements `suggest` turned down after reading them with the classifier
+  or checking their quote, with the reason, so the next run skips them instead of reading them again.
+  Daily runs search overlapping days, so most of the announcements the classifier would read were
+  already read the day before. The quick checks of step 2 cost little and are not remembered. A reason a later run may change (a failed Wikidata lookup, facts missing from
+  `brands.toml`) is not recorded, and neither are results beyond `--max-new`. Entries older than 120
+  days are dropped. `VERSION` in `checked.py` marks the rules a file was written with: raise it with
+  any change that could accept an announcement turned down before, and the next run checks
+  everything again. `from-url` ignores the file.
 
 `add IDS` moves suggestions from `suggestions.json` to the end of `content/puzzles.json`, numbered
 after the last puzzle, with `verified: false` (or `true` with `--verified`), and adds their companies
 to `content/companies.json`. `drop IDS` only removes them from `suggestions.json`.
 
-On a computer, both files sit in `tools/puzzle-pipeline/` and git ignores them. The workflows keep
+On a computer, the files sit in `tools/puzzle-pipeline/` and git ignores them. The workflows keep
 them on the branch `puzzle-suggestions`: `state.sh get` copies them from that branch before a run,
 and `state.sh put` replaces the branch's single commit with the new files after it. `get` stops the
 run when the branch exists but cannot be read, so a network error never leads to an empty list being
@@ -219,8 +260,8 @@ never change the list at the same time.
 ## Known limits
 
 - **Few results.** Most company announcements are good news or product news, which the pipeline
-  skips. A 30-day search of about 60 brands found three suggestions in December 2026; more brands in `brands.toml`
-  give more.
+  skips. A 30-day search of about 140 brands in December 2026 found about 550 announcements, of
+  which a few dozen were bad news.
 - **Masking misses names.** spaCy's small English model misses some product names and tags some
   ordinary words as products. Reveal steps always need a human look.
 - **The classifier makes mistakes**, mostly between neighbouring meanings ("Layoffs" and "Closing
@@ -230,7 +271,9 @@ never change the list at the same time.
 - **Bing News returns about a dozen articles per search**, so each brand gets several topic
   searches (`news_queries`). Articles from outlets outside `news_domains`, and outlets that refuse
   automated requests (Reuters, AP, CNBC, Axios), are not read.
-- **News quotes are short.** A news article gives only the company's quoted sentences, which often
-  make fewer than three reveal steps; the company's own announcement usually works better.
+- **News quotes need checking.** A news article may quote a statement in part, and its reveal steps
+  are the reporter's sentences around the quote; both carry a warning.
+- **New ways of softening news.** A sentence scores only through `LEXICON` phrases. A euphemism made
+  of other words is missed; add its phrases to `LEXICON` when you find one.
 - **Only English.** The sentence splitter, the euphemism list and the classifier work on English
   text.

@@ -105,16 +105,17 @@ source. Ids may be separated by spaces or commas; each id may appear only once.
 
 ### Options for every command
 
-| Option               | Effect                                                                        |
-| -------------------- | ----------------------------------------------------------------------------- |
-| `--suggestions FILE` | The suggestion list (default `suggestions.json` in this folder).              |
-| `--proposed FILE`    | The list of source URLs suggested before (default `proposed.txt`).            |
-| `--report FILE`      | Also append the Markdown output to FILE (the workflows use the run summary).  |
-| `--model NAME`       | Another zero-shot model from Hugging Face.                                    |
-| `--brands FILE`      | Another brand list (default `brands.toml`).                                   |
-| `--repo-root DIR`    | The repository checkout to read and write (default: the one this tool is in). |
-| `--no-prettier`      | Leave the JSON unformatted after `add`; run `npm run format` later.           |
-| `-v`, `--verbose`    | Log every step.                                                               |
+| Option               | Effect                                                                           |
+| -------------------- | -------------------------------------------------------------------------------- |
+| `--suggestions FILE` | The suggestion list (default `suggestions.json` in this folder).                 |
+| `--proposed FILE`    | The list of source URLs suggested before (default `proposed.txt`).               |
+| `--checked FILE`     | Announcements earlier runs turned down (default `checked.json`; `suggest` only). |
+| `--report FILE`      | Also append the Markdown output to FILE (the workflows use the run summary).     |
+| `--model NAME`       | Another zero-shot model from Hugging Face.                                       |
+| `--brands FILE`      | Another brand list (default `brands.toml`).                                      |
+| `--repo-root DIR`    | The repository checkout to read and write (default: the one this tool is in).    |
+| `--no-prettier`      | Leave the JSON unformatted after `add`; run `npm run format` later.              |
+| `-v`, `--verbose`    | Log every step.                                                                  |
 
 ### Working on the workflows' list
 
@@ -142,19 +143,20 @@ The tests use a fake classifier, so they need no model download, and only fictio
 ("Example Corp A") and fictional sentences: never put a real company quote in a test. The CI job
 `pipeline tests` runs them on every pull request.
 
-| Test file           | Covers                                                                     |
-| ------------------- | -------------------------------------------------------------------------- |
-| `test_euphemism.py` | Sentence scoring, quote choice, trimming unmatched quotation marks.        |
-| `test_mask.py`      | `[COMPANY]` and `[PRODUCT]` masking.                                       |
-| `test_build.py`     | A whole puzzle from one announcement, and the skip reasons.                |
-| `test_classify.py`  | Answer and wrong options, answer position, good-news and tragedy filters.  |
-| `test_explain.py`   | Explanation templates and the numbers they pick up.                        |
-| `test_wikidata.py`  | Picking facts from Wikidata rows, employee bands, Wikipedia infoboxes.     |
-| `test_content.py`   | Company ids, puzzle numbering, the remembered source URLs, content checks. |
-| `test_cli.py`       | The `from-url` → `add` / `drop` cycle, the list commands, failing sources. |
-| `test_sources.py`   | News search and quote attribution, EDGAR filing lists and indexes, feeds.  |
-| `test_http.py`      | Contact header, concurrent fetching, skipping a failing site, pacing.      |
-| `test_config.py`    | `brands.toml` and reading `INDUSTRIES` from `src/shared/types.ts`.         |
+| Test file           | Covers                                                                                                                |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `test_euphemism.py` | Sentence scoring, quote choice, trimming unmatched quotation marks.                                                   |
+| `test_topics.py`    | Plain words for bad news: what a headline states, blunt sentences.                                                    |
+| `test_mask.py`      | `[COMPANY]` and `[PRODUCT]` masking.                                                                                  |
+| `test_build.py`     | A whole puzzle from one announcement, and the skip reasons.                                                           |
+| `test_classify.py`  | Answer and wrong options, answer position, good-news and tragedy filters.                                             |
+| `test_explain.py`   | Explanation templates and the numbers they pick up.                                                                   |
+| `test_wikidata.py`  | Picking facts from Wikidata rows, employee bands, Wikipedia infoboxes.                                                |
+| `test_content.py`   | Company ids, puzzle numbering, the remembered source URLs, content checks.                                            |
+| `test_cli.py`       | The `from-url` → `add` / `drop` cycle, the list commands, failing sources, announcements turned down in earlier runs. |
+| `test_sources.py`   | News search and quote attribution, EDGAR filing lists and indexes, feeds.                                             |
+| `test_http.py`      | Contact header, concurrent fetching, skipping a failing site, pacing.                                                 |
+| `test_config.py`    | `brands.toml` and reading `INDUSTRIES` from `src/shared/types.ts`.                                                    |
 
 ## Code map
 
@@ -167,15 +169,17 @@ The tests use a fake classifier, so they need no model download, and only fictio
 | `sources/edgar.py` | SEC EDGAR filing lists, filing indexes, exhibit and form download.                                |
 | `sources/rss.py`   | Newsroom feeds.                                                                                   |
 | `sources/news.py`  | Bing News search and quoted-text extraction.                                                      |
+| `topics.py`        | Plain words for bad news, per meaning: what a document states, which sentences are too blunt.     |
 | `euphemism.py`     | Sentence scoring and quote choice.                                                                |
 | `classify.py`      | Zero-shot classifier, meanings, tragedy filter.                                                   |
 | `mask.py`          | `[COMPANY]` / `[PRODUCT]` masking.                                                                |
 | `explain.py`       | `meaningExplained` templates.                                                                     |
 | `wikidata.py`      | Company facts from Wikidata and Wikipedia.                                                        |
 | `build.py`         | Turns one announcement into a puzzle (`Builder.build`) or a `Skip` with a reason.                 |
+| `checked.py`       | `checked.json`: announcements earlier runs turned down.                                           |
 | `content.py`       | Reads and writes `content/*.json`; the content checks; the remembered source URLs.                |
 | `suggestions.py`   | The suggestion list and its Markdown view.                                                        |
-| `state.sh`         | Copies the suggestion list to and from the `puzzle-suggestions` branch.                           |
+| `state.sh`         | Copies the suggestion list and `checked.json` to and from the `puzzle-suggestions` branch.        |
 
 The pipeline reads the game's own definitions instead of copying them: `INDUSTRIES` and
 `MEANING_OPTION_COUNT` come from `src/shared/types.ts` at start-up, and `documents.plain()` and
@@ -190,10 +194,17 @@ The pipeline reads the game's own definitions instead of copying them: `INDUSTRI
   and run.
 - **News outlets**: `news_domains` in `brands.toml`. Add only outlets whose articles open without a
   login and that answer automated requests.
-- **Euphemisms**: `LEXICON` (phrase → weight) and `BLUNT` in `puzzle_pipeline/euphemism.py`. A phrase
+- **Euphemisms**: `LEXICON` (phrase → weight) and `BLUNT` (plain words that belong to no meaning) in
+  `puzzle_pipeline/euphemism.py`. A phrase
   is a regular expression matched at the start of a word, so `streamlin` matches "streamline" and
   "streamlining". `MIN_SCORE` sets how euphemistic a quote must be, and `MIN_SCORE_IN_BAD_NEWS` the
-  lower bar for announcements that `BAD_NEWS_CONTEXT` marks as bad news.
+  lower bar for announcements that state bad news plainly (`topics.states_bad_news`).
+- **Plain words for bad news**: `PLAIN` in `puzzle_pipeline/topics.py`, one pattern per meaning. They
+  find what an announcement is about, and no quote may contain them. Keep `news_queries` in
+  `brands.toml` close to them, since the news searches look for the same news.
+- **Any change to what gets accepted** (`LEXICON`, `PLAIN`, the scores, `MEANINGS`, the model): raise
+  `VERSION` in `puzzle_pipeline/checked.py`, so the next run reads again the announcements earlier
+  runs turned down.
 - **Speed and politeness**: `SITE_DELAY`, `PER_SITE`, `TIMEOUT` and `MAX_HOST_FAILURES` in
   `puzzle_pipeline/http.py`.
 - **Meanings**: `MEANINGS` in `puzzle_pipeline/classify.py` maps the option players see to the
