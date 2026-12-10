@@ -28,7 +28,7 @@ announcement at a time, it builds the reveal steps (step 4) and only then runs t
 
 ## 1. Fetch
 
-The pipeline reads announcements of the brands listed in [`brands.toml`](../brands.toml): about 60
+The pipeline reads announcements of the brands listed in [`brands.toml`](../brands.toml): about 140
 companies teenagers know, each with a game industry, an optional US stock ticker, aliases, product
 names and newsroom feeds. `suggest --days N` reads announcements from today and the N days before.
 
@@ -219,7 +219,7 @@ never change the list at the same time.
 ## Known limits
 
 - **Few results.** Most company announcements are good news or product news, which the pipeline
-  skips. A 30-day search of about 60 brands finds a few suggestions; more brands in `brands.toml`
+  skips. A 30-day search of about 60 brands found three suggestions in December 2026; more brands in `brands.toml`
   give more.
 - **Masking misses names.** spaCy's small English model misses some product names and tags some
   ordinary words as products. Reveal steps always need a human look.

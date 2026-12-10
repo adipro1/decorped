@@ -26,7 +26,7 @@ the game: it keeps them in a **suggestion list**, and you choose which ones go i
    | Only these brands    | Leave empty for every brand in `brands.toml`, or type names separated by commas, e.g. `Nike, Spotify`.                                                                                                                                      |
 
 4. Click the green **Run workflow** button. After a few seconds a new run appears in the list; click
-   it. A run takes about 5–10 minutes, depending on how many days and brands it searches.
+   it. A run takes about 5–15 minutes, depending on how many days and brands it searches.
 5. When the run shows a green tick, scroll down its page to the **summary**. It lists every
    suggestion that is waiting, newest marked "(new)". Each suggestion shows:
    - its **id** and company, e.g. "4. Ford";
