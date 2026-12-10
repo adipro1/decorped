@@ -160,7 +160,9 @@ bad is happening" scores above the answer, the announcement is skipped as good n
 options, so they are plausible by construction. A hash of the source URL and the quote places the
 answer at position 0, 1, 2 or 3, so the position varies between puzzles but stays the same when the
 same announcement is built again. When the answer scores below 0.3 (`MIN_CONFIDENCE`), the answer is
-mostly wrong, so the announcement is skipped as "unclear meaning".
+mostly wrong, so the announcement is skipped as "unclear meaning". An SEC filing needs 0.6
+(`MIN_CONFIDENCE_IN_FILINGS`): a quarterly report often mentions a closure or a delay in passing, and
+the answer such a side remark gives is weak.
 
 ## 4. Reveal steps
 

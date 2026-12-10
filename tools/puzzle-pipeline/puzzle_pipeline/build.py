@@ -248,7 +248,8 @@ class Builder:
             meaning = classify.choose_meaning(self.classifier, read if stated else context, doc.url + quote, stated)
         except classify.NotBadNews as reason:
             raise Skip(str(reason)) from None
-        if meaning.confidence < classify.MIN_CONFIDENCE:
+        minimum = classify.MIN_CONFIDENCE_IN_FILINGS if doc.source == "edgar" else classify.MIN_CONFIDENCE
+        if meaning.confidence < minimum:
             raise Skip(f"unclear meaning: {meaning.label} at only {meaning.confidence:.2f}")
 
         nearby = " ".join(sentences[max(0, lo - 8) : hi + 9])

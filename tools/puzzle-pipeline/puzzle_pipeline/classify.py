@@ -58,6 +58,10 @@ FIGURATIVE = re.compile(
 )
 TRAGEDY_THRESHOLD = 0.6
 MIN_CONFIDENCE = 0.3  # below this the answer is mostly wrong, so the announcement is skipped
+# An SEC filing reports a quarter's results, so it often mentions a closure or a delay in passing, and
+# the answer it gets from such a side remark is weak. A real story in a filing (an 8-K about layoffs)
+# scores far higher.
+MIN_CONFIDENCE_IN_FILINGS = 0.6
 # Text and hypothesis pairs the model reads in one pass: every call compares a text with at least
 # four labels, and a batch spares the per-pass overhead of reading them one at a time.
 BATCH_SIZE = 16

@@ -37,7 +37,8 @@ was skipped.
   company and meaning as another one dated within 14 days, usually the same news reported by
   several outlets. Within one run the pipeline keeps the one with the fewest warnings.
 - **"unclear meaning"**: the classifier could not tell which meaning the announcement has. Most
-  such announcements are not about bad news at all.
+  such announcements are not about bad news at all. An SEC filing needs a more certain answer (0.6)
+  than other announcements (0.3).
 
 ## "Skipping EDGAR: the SEC requires a contact email"
 
