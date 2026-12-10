@@ -111,8 +111,9 @@ character stays exactly as in the source.
 `classify.py` uses a zero-shot classifier,
 [`MoritzLaurer/deberta-v3-large-zeroshot-v2.0`](https://huggingface.co/MoritzLaurer/deberta-v3-large-zeroshot-v2.0),
 which rates how well the text supports each statement of the form "This announcement means that …".
-It compares the text with all statements in one batch (`BATCH_SIZE`), which on a CPU costs little
-more than one.
+It compares the text with all statements in one batch (`BATCH_SIZE`), and computes with 32-bit
+numbers. The model file stores 16-bit ones, and a CPU without native 16-bit arithmetic, such as a
+GitHub runner's, computes with those about six times slower, with the same answers.
 
 The model reads plain facts well but cannot decode a euphemism: it rates "we continually assess our
 workforce to ensure priorities and resources are appropriately aligned" as unrelated to job cuts. So
@@ -216,9 +217,11 @@ quote is already in `puzzles.json` or in the suggestion list, so two feeds carry
 statement give one suggestion. Two quotes of one company whose first eight words match
 (`STATEMENT_WORDS`) are one statement too, as when a news article quotes the company's memo with a
 word changed; the better-ranked one stays, which is the company's own copy, since news results carry
-a warning. Likewise one result per company and meaning stays, since several outlets report the same
-news ("same news as another result"). Results beyond the limit are not recorded, so a later run can
-still offer them.
+a warning. Likewise one company's results with the same meaning within 14 days (`STORY_DAYS`) report
+one story, since several outlets report the same news. Both checks also compare each result with the
+suggestions waiting in the list and the puzzles in `puzzles.json`, so a later run does not suggest a
+story again from another outlet ("same news as suggestion 3"). Results beyond the limit are not
+recorded, so a later run can still offer them.
 
 Before a suggestion is saved, and again before `add` writes a puzzle, `content.py` runs the checks of
 `scripts/content-rules.ts` that the pipeline could fail: four different options, an answer in range,
@@ -241,10 +244,12 @@ Three files make up the suggestion list:
   or checking their quote, with the reason, so the next run skips them instead of reading them again.
   Daily runs search overlapping days, so most of the announcements the classifier would read were
   already read the day before. The quick checks of step 2 cost little and are not remembered. A reason a later run may change (a failed Wikidata lookup, facts missing from
-  `brands.toml`) is not recorded, and neither are results beyond `--max-new`. Entries older than 120
+  `brands.toml`) is not recorded, and neither are results beyond `--max-new`. A repeat of a
+  statement or story (step 7) is recorded. Entries older than 120
   days are dropped. `VERSION` in `checked.py` marks the rules a file was written with: raise it with
   any change that could accept an announcement turned down before, and the next run checks
-  everything again. `from-url` ignores the file.
+  everything again. `from-url` ignores the file and the repeat check of step 7, since a person
+  chose its page.
 
 `add IDS` moves suggestions from `suggestions.json` to the end of `content/puzzles.json`, numbered
 after the last puzzle, with `verified: false` (or `true` with `--verified`), and adds their companies

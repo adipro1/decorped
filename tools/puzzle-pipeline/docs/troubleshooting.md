@@ -20,19 +20,20 @@ was skipped.
 - **"not bad news"**: the classifier rated the text as good news or a routine update.
 - **"possible tragedy"**: the announcement mentions a death, an accident, violence or a disaster.
   This filter is deliberate.
-- **"already used or proposed"**: the announcement was suggested before. Suggestions you dropped
-  never come back.
+- **"already used or proposed"**: the announcement was suggested before. A suggestion you dropped
+  never comes back, though the same news from another outlet can, once no waiting suggestion or
+  puzzle covers it.
 - **"Wikidata has no employeesBand"** (or country, founded): the company's facts are missing on
   Wikidata and Wikipedia. Check the fact in a reliable source and add it to the brand in
   `brands.toml` (`employeesBand = 3`, `country = "US"`, `founded = 2004`).
 - **"the Wikidata lookup failed"**: Wikidata did not answer in time. The facts may well exist; the
   next run asks again. A run never records this reason, so nothing is lost.
-- **"same statement as another result"**: two sources carry the same statement, for example the
-  company's newsroom and a news article quoting it with a word changed. The pipeline keeps the
-  company's own copy.
-- **"same news as another result"**: another result of this run has the same company and meaning,
-  usually the same news reported by several outlets. The pipeline keeps the one with the fewest
-  warnings.
+- **"same statement as another result"** (or as suggestion N, or puzzle N): two sources carry the
+  same statement, for example the company's newsroom and a news article quoting it with a word
+  changed. Within one run the pipeline keeps the company's own copy.
+- **"same news as another result"** (or as suggestion N, or puzzle N): the result has the same
+  company and meaning as another one dated within 14 days, usually the same news reported by
+  several outlets. Within one run the pipeline keeps the one with the fewest warnings.
 - **"unclear meaning"**: the classifier could not tell which meaning the announcement has. Most
   such announcements are not about bad news at all.
 

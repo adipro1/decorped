@@ -7,6 +7,7 @@ import sys
 import time
 from datetime import date, timedelta
 from pathlib import Path
+from typing import Iterable, NamedTuple
 
 import requests
 
@@ -23,6 +24,7 @@ log = logging.getLogger("puzzle_pipeline")
 SOURCES = ("edgar", "rss", "news")
 DEFAULT_PROPOSED_FILE = PIPELINE_DIR / "proposed.txt"
 STATEMENT_WORDS = 8  # quotes of one company starting with the same words are one statement
+STORY_DAYS = 14  # one company's results with the same meaning this close together report one story
 
 
 def ids(text: str) -> list[int]:
@@ -131,11 +133,17 @@ def url_document(args, config) -> Document:
 
 
 def build_all(
-    builder: Builder, documents: list[Document], max_new: int, checked: Checked | None = None
+    builder: Builder,
+    documents: list[Document],
+    max_new: int,
+    checked: Checked | None = None,
+    waiting: Iterable[dict] = (),
+    skip_repeats: bool = True,
 ) -> tuple[list[Built], list[str]]:
     """Builds every document that passes the cheap checks and keeps the `max_new` best, the most
-    euphemistic first. With `checked`, documents an earlier run turned down are skipped, and the ones
-    this run turns down for good (`Skip.final`) are added to it."""
+    euphemistic first, and with `skip_repeats` none that repeats a statement or story of the
+    `waiting` suggestions, of puzzles.json or of a better result. With `checked`, documents an earlier run turned down are skipped, and the ones this
+    run turns down for good (`Skip.final`, repeats) are added to it."""
     built: list[Built] = []
     skipped: list[str] = []
 
@@ -190,30 +198,70 @@ def build_all(
         built.append(result)
     log.info("Built %d of %d candidates in %.0fs", len(built), len(candidates), time.monotonic() - began)
     built.sort(key=lambda b: (len(b.notes), -b.score, -b.meaning.confidence))
-    # Keep the best `max_new`, skipping repeats: two feeds can carry the same statement, a news article
-    # can quote a statement with a word changed, and several outlets report the same news. One result
-    # per company and meaning stays; results with fewer warnings sort first, so the company's own
-    # copy wins over a news article. Only kept results are reserved, so the rest can be suggested by a
-    # later run.
+    # Keep the best `max_new`, skipping repeats of a waiting suggestion, a puzzle or a better result:
+    # two feeds can carry the same statement, a news article can quote a statement with a word
+    # changed, and several outlets report the same news. Results with fewer warnings sort first, so
+    # the company's own copy wins over a news article. Only kept results are reserved, so the rest can
+    # be suggested by a later run.
+    taken = [*(taken_suggestion(s) for s in waiting), *(taken_puzzle(p) for p in builder.content.puzzles)]
     kept: list[Built] = []
-    statements: set[tuple[str, str]] = set()
-    stories: set[tuple[str, str]] = set()
     for b in built:
         if len(kept) == max_new:
             break
         if builder.content.has_source(b.puzzle["sourceUrl"]) or builder.content.has_quote(b.puzzle["quote"]):
             continue
-        statement = (b.company["id"], statement_key(b.puzzle["quote"]))
-        story = (b.company["id"], b.meaning.label)
-        if statement in statements or story in stories:
-            reason = "same statement" if statement in statements else "same news"
-            skipped.append(f"{b.company['name']}: {b.puzzle['sourceUrl']} ({reason} as another result)")
+        result = Taken(b.company["id"], statement_key(b.puzzle["quote"]), b.meaning.label, b.puzzle["date"], "")
+        if skip_repeats and (reason := repeats(result, taken)):
+            skipped.append(f"{b.company['name']}: {b.puzzle['sourceUrl']} ({reason})")
+            if checked is not None:
+                checked.add(b.puzzle["sourceUrl"], b.puzzle["date"], reason)
             continue
-        statements.add(statement)
-        stories.add(story)
+        taken.append(Taken(*result[:4], "another result"))
         builder.content.reserve(b.puzzle["sourceUrl"], b.puzzle["quote"])
         kept.append(b)
     return kept, skipped
+
+
+class Taken(NamedTuple):
+    """A statement already suggested, in the game, or kept from this run: its company, `statement_key`,
+    meaning and date, and how a skip reason names it."""
+
+    company: str
+    statement: str
+    label: str
+    day: str  # YYYY-MM-DD
+    name: str
+
+
+def taken_suggestion(s: dict) -> Taken:
+    p = s["puzzle"]
+    label = s["meaning"]["label"]
+    return Taken(s["company"]["id"], statement_key(p["quote"]), label, p.get("date", ""), f"suggestion {s['id']}")
+
+
+def taken_puzzle(p: dict) -> Taken:
+    label = p["meaningOptions"][p["correctMeaning"]]
+    return Taken(p["companyId"], statement_key(p["quote"]), label, p.get("date", ""), f"puzzle {p.get('number')}")
+
+
+def repeats(result: Taken, taken: list[Taken]) -> str | None:
+    """Why `result` repeats one of `taken`, or None: the same statement of the same company, or the
+    same company and meaning within STORY_DAYS (one story reported twice)."""
+    for t in taken:
+        if t.company != result.company:
+            continue
+        if t.statement == result.statement:
+            return f"same statement as {t.name}"
+        if t.label == result.label and days_apart(t.day, result.day) <= STORY_DAYS:
+            return f"same news as {t.name}"
+    return None
+
+
+def days_apart(a: str, b: str) -> int:
+    try:
+        return abs((date.fromisoformat(a) - date.fromisoformat(b)).days)
+    except ValueError:  # a date missing or malformed: never the same story
+        return STORY_DAYS + 1
 
 
 def statement_key(quote: str) -> str:
@@ -260,7 +308,10 @@ def main(argv: list[str] | None = None) -> int:
         else:
             documents, max_new = [url_document(args, config)], 1
         builder = Builder(content, classifier)
-        chosen, skipped = build_all(builder, documents, max_new, checked)
+        # from-url builds the page a person chose, even when it repeats a story the list already has.
+        chosen, skipped = build_all(
+            builder, documents, max_new, checked, suggestions.items, skip_repeats=args.command == "suggest"
+        )
         new = [suggestions.add(b, date.today()) for b in chosen]
         heading = f"{len(new)} new, {len(suggestions.items)} suggestion(s) waiting"
         new_ids = frozenset(s["id"] for s in new)
