@@ -32,3 +32,37 @@ export function guessCompany(state: GameState, puzzle: Puzzle, companyId: string
 export function missCount(state: GameState, puzzle: Puzzle): number {
   return state.companyGuesses.filter((id) => id !== puzzle.companyId).length;
 }
+
+/**
+ * A saved game, or a new one when the save no longer fits the content (a puzzle or company
+ * was removed since it was saved, or the save is damaged). Never throws.
+ */
+export function restoreGame(
+  saved: unknown,
+  puzzleNumber: number,
+  puzzle: Puzzle,
+  companyIds: readonly string[],
+): GameState {
+  const fresh = newGame(puzzleNumber);
+  if (typeof saved !== 'object' || saved === null) return fresh;
+  const s = saved as Partial<GameState>;
+  const phases: unknown[] = ['meaning', 'company', 'done'];
+  const meaningOk =
+    s.meaningGuess === null ||
+    (Number.isInteger(s.meaningGuess) &&
+      (s.meaningGuess as number) >= 0 &&
+      (s.meaningGuess as number) < puzzle.meaningOptions.length);
+  const guessesOk =
+    Array.isArray(s.companyGuesses) &&
+    s.companyGuesses.length <= MAX_COMPANY_GUESSES &&
+    s.companyGuesses.every((id) => typeof id === 'string' && companyIds.includes(id));
+  if (s.puzzleNumber !== puzzleNumber || !phases.includes(s.phase) || !meaningOk || !guessesOk) {
+    return fresh;
+  }
+  return {
+    puzzleNumber,
+    phase: s.phase as GameState['phase'],
+    meaningGuess: s.meaningGuess ?? null,
+    companyGuesses: [...(s.companyGuesses as string[])],
+  };
+}

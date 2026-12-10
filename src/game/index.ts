@@ -3,7 +3,7 @@ export { puzzleNumberFor } from './puzzleNumber';
 export { puzzleFor, puzzleFromList } from './puzzles';
 export { compareCompanies } from './compare';
 export { searchCompanies, searchCompanyList, normalize } from './search';
-export { newGame, answerMeaning, guessCompany, missCount } from './state';
+export { newGame, answerMeaning, guessCompany, missCount, restoreGame } from './state';
 export { visibleRevealSteps } from './reveal';
 export { resultFor } from './score';
 export { PUZZLES, COMPANIES, ADMIN_TOOLS, IS_DEMO_CONTENT, companyById } from './content';

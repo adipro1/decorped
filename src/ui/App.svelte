@@ -3,17 +3,18 @@
   import type { Company, GameState } from '../shared/types';
   import {
     ADMIN_TOOLS,
+    COMPANIES,
     IS_DEMO_CONTENT,
     PUZZLES,
     answerMeaning,
     anyPuzzleFromQuery,
     companyById,
     guessCompany,
-    newGame,
     practiceFromQuery,
     puzzleFor,
     puzzleNumberFor,
     randomPuzzleNumber,
+    restoreGame,
     resultFor,
     skipMeaningRound,
   } from '../game';
@@ -60,7 +61,8 @@
   const answer = $derived(companyById(puzzle.companyId));
 
   // $state.raw: the engine returns a new state object on every move, so no deep reactivity is needed.
-  let game: GameState = $state.raw(loadGame(store, start, modeFor(start)) ?? newGame(start));
+  const COMPANY_IDS = COMPANIES.map((c) => c.id);
+  let game: GameState = $state.raw(restore(start));
   // Keeps the previous screen up for a moment so the player sees the result of their last move.
   let held: GameState['phase'] | null = $state(null);
   let dialog: 'help' | 'stats' | 'archive' | 'admin' | null = $state(null);
@@ -131,12 +133,17 @@
     document.documentElement.classList.toggle('celebrate', celebrating);
   });
 
+  /** The saved game for a puzzle, or a new one if the save no longer fits the content. */
+  function restore(n: number): GameState {
+    return restoreGame(loadGame(store, n, modeFor(n)), n, puzzleFor(n), COMPANY_IDS);
+  }
+
   /** Switches to a puzzle: today's (daily) or a past one (practice), and keeps the address in step. */
   function play(n: number, fresh = false): void {
     if (fresh) forgetGame(store, n);
     held = null;
     number = n;
-    game = loadGame(store, n, modeFor(n)) ?? newGame(n);
+    game = restore(n);
     history.replaceState(null, '', n === today ? location.pathname : `?puzzle=${n}`);
     scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   }
