@@ -1,0 +1,129 @@
+{
+  "nextId": 23,
+  "suggestions": [
+    {
+      "id": 4,
+      "puzzle": {
+        "quote": "We are making organizational changes to further deliver on our AI-forward strategy, which includes hiring AI-proficient talent As a result, we've made the difficult decision to say goodbye to some of our team members.",
+        "revealSteps": [
+          "We are making organizational changes to further deliver on our AI-forward strategy, which includes hiring AI-proficient talent As a result, we've made the difficult decision to say goodbye to some of our team members. We are grateful for their service and supporting them with separation packages and benefits",
+          "We are sharpening our supply chain footprint, accelerating the use of advanced technology and automation, and investing in the skills our teams need for the future We are making organizational changes to further deliver on our AI-forward strategy, which includes hiring AI-proficient talent As a result, we've made the difficult decision to say goodbye to some of our team members. We are grateful for their service and supporting them with separation packages and benefits",
+          "He described the effort as entering its We are sharpening our supply chain footprint, accelerating the use of advanced technology and automation, and investing in the skills our teams need for the future We are making organizational changes to further deliver on our AI-forward strategy, which includes hiring AI-proficient talent As a result, we've made the difficult decision to say goodbye to some of our team members. We are grateful for their service and supporting them with separation packages and benefits",
+          "turnaround plan, which focuses on improving culture, product, marketing, marketplace strategy, and in-person retail. He described the effort as entering its We are sharpening our supply chain footprint, accelerating the use of advanced technology and automation, and investing in the skills our teams need for the future We are making organizational changes to further deliver on our AI-forward strategy, which includes hiring AI-proficient talent As a result, we've made the difficult decision to say goodbye to some of our team members. We are grateful for their service and supporting them with separation packages and benefits",
+          "As a result, approximately 100 part-time positions in our GEC have been impacted turnaround plan, which focuses on improving culture, product, marketing, marketplace strategy, and in-person retail. He described the effort as entering its We are sharpening our supply chain footprint, accelerating the use of advanced technology and automation, and investing in the skills our teams need for the future We are making organizational changes to further deliver on our AI-forward strategy, which includes hiring AI-proficient talent As a result, we've made the difficult decision to say goodbye to some of our team members. We are grateful for their service and supporting them with separation packages and benefits"
+        ],
+        "meaningOptions": [
+          "Closing locations",
+          "CEO leaving",
+          "Service shutting down",
+          "Layoffs"
+        ],
+        "correctMeaning": 3,
+        "meaningExplained": "The company cut jobs.",
+        "companyId": "meta",
+        "date": "2026-12-09",
+        "sourceUrl": "https://www.businessinsider.com/recent-company-layoffs-laying-off-workers-2026",
+        "sourceTitle": "Companies laying off staff this year include Spotify, Meta, and Amazon — see the list",
+        "verified": false
+      },
+      "company": {
+        "id": "meta",
+        "name": "Meta",
+        "aliases": [
+          "Facebook"
+        ],
+        "industry": "social-media",
+        "country": "US",
+        "founded": 2004,
+        "employeesBand": 4
+      },
+      "meaning": {
+        "label": "Layoffs",
+        "confidence": 0.443,
+        "scores": {
+          "Layoffs": 0.443,
+          "Closing locations": 0.201,
+          "CEO leaving": 0.109,
+          "Service shutting down": 0.051
+        }
+      },
+      "euphemisms": [
+        "organizational changes",
+        "difficult decision",
+        "say goodbye",
+        "team members"
+      ],
+      "facts": {
+        "wikidata": "https://www.wikidata.org/wiki/Q380",
+        "employees": 58604,
+        "employeesYear": 2020,
+        "employeesSource": "Wikidata"
+      },
+      "notes": [
+        "from a news article: check the quote is the company's words"
+      ],
+      "suggested": "2026-12-10"
+    },
+    {
+      "id": 5,
+      "puzzle": {
+        "quote": "We're also changing how we operate — delivering breakthrough products, building deeper local connections and moving faster to capture demand.",
+        "revealSteps": [
+          "We're also changing how we operate — delivering breakthrough products, building deeper local connections and moving faster to capture demand. Together, these actions are designed to return [COMPANY] to sustainable, profitable growth.\"",
+          "Mr. Hill continued, \"We're concentrating our resources where we have the greatest potential to win. We're also changing how we operate — delivering breakthrough products, building deeper local connections and moving faster to capture demand. Together, these actions are designed to return [COMPANY] to sustainable, profitable growth.\"",
+          "Mr. Hill continued, \"We're concentrating our resources where we have the greatest potential to win. We're also changing how we operate — delivering breakthrough products, building deeper local connections and moving faster to capture demand. Together, these actions are designed to return [COMPANY] to sustainable, profitable growth.\" Full Stride Ahead:",
+          "Full Stride Ahead builds on that progress — bringing greater focus, speed and discipline to how we serve athletes and compete around the world.\" Mr. Hill continued, \"We're concentrating our resources where we have the greatest potential to win. We're also changing how we operate — delivering breakthrough products, building deeper local connections and moving faster to capture demand. Together, these actions are designed to return [COMPANY] to sustainable, profitable growth.\" Full Stride Ahead:",
+          "Full Stride Ahead builds on that progress — bringing greater focus, speed and discipline to how we serve athletes and compete around the world.\" Mr. Hill continued, \"We're concentrating our resources where we have the greatest potential to win. We're also changing how we operate — delivering breakthrough products, building deeper local connections and moving faster to capture demand. Together, these actions are designed to return [COMPANY] to sustainable, profitable growth.\" Full Stride Ahead: Getting Closer to Athletes and Driving Sustainable, Profitable Growth"
+        ],
+        "meaningOptions": [
+          "Closing locations",
+          "Layoffs",
+          "Smaller for same price",
+          "Profits falling"
+        ],
+        "correctMeaning": 3,
+        "meaningExplained": "The company made less money than it hoped.",
+        "companyId": "nike",
+        "date": "2026-11-17",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/320187/000032018726000207/q2fy27exhibit991investorday.htm",
+        "sourceTitle": "Nike press release, SEC Form 8-K exhibit (2026-11-17)",
+        "verified": false
+      },
+      "company": {
+        "id": "nike",
+        "name": "Nike",
+        "aliases": [],
+        "industry": "fashion",
+        "country": "US",
+        "founded": 1964,
+        "employeesBand": 4
+      },
+      "meaning": {
+        "label": "Profits falling",
+        "confidence": 0.72,
+        "scores": {
+          "Profits falling": 0.72,
+          "Closing locations": 0.044,
+          "Layoffs": 0.036,
+          "Smaller for same price": 0.034
+        }
+      },
+      "euphemisms": [
+        "changing how we operate",
+        "moving faster"
+      ],
+      "stated": [
+        "Layoffs",
+        "Profits falling"
+      ],
+      "facts": {
+        "wikidata": "https://www.wikidata.org/wiki/Q483915",
+        "employees": 76700,
+        "employeesYear": 2019,
+        "employeesSource": "Wikidata"
+      },
+      "notes": [],
+      "suggested": "2026-12-10"
+    }
+  ]
+}
