@@ -10,6 +10,7 @@ from puzzle_pipeline.config import Brand
 from puzzle_pipeline.content import Content, problems, slug
 from puzzle_pipeline.documents import Document, mentions, nlp, plain, split_sentences
 from puzzle_pipeline.euphemism import (
+    BOILERPLATE,
     MIN_SCORE,
     MIN_SCORE_IN_BAD_NEWS,
     Pick,
@@ -72,9 +73,21 @@ def full_text(doc: Document) -> str:
     return " ".join([doc.title, *doc.paragraphs, *doc.context])
 
 
+# An SEC filing reports results every quarter, so its figures and the accounting notes around them
+# always contain words such as "decline" and "loss". In a filing only a topic other than falling
+# profits (layoffs, closures, something cancelled), stated outside that standard wording, counts as
+# stated bad news.
+FINANCIAL = ("Profits falling",)
+
+
+def plain_rules(doc: Document) -> dict:
+    """The `ignore` and `skip` arguments of topics.plain_sentences for `doc`."""
+    return {"ignore": FINANCIAL, "skip": BOILERPLATE} if doc.source == "edgar" else {}
+
+
 def needed(doc: Document) -> float:
     """The score the quote needs (see euphemism.MIN_SCORE_IN_BAD_NEWS)."""
-    bad_news = topics.states_bad_news(doc.title, [*doc.paragraphs, *doc.context])
+    bad_news = topics.states_bad_news(doc.title, [*doc.paragraphs, *doc.context], **plain_rules(doc))
     return MIN_SCORE_IN_BAD_NEWS if bad_news else MIN_SCORE
 
 
@@ -223,9 +236,10 @@ class Builder:
         # the answer is one of the meanings they state.
         context = " ".join(sentences[max(0, lo - CONTEXT) : hi + CONTEXT + 1])
         stated: list[str] = []
-        if topics.states_bad_news(doc.title, [*doc.paragraphs, *doc.context]):
-            plain_facts = " ".join(topics.plain_sentences([doc.title, *doc.paragraphs, *doc.context]))
-            stated = topics.stated(f"{doc.title} {plain_facts}")
+        rules = plain_rules(doc)
+        if topics.states_bad_news(doc.title, [*doc.paragraphs, *doc.context], **rules):
+            plain_facts = " ".join(topics.plain_sentences([doc.title, *doc.paragraphs, *doc.context], **rules))
+            stated = topics.stated(f"{doc.title} {plain_facts}", rules.get("ignore", ()))
         read = f"{doc.title}. {plain_facts}" if stated else f"{doc.title}. {context}"
         shown = " ".join([doc.title, *doc.paragraphs, *(sentences[i] for i in range(*widest(windows)))])
         if reason := classify.tragedy(self.classifier, read, shown):

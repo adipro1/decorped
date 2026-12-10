@@ -12,7 +12,7 @@ DEFAULT_CHECKED_FILE = PIPELINE_DIR / "checked.json"
 # Raise VERSION with any change that could turn a past "no" into a "yes": quote choice, topics,
 # meanings, the model. A file written under another version is ignored, so every announcement is
 # checked again once.
-VERSION = 1
+VERSION = 2
 KEEP_DAYS = 120  # longer than any search window; older announcements are never fetched again
 
 

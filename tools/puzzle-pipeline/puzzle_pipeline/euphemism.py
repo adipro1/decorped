@@ -164,7 +164,12 @@ BOILERPLATE = re.compile(
     # accounting footnotes of earnings releases: a list of charges is not an announcement
     r"stock-based compensation|impairment|depreciation|amortization|per share|EBITDA|basis points|"
     r"discontinued operations|net income|operating income|consolidated|"
-    r"expenses related to|pre-tax charges?|(?:restructuring|severance)[- ]related (?:charges|costs|expenses)",
+    r"expenses related to|pre-tax charges?|(?:restructuring|severance)[- ]related (?:charges|costs|expenses)|"
+    # the standard wording around earnings figures: risk-factor bullets and the definitions of
+    # adjusted measures, which every company's release repeats
+    r"[•●▪◦]|\bexcluding\b|non-recurring|management believes|our ability to|"
+    r"(?:useful|helpful|meaningful) (?:to|for) (?:investors|evaluat\w*|understand\w*)|"
+    r"organic (?:revenue|sales|growth)|adjusted (?:\w+ )?(?:income|margin|earnings|results|revenue)",
     re.I,
 )
 # Each match runs on to the end of its word, so reports show "streamline", not the stem "streamlin".

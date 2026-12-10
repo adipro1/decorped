@@ -19,7 +19,9 @@ was skipped.
   `Source …: N documents`, and the warnings near them.
 - **"not bad news"**: the classifier rated the text as good news or a routine update.
 - **"possible tragedy"**: the announcement mentions a death, an accident, violence or a disaster.
-  This filter is deliberate.
+  This filter is deliberate. A business or software phrase that uses such a word figuratively ("a
+  bidding war", "the app crashed") does not count; when another one causes a wrong skip, add it to
+  `FIGURATIVE` in `classify.py`.
 - **"already used or proposed"**: the announcement was suggested before. A suggestion you dropped
   never comes back, though the same news from another outlet can, once no waiting suggestion or
   puzzle covers it.
