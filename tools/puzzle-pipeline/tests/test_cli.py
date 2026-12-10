@@ -222,3 +222,79 @@ def test_a_dry_run_saves_no_checked_announcements(run, tmp_path, document, monke
 
 def read_checked(tmp_path) -> str:
     return (tmp_path / "checked.json").read_text()
+
+
+def waiting_suggestion(quote: str, label: str, day: str) -> dict:
+    return {
+        "id": 3,
+        "puzzle": {"quote": quote, "date": day, "sourceUrl": "https://example.com/news/earlier"},
+        "company": {"id": "example-corp-a"},
+        "meaning": {"label": label},
+    }
+
+
+def test_a_repeat_of_a_waiting_suggestion_is_skipped_and_remembered(repo, document, tmp_path):
+    from puzzle_pipeline.build import Builder
+    from puzzle_pipeline.checked import Checked
+    from puzzle_pipeline.content import Content
+
+    checked = Checked(tmp_path / "checked.json")
+    builder = Builder(Content(repo), FakeClassifier(), use_wikidata=False)
+    same_story = waiting_suggestion("We are changing how we work.", "Layoffs", "2026-01-10")
+    kept, skipped = cli.build_all(builder, [document], max_new=5, checked=checked, waiting=[same_story])
+    assert kept == [] and "same news as suggestion 3" in skipped[0]
+    assert checked.reason(document.url) == "same news as suggestion 3"
+
+
+def test_the_same_meaning_weeks_apart_is_a_new_story(repo, document):
+    from puzzle_pipeline.build import Builder
+    from puzzle_pipeline.content import Content
+
+    builder = Builder(Content(repo), FakeClassifier(), use_wikidata=False)
+    old_story = waiting_suggestion("We are changing how we work.", "Layoffs", "2025-10-01")
+    kept, _ = cli.build_all(builder, [document], max_new=5, waiting=[old_story])
+    assert len(kept) == 1
+
+
+def test_a_reworded_waiting_statement_is_skipped(repo, document):
+    from puzzle_pipeline.build import Builder
+    from puzzle_pipeline.content import Content
+
+    builder = Builder(Content(repo), FakeClassifier(), use_wikidata=False)
+    quote = builder.build(document).puzzle["quote"]
+    document.sentences = []
+    reworded = waiting_suggestion(quote.replace("core priorities", "main goals"), "Product cancelled", "2025-10-01")
+    kept, skipped = cli.build_all(builder, [document], max_new=5, waiting=[reworded])
+    assert kept == [] and "same statement as suggestion 3" in skipped[0]
+
+
+def test_a_repeat_of_a_puzzle_is_skipped_but_another_meaning_is_kept(repo, document):
+    from puzzle_pipeline.build import Builder
+    from puzzle_pipeline.content import Content
+
+    content = Content(repo)
+    content.puzzles.append(
+        {
+            "number": 1,
+            "quote": "We are changing how we work.",
+            "meaningOptions": ["Layoffs", "Price increase", "Data breach", "CEO leaving"],
+            "correctMeaning": 0,
+            "companyId": "example-corp-a",
+            "date": "2026-01-12",
+        }
+    )
+    kept, skipped = cli.build_all(Builder(content, FakeClassifier(), use_wikidata=False), [document], max_new=5)
+    assert kept == [] and "same news as puzzle 1" in skipped[0]
+    content.puzzles[0]["correctMeaning"] = 1  # "Price increase": another story of the same company
+    document.sentences = []
+    kept, _ = cli.build_all(Builder(content, FakeClassifier(), use_wikidata=False), [document], max_new=5)
+    assert len(kept) == 1
+
+
+def test_from_url_builds_a_page_even_when_it_repeats_a_waiting_story(run, tmp_path, document):
+    run("from-url", document.url, "--brand", "Example Corp A")
+    other = "https://example.com/news/other-outlet"
+    document.url, document.sentences = other, []
+    document.paragraphs = [p.replace("realign our teams", "realign our groups") for p in document.paragraphs]
+    run("from-url", other, "--brand", "Example Corp A")
+    assert len(read(tmp_path / "suggestions.json")["suggestions"]) == 2

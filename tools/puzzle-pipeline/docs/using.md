@@ -69,7 +69,7 @@ the ones you never want to see again, too.
    | Field                           | What to enter                                                                                                                                                                                                             |
    | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
    | Suggestion ids to add, in order | The ids you chose, separated by spaces or commas: `7 3 9`. They are added in this order.                                                                                                                                  |
-   | Suggestion ids to discard       | Ids you do not want. They leave the list and are never suggested again. Leave empty to keep everything else waiting.                                                                                                      |
+   | Suggestion ids to discard       | Ids you do not want. They leave the list, and the same announcements are never suggested again. Leave empty to keep everything else waiting.                                                                              |
    | I checked the added puzzles …   | Tick this only if you already compared each quote with its source using the checklist in the [content guide](../../../content/CONTENT_GUIDE.md#checklist-before-setting-verified-true). It marks the puzzles as verified. |
 
 3. Click **Run workflow**. The run takes about two minutes. It appends the chosen puzzles to the end

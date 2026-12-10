@@ -46,8 +46,8 @@ TRAGEDY_WORDS = re.compile(
 )
 TRAGEDY_THRESHOLD = 0.6
 MIN_CONFIDENCE = 0.3  # below this the answer is mostly wrong, so the announcement is skipped
-# Text and hypothesis pairs the model reads in one pass. A batch costs little more than one pair on a
-# CPU, and every call compares a text with at least four labels.
+# Text and hypothesis pairs the model reads in one pass: every call compares a text with at least
+# four labels, and a batch spares the per-pass overhead of reading them one at a time.
 BATCH_SIZE = 16
 
 
@@ -67,11 +67,15 @@ class ZeroShotClassifier:
     def _load(self):
         with self._lock:
             if self._pipe is None:
+                import torch
                 from transformers import pipeline
                 from transformers.utils import logging as hf_logging
 
                 hf_logging.disable_progress_bar()
-                self._pipe = pipeline("zero-shot-classification", model=self.model, device=-1)
+                # 32-bit floats, not the 16-bit ones the model file stores (which transformers would
+                # keep): a CPU without native 16-bit arithmetic, like GitHub's runners, computes in
+                # 16 bits about six times slower, with the same answers.
+                self._pipe = pipeline("zero-shot-classification", model=self.model, device=-1, dtype=torch.float32)
         return self._pipe
 
     def preload(self) -> None:
