@@ -32,8 +32,8 @@ class Brand:
 
 @dataclass(frozen=True)
 class Settings:
-    edgar_phrases: tuple[str, ...] = ()
     news_domains: tuple[str, ...] = ()
+    news_queries: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -89,7 +89,7 @@ def load_config(brands_file: Path = DEFAULT_BRANDS_FILE, repo_root: Path = DEFAU
         brands.append(brand)
     s = data.get("settings", {})
     settings = Settings(
-        edgar_phrases=tuple(s.get("edgar_phrases", ())),
         news_domains=tuple(s.get("news_domains", ())),
+        news_queries=tuple(s.get("news_queries", ())),
     )
     return Config(brands=tuple(brands), settings=settings)

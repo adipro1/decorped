@@ -11,6 +11,7 @@ from puzzle_pipeline.config import Brand
 log = logging.getLogger(__name__)
 
 SPARQL_URL = "https://query.wikidata.org/sparql"
+SPARQL_TIMEOUT = (10, 60)
 WIKIPEDIA_API = "https://en.wikipedia.org/w/api.php"
 SEARCH_URL = "https://www.wikidata.org/w/api.php"
 COMPANY_WORDS = re.compile(
@@ -45,7 +46,8 @@ def employees_band(employees: int) -> int:
 
 
 def sparql(query: str) -> list[dict]:
-    data = http.get(SPARQL_URL, params={"query": query, "format": "json"}).json()
+    # The query service often needs more than the default 20 seconds to answer.
+    data = http.get(SPARQL_URL, params={"query": query, "format": "json"}, timeout=SPARQL_TIMEOUT).json()
     return [{k: v["value"] for k, v in row.items()} for row in data["results"]["bindings"]]
 
 

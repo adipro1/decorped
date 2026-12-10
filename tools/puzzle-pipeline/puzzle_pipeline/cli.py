@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import logging
 import sys
+import time
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -13,13 +14,14 @@ from puzzle_pipeline import classify, http
 from puzzle_pipeline.build import Builder, Built, Skip
 from puzzle_pipeline.config import DEFAULT_BRANDS_FILE, DEFAULT_REPO_ROOT, PIPELINE_DIR, load_config
 from puzzle_pipeline.content import Content, problems
-from puzzle_pipeline.documents import Document, clean, html_to_paragraphs
+from puzzle_pipeline.documents import Document, clean, html_to_paragraphs, plain
 from puzzle_pipeline.sources import edgar, news, rss
 from puzzle_pipeline.suggestions import DEFAULT_SUGGESTIONS_FILE, Suggestions, markdown
 
 log = logging.getLogger("puzzle_pipeline")
 SOURCES = ("edgar", "rss", "news")
 DEFAULT_PROPOSED_FILE = PIPELINE_DIR / "proposed.txt"
+STATEMENT_WORDS = 8  # quotes of one company starting with the same words are one statement
 
 
 def ids(text: str) -> list[int]:
@@ -71,28 +73,41 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
 
 
 def fetch_documents(args, config) -> list[Document]:
+    """Every announcement of the chosen sources. The sources run at the same time; a URL found twice
+    (two feeds of one brand) is read once."""
     brands = [config.brand(b) for b in args.brand] if args.brand else list(config.brands)
     end = date.today()
     start = end - timedelta(days=args.days)
     wanted = {s.strip() for s in args.sources.split(",") if s.strip()}
     if unknown := wanted - set(SOURCES):
         raise SystemExit(f"Unknown sources: {', '.join(sorted(unknown))}")
+    settings = config.settings
     fetchers = {
-        "edgar": lambda: edgar.fetch(brands, list(config.settings.edgar_phrases), start, end),
+        "edgar": lambda: edgar.fetch(brands, start, end),
         "rss": lambda: rss.fetch(brands, start, end),
-        "news": lambda: news.fetch(brands, config.settings.news_domains, start, end),
+        "news": lambda: news.fetch(brands, settings.news_domains, settings.news_queries, start, end),
     }
-    documents: list[Document] = []
-    for name in SOURCES:
-        if name not in wanted:
-            continue
+
+    def run(name: str) -> list[Document]:
+        began = time.monotonic()
         # A source that fails as a whole (a refused request, a site that is down) is skipped,
         # so the other sources still produce suggestions.
         try:
-            documents += fetchers[name]()
+            found = fetchers[name]()
         except requests.RequestException as error:
             log.error("Skipping source %s: %s", name, error)
-    return documents
+            return []
+        except Exception:  # a bug in one source must not stop the others
+            log.exception("Skipping source %s after an error", name)
+            return []
+        log.info("Source %s: %d documents in %.0fs", name, len(found), time.monotonic() - began)
+        return found
+
+    documents: dict[str, Document] = {}
+    for found in http.map_concurrently(run, [name for name in SOURCES if name in wanted]):
+        for doc in found:
+            documents.setdefault(doc.url, doc)
+    return list(documents.values())
 
 
 def url_document(args, config) -> Document:
@@ -110,33 +125,67 @@ def url_document(args, config) -> Document:
 
 
 def build_all(builder: Builder, documents: list[Document], max_new: int) -> tuple[list[Built], list[str]]:
-    """Builds every document and keeps the `max_new` best, the most euphemistic first."""
+    """Builds every document that passes the cheap checks and keeps the `max_new` best, the most
+    euphemistic first."""
     built: list[Built] = []
     skipped: list[str] = []
+
+    def skip(doc: Document, reason: str) -> None:
+        skipped.append(f"{doc.brand.name}: {doc.url} ({reason})")
+        log.info("Skip %s: %s", doc.url, reason)
+
+    # First the checks without network or classifier, which rule out most announcements; then the
+    # company facts of the brands still in, all at the same time; then the full build, one by one.
+    candidates = []
     for doc in documents:
+        try:
+            builder.prepare(doc)
+        except Skip as reason:
+            skip(doc, str(reason))
+            continue
+        except Exception as error:  # a broken page must not stop the run
+            skip(doc, f"error: {error}")
+            log.exception("Error reading %s", doc.url)
+            continue
+        candidates.append(doc)
+    builder.prefetch_facts(doc.brand for doc in candidates)
+    for doc in candidates:
         try:
             result = builder.build(doc)
         except Skip as reason:
-            skipped.append(f"{doc.brand.name}: {doc.url} ({reason})")
-            log.info("Skip %s: %s", doc.url, reason)
+            skip(doc, str(reason))
             continue
         except Exception as error:  # a broken page must not stop the run
-            skipped.append(f"{doc.brand.name}: {doc.url} (error: {error})")
+            skip(doc, f"error: {error}")
             log.exception("Error building %s", doc.url)
             continue
         built.append(result)
     built.sort(key=lambda b: (b.notes != [], -b.score, -b.meaning.confidence))
-    # Keep the best `max_new`, skipping repeats (two feeds can carry the same statement). Only kept
-    # results are reserved, so the rest can be suggested by a later run.
+    # Keep the best `max_new`, skipping repeats: two feeds can carry the same statement, and a news
+    # article can quote a statement with a word changed. Results without notes (official sources) sort
+    # first, so the company's own copy wins. Only kept results are reserved, so the rest can be
+    # suggested by a later run.
     kept: list[Built] = []
+    statements: set[tuple[str, str]] = set()
     for b in built:
         if len(kept) == max_new:
             break
         if builder.content.has_source(b.puzzle["sourceUrl"]) or builder.content.has_quote(b.puzzle["quote"]):
             continue
+        statement = (b.company["id"], statement_key(b.puzzle["quote"]))
+        if statement in statements:
+            skipped.append(f"{b.company['name']}: {b.puzzle['sourceUrl']} (same statement as another result)")
+            continue
+        statements.add(statement)
         builder.content.reserve(b.puzzle["sourceUrl"], b.puzzle["quote"])
         kept.append(b)
     return kept, skipped
+
+
+def statement_key(quote: str) -> str:
+    """The first words of a quote, lower-case and without punctuation: two quotes that start alike are
+    the same statement."""
+    return " ".join(plain(quote).split()[:STATEMENT_WORDS])
 
 
 def skipped_markdown(skipped: list[str]) -> str:
@@ -168,11 +217,13 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command in ("suggest", "from-url"):
         config = load_config(args.brands, args.repo_root)
+        classifier = classify.ZeroShotClassifier(args.model)
+        classifier.preload()  # loads the model while the pages download
         if args.command == "suggest":
             documents, max_new = fetch_documents(args, config), args.max_new
         else:
             documents, max_new = [url_document(args, config)], 1
-        builder = Builder(content, classify.ZeroShotClassifier(args.model))
+        builder = Builder(content, classifier)
         chosen, skipped = build_all(builder, documents, max_new)
         new = [suggestions.add(b, date.today()) for b in chosen]
         heading = f"{len(new)} new, {len(suggestions.items)} suggestion(s) waiting"

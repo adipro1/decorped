@@ -3,8 +3,8 @@
 # Fields of each [[brand]]:
 #   name        Display name used in the game and in companies.json.
 #   industry    One of the INDUSTRIES in src/shared/types.ts (a game category, chosen by hand).
-#   ticker      US stock ticker. The pipeline looks up the SEC CIK for it and searches the company's
-#               8-K / 6-K filings. Leave it out for companies that do not file with the SEC.
+#   ticker      US stock ticker. The pipeline looks up the SEC CIK for it and reads all of the
+#               company's 8-K / 6-K filings. Leave it out for companies that do not file with the SEC.
 #   aliases     Other names players might type. They also get masked as [COMPANY] in reveal steps.
 #   products    Product, brand or subsidiary names masked as [PRODUCT] in reveal steps (the pipeline
 #               adds subsidiaries and owned brands from Wikidata on top).
@@ -17,35 +17,52 @@
 # brand overrides them here.
 
 [settings]
-# Phrases searched in SEC full-text search. Each phrase is one request per run.
-edgar_phrases = [
-  "workforce reduction",
-  "reduction in force",
-  "restructuring plan",
-  "realignment",
-  "streamline",
-  "difficult decision",
-  "step down",
-  "wind down",
-  "pricing",
-  "unauthorized access",
-  "strategic alternatives",
-  "discontinue",
+# News searches per brand: the pipeline searches Bing News for '"<brand name>" (<query>)' with each
+# query below, so each query is one request per brand and run. They aim at bad news, which is where
+# companies write euphemisms.
+news_queries = [
+  'layoffs OR "job cuts" OR restructuring OR workforce',
+  '"price increase" OR "raising prices" OR "price hike" OR "prices going up"',
+  '"shutting down" OR "shut down" OR discontinued OR "end of service" OR closing',
+  '"data breach" OR "security incident" OR "steps down" OR delayed OR postponed',
 ]
 # News outlets whose articles may be used. Only text inside quotation marks counts as the company's
-# words; the rest of an article is the outlet's summary.
+# words; the rest of an article is the outlet's summary. Reuters, AP, CNBC and Axios are not listed:
+# they refuse automated requests, so the pipeline cannot read their articles.
 news_domains = [
-  "reuters.com",
-  "apnews.com",
   "bbc.com",
   "bbc.co.uk",
-  "theverge.com",
-  "cnbc.com",
-  "techcrunch.com",
   "theguardian.com",
+  "independent.co.uk",
+  "npr.org",
+  "cbsnews.com",
+  "nbcnews.com",
+  "abcnews.go.com",
+  "cnn.com",
+  "usatoday.com",
+  "latimes.com",
+  "businessinsider.com",
+  "theverge.com",
+  "techcrunch.com",
   "engadget.com",
   "arstechnica.com",
-  "axios.com",
+  "wired.com",
+  "theregister.com",
+  "therecord.media",
+  "9to5mac.com",
+  "macrumors.com",
+  "variety.com",
+  "hollywoodreporter.com",
+  "deadline.com",
+  "billboard.com",
+  "polygon.com",
+  "ign.com",
+  "kotaku.com",
+  "pcgamer.com",
+  "eurogamer.net",
+  "gamesindustry.biz",
+  "retaildive.com",
+  "fooddive.com",
 ]
 
 [[brand]]

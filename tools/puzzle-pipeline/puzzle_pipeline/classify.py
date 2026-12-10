@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import threading
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -50,20 +51,38 @@ class Classifier(Protocol):
 
 
 class ZeroShotClassifier:
-    """A Hugging Face zero-shot model (natural-language inference), loaded on first use."""
+    """A Hugging Face zero-shot model (natural-language inference), loaded on first use or, after
+    `preload()`, in the background."""
 
     def __init__(self, model: str = DEFAULT_MODEL):
         self.model = model
         self._pipe = None
+        self._lock = threading.Lock()
+
+    def _load(self):
+        with self._lock:
+            if self._pipe is None:
+                from transformers import pipeline
+                from transformers.utils import logging as hf_logging
+
+                hf_logging.disable_progress_bar()
+                self._pipe = pipeline("zero-shot-classification", model=self.model, device=-1)
+        return self._pipe
+
+    def preload(self) -> None:
+        """Starts loading the model (about a minute, longer on a first download) in a background
+        thread, so it is ready when the first announcement needs it. A failure shows on first use."""
+
+        def load():
+            try:
+                self._load()
+            except Exception:  # __call__ loads again and raises the error where it matters
+                pass
+
+        threading.Thread(target=load, name="load-classifier", daemon=True).start()
 
     def __call__(self, text: str, labels: list[str], multi_label: bool) -> dict[str, float]:
-        if self._pipe is None:
-            from transformers import pipeline
-            from transformers.utils import logging as hf_logging
-
-            hf_logging.disable_progress_bar()
-            self._pipe = pipeline("zero-shot-classification", model=self.model, device=-1)
-        out = self._pipe(text, labels, multi_label=multi_label, hypothesis_template=HYPOTHESIS)
+        out = self._load()(text, labels, multi_label=multi_label, hypothesis_template=HYPOTHESIS)
         return dict(zip(out["labels"], out["scores"]))
 
 

@@ -13,9 +13,8 @@ on:
         description: Most new suggestions
         default: '10'
       sources:
-        # news (GDELT) is slow and often unreachable from GitHub's runners, so it is opt-in.
         description: 'Sources (comma list of: edgar, rss, news)'
-        default: edgar,rss
+        default: edgar,rss,news
       brands:
         description: Only these brands, comma-separated (empty = all in brands.toml)
         default: ''
@@ -31,7 +30,7 @@ jobs:
   suggest:
     name: suggest
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 45
     env:
       STATE_BRANCH: puzzle-suggestions
       # Repository variable with a contact email, e.g. "Decorped puzzle pipeline you@example.com".

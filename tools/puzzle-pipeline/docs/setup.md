@@ -19,8 +19,10 @@ market. Every company listed on a US stock exchange must file public reports wit
 publishes them for free in a database called **EDGAR**. One report type, **Form 8-K**, must be filed
 within days of any important event: layoffs, a restructuring, a boss leaving, a factory closing. The
 company's press release is usually attached to it. Foreign companies listed in the US (such as Sony
-or Spotify) file the similar **Form 6-K**. These press releases are official company statements, often
-in exactly the language the game decodes, so EDGAR is the pipeline's best source.
+or Spotify) file the similar **Form 6-K**, often with the whole announcement in the form itself. These
+press releases are official company statements, often in exactly the language the game decodes, so
+EDGAR is the pipeline's best source. The pipeline reads every 8-K and 6-K that the watched companies
+filed in the searched days, at no more than ten requests per second, the SEC's limit.
 
 ### Why it needs a contact, not a key
 
@@ -86,8 +88,8 @@ delete the secret to go back to the built-in token.
 ## Checking the setup
 
 1. Run **Suggest puzzles** with "Search today and …" set to `30`. In the run's log, the step "Find
-   suggestions" prints `EDGAR: N press releases`. A line "Skipping EDGAR: the SEC requires a contact
-   email" means setting 1 is missing.
+   suggestions" prints `EDGAR: N documents from N filings of N companies`. A line "Skipping EDGAR: the
+   SEC requires a contact email" means setting 1 is missing.
 2. Run **Add puzzles** with one suggestion id from that run. A pull request appears. If the step
    "Open the pull request" fails with an error that GitHub Actions is not permitted to create pull
    requests, setting 2 is missing.

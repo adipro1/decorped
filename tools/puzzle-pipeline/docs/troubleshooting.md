@@ -11,8 +11,8 @@ was skipped.
 - **"no euphemistic sentence"** for most of them: normal. Most company news is product launches and
   good news. Search more days (`30`), or run again a week later.
 - **The list is empty**: the run read no announcements. Check the log of "Find suggestions" for the
-  lines `EDGAR: N press releases`, `RSS: N newsroom posts` and `News: N articles`, and the warnings
-  below them.
+  lines `EDGAR: N documents from N filings`, `RSS: N newsroom posts`, `News: N articles` and
+  `Source …: N documents`, and the warnings near them.
 - **"not bad news"**: the classifier rated the text as good news or a routine update.
 - **"possible tragedy"**: the announcement mentions a death, an accident, violence or a disaster.
   This filter is deliberate.
@@ -21,6 +21,11 @@ was skipped.
 - **"Wikidata has no employeesBand"** (or country, founded): the company's facts are missing on
   Wikidata and Wikipedia. Check the fact in a reliable source and add it to the brand in
   `brands.toml` (`employeesBand = 3`, `country = "US"`, `founded = 2004`).
+- **"the Wikidata lookup failed"**: Wikidata did not answer in time. The facts may well exist; the
+  next run asks again. A run never records a suggestion it skipped, so nothing is lost.
+- **"same statement as another result"**: two sources carry the same statement, for example the
+  company's newsroom and a news article quoting it with a word changed. The pipeline keeps the
+  company's own copy.
 
 ## "Skipping EDGAR: the SEC requires a contact email"
 
@@ -39,20 +44,19 @@ Actions → Variables**. The run still finishes with suggestions from the other 
 The SEC's ticker list no longer has that ticker, usually because the company was bought, merged or
 delisted. Remove `ticker` from that brand in `brands.toml`; its newsroom feeds and news still work.
 
-## "GDELT search for … failed", "GDELT asked us to slow down" or "GDELT could not search for …"
+## "News search … failed"
 
-GDELT allows one request every five seconds per network address, and GitHub's runners share
-addresses with other GDELT users, so it often answers "too many requests". The pipeline then waits
-15, 30 and 60 seconds (or as long as GDELT asks) before trying again, and logs "GDELT asked us to
-slow down". Only if it is still refused after that does the search count as failed. After three
-failed searches in a row, the pipeline logs "GDELT failed 3 times in a row" and skips the news
-searches for the remaining brands, so an unreachable GDELT costs minutes instead of the whole run.
+Bing News refused or dropped one search. The other searches still run. When every news search fails
+on a run, Bing is refusing requests from GitHub's runners for a while; run again later, or leave
+`news` out of the sources for now.
 
-"GDELT could not search for …" means GDELT answered in plain text instead of results; the log shows
-its message. That is a problem with one brand's search (a name it finds too short, for example), not
-with GDELT, so the other brands are still searched. If it repeats for a brand, look at the message.
+## "… failed N requests: skipped for the rest of this run"
 
-If news fails on every run, leave `news` out of the sources.
+A site timed out or dropped the connection at least three times, and at least as often as it
+answered, so the pipeline stopped asking it for the rest of the run. Without this, one site that hangs
+would hold up the run for a long time. A site that answers most requests and only sometimes times
+out stays in use; its failed pages show up as "Could not fetch …". Nothing needs fixing unless the
+same site is skipped on every run: then check its feed (below).
 
 ## "Feed … failed" or "Could not fetch …"
 

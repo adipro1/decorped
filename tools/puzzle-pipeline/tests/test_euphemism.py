@@ -1,4 +1,4 @@
-from puzzle_pipeline.euphemism import pick_quote, score, trim_quote_marks
+from puzzle_pipeline.euphemism import MIN_SCORE, MIN_SCORE_IN_BAD_NEWS, could_score, min_score, pick_quote, score, trim_quote_marks
 
 
 def test_scores_euphemisms_and_ignores_plain_sentences():
@@ -9,6 +9,8 @@ def test_scores_euphemisms_and_ignores_plain_sentences():
 def test_blunt_and_boilerplate_sentences_score_zero():
     assert score("We are laying off staff and the layoffs will realign and streamline our teams.").score == 0
     assert score("This release contains forward-looking statements about how we streamline and realign.").score == 0
+    footnote = "These consist of expenses related to our realignment, stock-based compensation and other charges."
+    assert score(footnote).score == 0
 
 
 def test_too_short_or_too_long_scores_zero():
@@ -36,3 +38,26 @@ def test_trim_quote_marks_only_removes_unmatched_marks():
     assert trim_quote_marks("“This is a difficult decision for all of us.") == "This is a difficult decision for all of us."
     assert trim_quote_marks("It is a “new chapter” for us.") == "It is a “new chapter” for us."
     assert trim_quote_marks('We will realign our teams."') == "We will realign our teams."
+
+
+def test_pick_quote_joins_the_sentence_before():
+    sentences = [
+        "Today we are saying goodbye to many colleagues across our teams.",
+        "This is the hardest kind of decision we make as a company.",
+        "More details will follow.",
+    ]
+    pick = pick_quote(sentences, forbidden=lambda s: False)
+    assert (pick.start, pick.end) == (0, 1)
+
+
+def test_could_score_rules_out_documents_without_enough_euphemism():
+    assert could_score("We will streamline the team. Later we realign the plan.")
+    assert not could_score("We launched two new apps for our customers today. They are great.")
+
+
+def test_documents_about_bad_news_accept_milder_euphemisms():
+    assert min_score("We updated our app with new colours.") == MIN_SCORE
+    assert min_score("The changes affect about 50 roles in our sales team.") == MIN_SCORE_IN_BAD_NEWS
+    mild = "We are reimagining every process and every team across our whole company."
+    assert pick_quote([mild], forbidden=lambda s: False) is None
+    assert pick_quote([mild], forbidden=lambda s: False, needed=MIN_SCORE_IN_BAD_NEWS) is not None
