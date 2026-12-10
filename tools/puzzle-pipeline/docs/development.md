@@ -37,8 +37,8 @@ The first `suggest` or `from-url` downloads the classifier model (about 850 MB) 
 | `requirements.txt`      | Both of the above: everything `suggest` needs.                                                |
 | `requirements-test.txt` | The base set plus pytest. The tests need no classifier.                                       |
 
-`list`, `add` and `drop` need only `requirements-base.txt`; the "Add puzzles" workflow installs just
-that.
+`list`, `add`, `drop`, `drop-listed` and `companies` need only `requirements-base.txt`; the "Drop
+suggestions" workflow installs just that.
 
 Set a contact address before searching SEC filings ([why](setup.md#1-a-contact-for-the-sec)):
 
@@ -101,7 +101,18 @@ python -m puzzle_pipeline drop 4 6
 `add` appends the suggestions to the end of `content/puzzles.json` in the order given, adds new
 companies to `content/companies.json`, formats both with Prettier and removes the suggestions from
 the list. `add --verified` sets `verified: true`; use it only after checking each puzzle against its
-source. Ids may be separated by spaces or commas; each id may appear only once.
+source. Ids may be separated by spaces or commas; each id may appear only once. `add` changes your
+local copy of the list only (fetch it with `state.sh get`); the stored list loses the suggestions
+when the pull request with their "Drops:" line is merged.
+
+```bash
+python -m puzzle_pipeline drop-listed pr-description.md --check
+```
+
+`drop-listed` drops the suggestions on the "Drops: 3, 5" lines of a pull request description;
+`--check` only fails when a listed id is not waiting. The "Drop suggestions" workflow runs it with
+`--check` on every pull request and without it after a merge. After a merge, ids already gone are
+reported and skipped.
 
 ### Add the watched brands as companies players can guess
 

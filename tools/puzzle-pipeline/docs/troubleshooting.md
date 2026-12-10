@@ -77,24 +77,17 @@ A newsroom changed or removed its feed, or a page refused the request. One failu
 feed fails on every run, open its URL in a browser; when it no longer returns RSS, remove it from
 `brands.toml` or replace it.
 
-## "Add puzzles" fails
+## "Drop suggestions" fails
 
-| Message in the log                                          | Cause and fix                                                                                                                                                                                                       |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `No suggestion with id 7`                                   | The id is not in the list: it was added or dropped before, or it is a typo. Run "Add puzzles" with both id fields empty to see the current ids.                                                                     |
-| `Each suggestion id may appear only once`                   | The same id is in the "add" field twice.                                                                                                                                                                            |
-| `Suggestion 7: quote names the company (…)`                 | The company's name now appears in the quote, usually because someone added an alias to `companies.json`. Drop the suggestion.                                                                                       |
-| `npm run validate` errors in "Check the content"            | `content/puzzles.json` breaks a content rule, for example a duplicate quote. The run stops before opening the pull request and leaves the suggestion list unchanged; fix the file on `main` or drop the suggestion. |
-| "GitHub Actions is not permitted to create … pull requests" | [Setup step 2](setup.md#2-let-workflows-open-pull-requests) is missing.                                                                                                                                             |
-| Checkout fails with a credentials error                     | The `PIPELINE_TOKEN` secret holds an expired token. Replace it or delete the secret ([setup step 3](setup.md#3-optional-a-token-that-starts-ci)).                                                                   |
+| Message in the log                          | Cause and fix                                                                                                                                              |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Not in the suggestion list: 7`             | On a pull request: an id on its "Drops:" line is not waiting (dropped before, or a typo). Fix the line in the description; the check runs again by itself. |
+| `"Drops:" line: "x" is not a suggestion id` | The "Drops:" line holds something other than numbers, commas and spaces.                                                                                   |
+| `No suggestion with id 7`                   | Run by hand: the id is not in the list. Run the workflow with the field empty to see the current ids.                                                      |
+| `Each suggestion id may appear only once`   | Run by hand: the same id is in the field twice.                                                                                                            |
 
-A failed "Add puzzles" run saves nothing, so rerunning it with the same ids is safe.
-
-## The CI check does not run on an "Add puzzles" pull request
-
-GitHub does not start other workflows on a pull request that a workflow opened with its built-in
-token. Add the `PIPELINE_TOKEN` secret ([setup step 3](setup.md#3-optional-a-token-that-starts-ci)).
-For a single pull request, closing and reopening it from your own account also starts CI.
+A failed run saves nothing, so rerunning it is safe. After a merge, an id that is already gone is
+reported and skipped, and the other ids are still dropped.
 
 ## A puzzle is wrong
 
@@ -113,4 +106,4 @@ Fix it in the pull request before merging, or on `main` afterwards:
 
 The list lives on the branch `puzzle-suggestions`. If someone deleted that branch, the next
 "Suggest puzzles" run starts an empty list, and it may suggest again announcements that were
-dropped before. Drop those again with "Add puzzles"; they are then remembered as before.
+dropped before. Drop those again with "Drop suggestions"; they are then remembered as before.

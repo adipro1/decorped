@@ -149,9 +149,10 @@ Rules (full list in [CLAUDE.md](CLAUDE.md)):
 
 The puzzle pipeline in [`tools/puzzle-pipeline`](tools/puzzle-pipeline/README.md) is a separate
 Python tool. Run "Suggest puzzles" in the GitHub Actions tab to get a list of puzzle suggestions
-taken from company announcements, then "Add puzzles" with the ids you pick to append them to
-`content/puzzles.json` through a pull request. Its [usage guide](tools/puzzle-pipeline/docs/using.md)
-walks through both workflows; its [README](tools/puzzle-pipeline/README.md) links the rest of its
+taken from company announcements. Add the ones you pick to `content/puzzles.json` in a pull request,
+with the pipeline's `add` command and any fixes, and list their ids on a `Drops: 3, 5` line of its
+description: the "Drop suggestions" workflow checks the line and, after the merge, removes them from
+the list. Its [usage guide](tools/puzzle-pipeline/docs/using.md) walks through every step; its [README](tools/puzzle-pipeline/README.md) links the rest of its
 documentation.
 
 ### Admin tools

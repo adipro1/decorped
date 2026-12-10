@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import re
 import sys
 import time
 from datetime import date, timedelta
@@ -33,6 +34,23 @@ def ids(text: str) -> list[int]:
         return [int(part) for part in text.replace(",", " ").split()]
     except ValueError:
         raise argparse.ArgumentTypeError(f'"{text}" is not a list of suggestion ids') from None
+
+
+# A pull request that turns suggestions into puzzles by hand names them on a line of its description,
+# e.g. "Drops: 3, 5, 8"; the "Drop suggestions" workflow drops them once it is merged.
+DROPS_LINE = re.compile(r"^\s*Drops:(.*)$", re.I | re.M)
+
+
+def listed_drops(text: str) -> list[int]:
+    """The suggestion ids on the "Drops:" lines of a pull request description, in order, each once."""
+    found: list[int] = []
+    for line in DROPS_LINE.findall(text):
+        for part in line.replace(",", " ").split():
+            if not part.isdigit():
+                raise SystemExit(f'"Drops:" line: "{part}" is not a suggestion id')
+            if int(part) not in found:
+                found.append(int(part))
+    return found
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
@@ -71,6 +89,13 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     one.add_argument("--dry-run", action="store_true", help="print the suggestion, change no files")
 
     sub.add_parser("list", help="show the suggestions waiting to be added")
+    listed = sub.add_parser(
+        "drop-listed", help='drop the suggestions on the "Drops:" lines of a pull request description'
+    )
+    listed.add_argument("description", type=Path, help="file with the pull request description")
+    listed.add_argument(
+        "--check", action="store_true", help="only check that every listed id is waiting; change nothing"
+    )
     sub.add_parser(
         "companies", help="add every brand of brands.toml to content/companies.json, as companies players can guess"
     )
@@ -371,6 +396,22 @@ def main(argv: list[str] | None = None) -> int:
         content.save(prettier=not args.no_prettier)
         suggestions.save()
         output(args, "\n".join([f"## Added {len(added)} puzzle(s) to content/puzzles.json", "", *added, ""]))
+
+    elif args.command == "drop-listed":
+        wanted = listed_drops(args.description.read_text(encoding="utf-8"))
+        waiting = {s["id"] for s in suggestions.items}
+        missing = [i for i in wanted if i not in waiting]
+        if args.check:
+            if missing:
+                raise SystemExit(f"Not in the suggestion list: {', '.join(map(str, missing))}")
+            output(args, f"Drops after merging: {', '.join(map(str, wanted)) or 'none'}.")
+            return 0
+        # After the merge an id may already be gone (dropped by hand meanwhile): drop the others.
+        dropped = suggestions.take([i for i in wanted if i in waiting])
+        if dropped:
+            suggestions.save()
+        gone = f" Already gone: {', '.join(map(str, missing))}." if missing else ""
+        output(args, f"Dropped suggestion(s) {', '.join(str(s['id']) for s in dropped) or 'none'}.{gone}")
 
     elif args.command == "drop":
         dropped = suggestions.take(args.ids)

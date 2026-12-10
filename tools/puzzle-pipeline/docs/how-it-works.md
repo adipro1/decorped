@@ -244,7 +244,8 @@ recorded, so a later run can still offer them.
 Before a suggestion is saved, and again before `add` writes a puzzle, `content.py` runs the checks of
 `scripts/content-rules.ts` that the pipeline could fail: four different options, an answer in range,
 an `https` source, at least one reveal step, and no company name or alias in the quote or the reveal
-steps. The "Add puzzles" workflow then runs `npm run validate` and the content test on the result.
+steps. `npm run check` and the CI check on the pull request then run `npm run validate` and the
+content test on the result.
 
 ## The suggestion list
 
@@ -271,7 +272,8 @@ Three files make up the suggestion list:
 
 `add IDS` moves suggestions from `suggestions.json` to the end of `content/puzzles.json`, numbered
 after the last puzzle, with `verified: false` (or `true` with `--verified`), and adds their companies
-to `content/companies.json`. `drop IDS` only removes them from `suggestions.json`.
+to `content/companies.json`. `drop IDS` only removes them from `suggestions.json`, and so does
+`drop-listed`, for the ids on the "Drops:" lines of a merged pull request.
 
 On a computer, the files sit in `tools/puzzle-pipeline/` and git ignores them. The workflows keep
 them on the branch `puzzle-suggestions`: `state.sh get` copies them from that branch before a run,

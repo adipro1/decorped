@@ -335,3 +335,34 @@ def test_companies_adds_brands_with_complete_facts_and_skips_those_to_review(rep
     assert "Example Corp D: Wikidata has no founded" in report
     content.save(prettier=False)
     assert [c["id"] for c in read(repo / "content" / "companies.json")] == ["example-corp-a", "example-corp-b"]
+
+
+def test_drops_lines_of_a_pull_request_description():
+    text = "## What changed\nAdds puzzles.\n\nDrops: 3, 5 8\ndrops: 8 12\nNot a Drops: line 9"
+    assert cli.listed_drops(text) == [3, 5, 8, 12]
+    assert cli.listed_drops("No list here") == []
+    with pytest.raises(SystemExit, match='"x" is not a suggestion id'):
+        cli.listed_drops("Drops: 3, x")
+
+
+def test_drop_listed_checks_before_and_drops_after_merging(run, tmp_path, document):
+    run("from-url", "https://example.com/news/update", "--brand", "Example Corp A")
+    description = tmp_path / "pr.md"
+    description.write_text("Drops: 1, 7\n")
+    with pytest.raises(SystemExit, match="Not in the suggestion list: 7"):
+        run("drop-listed", str(description), "--check")
+    description.write_text("Drops: 1\n")
+    run("drop-listed", str(description), "--check")
+    assert len(waiting(tmp_path)) == 1
+    description.write_text("Drops: 1, 7\n")
+    run("drop-listed", str(description))
+    assert waiting(tmp_path) == []
+
+
+def waiting(tmp_path):
+    return json.loads((tmp_path / "suggestions.json").read_text())["suggestions"]
+
+
+def test_the_pull_request_template_lists_no_drops():
+    template = PIPELINE_DIR.parents[1] / ".github" / "pull_request_template.md"
+    assert cli.listed_drops(template.read_text()) == []

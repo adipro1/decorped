@@ -4,6 +4,8 @@
 
 Closes #
 
+<!-- Adds puzzle suggestions? Add a line such as "Drops: 3, 5" with their ids (and any to discard), so they leave the suggestion list after merging. -->
+
 ## How to test
 
 <!-- Steps a reviewer can follow, e.g. "npm run dev, answer round 1, guess a wrong company…" -->

@@ -1,0 +1,108 @@
+# Drop suggestions: removes suggestions from the waiting list on the puzzle-suggestions branch.
+# Puzzles are added by hand in a pull request (the pipeline's `add` command, then any fixes), whose
+# description names the suggestions it uses on a line such as "Drops: 3, 5".
+# - On a pull request: checks that every id on its "Drops:" line is waiting.
+# - When that pull request is merged: drops those ids.
+# - Run by hand: lists the waiting suggestions and their ids, or drops the ids you enter.
+name: Drop suggestions
+
+on:
+  workflow_dispatch:
+    inputs:
+      drop:
+        description: Suggestion ids to discard (empty lists the waiting suggestions)
+        default: ''
+  pull_request:
+    types: [opened, edited, synchronize, reopened, closed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  STATE_BRANCH: puzzle-suggestions
+  # The description is untrusted text: it reaches the pipeline as a file, never as shell code.
+  DESCRIPTION: ${{ github.event.pull_request.body }}
+
+jobs:
+  check:
+    name: drops
+    if: github.event_name == 'pull_request' && github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: drops-check-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    steps:
+      # The pull request's own code, so a change to the pipeline is checked with itself.
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: tools/puzzle-pipeline/.python-version
+          cache: pip
+          cache-dependency-path: tools/puzzle-pipeline/requirements*.txt
+      - name: Install the pipeline (without the classifier)
+        working-directory: tools/puzzle-pipeline
+        run: pip install -r requirements-base.txt
+      - name: Get the suggestion list
+        run: tools/puzzle-pipeline/state.sh get
+      - name: Check the "Drops:" line
+        working-directory: tools/puzzle-pipeline
+        run: |
+          printf '%s\n' "$DESCRIPTION" > "$RUNNER_TEMP/description.md"
+          python -m puzzle_pipeline --report "$GITHUB_STEP_SUMMARY" drop-listed --check "$RUNNER_TEMP/description.md"
+
+  drop:
+    name: drop
+    # After a merge, or by hand. A pull request closed without merging changes nothing.
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: puzzle-suggestions
+      cancel-in-progress: false
+    env:
+      DROP: ${{ inputs.drop }}
+      EVENT: ${{ github.event_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: tools/puzzle-pipeline/.python-version
+          cache: pip
+          cache-dependency-path: tools/puzzle-pipeline/requirements*.txt
+      - name: Install the pipeline (without the classifier)
+        working-directory: tools/puzzle-pipeline
+        run: pip install -r requirements-base.txt
+      - name: Get the suggestion list
+        run: tools/puzzle-pipeline/state.sh get
+      - name: Drop suggestions
+        id: change
+        working-directory: tools/puzzle-pipeline
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            printf '%s\n' "$DESCRIPTION" > "$RUNNER_TEMP/description.md"
+            cp suggestions.json "$RUNNER_TEMP/before.json" 2>/dev/null || echo '{}' > "$RUNNER_TEMP/before.json"
+            python -m puzzle_pipeline --report "$GITHUB_STEP_SUMMARY" drop-listed "$RUNNER_TEMP/description.md"
+            # Most merged pull requests list no drops: then the stored list stays as it is.
+            if ! cmp -s suggestions.json "$RUNNER_TEMP/before.json"; then
+              echo "changed=true" >> "$GITHUB_OUTPUT"
+            fi
+            exit 0
+          fi
+          drop="$(echo "$DROP" | xargs)"
+          if [ -z "$drop" ]; then
+            python -m puzzle_pipeline --report "$GITHUB_STEP_SUMMARY" list
+            exit 0
+          fi
+          python -m puzzle_pipeline --report "$GITHUB_STEP_SUMMARY" drop $drop
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Save the suggestion list
+        if: steps.change.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/puzzle-pipeline/state.sh put "Drop suggestions run ${{ github.run_number }}"

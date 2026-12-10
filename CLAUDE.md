@@ -31,6 +31,7 @@ The quotes are real statements by real companies. A made-up or changed quote wou
 - When a person asks you to add a puzzle, **they** must give you the exact quote text and the source URL. You may format it into JSON, but never type, complete, "clean up", translate or reconstruct quote text from memory. If any wording is missing or uncertain, stop and ask. Always set `verified: false`; only a human sets it to `true` after the checklist in `content/CONTENT_GUIDE.md`.
 - Never put real company quotes in tests or code examples. Use the fictional fixtures in `tests/fixtures.ts`.
 - Company facts (country, founded, employees) must come from a source the person checked, not from your memory.
+- Adding pipeline suggestions as puzzles: follow `tools/puzzle-pipeline/docs/using.md` (step 3), including the `Drops:` line in the pull request description.
 
 ## The game
 
@@ -63,7 +64,7 @@ content/                puzzles.json, companies.json, CONTENT_GUIDE.md
 scripts/                validate-content.ts (CLI) + content-rules.ts (the rules, tested)
 tools/puzzle-pipeline/  Python: puzzle suggestions from company announcements (README + docs/, pytest)
 tests/                  Vitest unit tests; fixtures.ts has fictional test data
-.github/                CI, Pages deploy, Suggest/Add puzzles workflows, PR template
+.github/                CI, Pages deploy, Suggest puzzles / Drop suggestions workflows, PR template
 ```
 
 There are **no fixed roles**: both people may work anywhere. The UI imports game logic only from `src/game/index.ts`.
