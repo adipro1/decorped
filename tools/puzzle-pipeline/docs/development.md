@@ -202,7 +202,12 @@ The pipeline reads the game's own definitions instead of copying them: `INDUSTRI
 - **Plain words for bad news**: `PLAIN` in `puzzle_pipeline/topics.py`, one pattern per meaning. They
   find what an announcement is about, and no quote may contain them. Keep `news_queries` in
   `brands.toml` close to them, since the news searches look for the same news.
-- **Any change to what gets accepted** (`LEXICON`, `PLAIN`, the scores, `MEANINGS`, the model): raise
+- **Wording that is never a quote**: `BOILERPLATE` in `puzzle_pipeline/euphemism.py` (legal text,
+  accounting notes, the standard wording of earnings releases). The tragedy check ignores sentences
+  that match it, and phrases in `FIGURATIVE` in `puzzle_pipeline/classify.py` ("bidding war", "app
+  crash").
+- **Any change to what gets accepted** (`LEXICON`, `PLAIN`, `BOILERPLATE`, `FIGURATIVE`, the scores,
+  `MEANINGS`, the model): raise
   `VERSION` in `puzzle_pipeline/checked.py`, so the next run reads again the announcements earlier
   runs turned down.
 - **Speed and politeness**: `SITE_DELAY`, `PER_SITE`, `TIMEOUT` and `MAX_HOST_FAILURES` in

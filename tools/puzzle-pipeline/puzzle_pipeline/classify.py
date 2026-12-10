@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from puzzle_pipeline.content import MEANING_OPTION_COUNT
+from puzzle_pipeline.euphemism import BOILERPLATE
 
 DEFAULT_MODEL = "MoritzLaurer/deberta-v3-large-zeroshot-v2.0"
 
@@ -44,8 +45,23 @@ TRAGEDY_WORDS = re.compile(
     r"flood\w*|war|terror\w*|bomb\w*|hostage)\b",
     re.I,
 )
+# Business and software phrases that use a tragedy word figuratively ("a bidding war", "a shot at
+# the title", "the app crashed"). tragedy() removes them before it looks for TRAGEDY_WORDS.
+FIGURATIVE = re.compile(
+    r"\b(?:(?:bidding|price|pricing|talent|streaming|console|chip|fare|format|browser|cola|"
+    r"subscriber|subscription|platform|tariff|trade|patent|ad|culture|ai)[- ]wars?|war room|war chest|"
+    r"(?:one|a|another|first|big|long|single) shot|shot at|shot up|shots? (?:of|in the arm)|"
+    r"(?:app|apps|kernel|system|software|server|servers|browser|game|program|computer|device|website|"
+    r"site|test|stock|market)s? (?:crash\w*)|crash(?:es|ed|ing)? (?:logs?|reports?|course|tests?)|"
+    r"crashing (?:proof|bugs?|input|test))",
+    re.I,
+)
 TRAGEDY_THRESHOLD = 0.6
 MIN_CONFIDENCE = 0.3  # below this the answer is mostly wrong, so the announcement is skipped
+# An SEC filing reports a quarter's results, so it often mentions a closure or a delay in passing, and
+# the answer it gets from such a side remark is weak. A real story in a filing (an 8-K about layoffs)
+# scores far higher.
+MIN_CONFIDENCE_IN_FILINGS = 0.6
 # Text and hypothesis pairs the model reads in one pass: every call compares a text with at least
 # four labels, and a batch spares the per-pass overhead of reading them one at a time.
 BATCH_SIZE = 16
@@ -128,11 +144,19 @@ def choose_meaning(classifier: Classifier, text: str, seed: str, stated: list[st
     return Meaning(options, position, answer, scores[answer], scores)
 
 
+def without_boilerplate(text: str) -> str:
+    """`text` without the sentences that match euphemism.BOILERPLATE."""
+    return " ".join(s for s in re.split(r"(?<=[.!?;])\s+", text) if not BOILERPLATE.search(s))
+
+
 def tragedy(classifier: Classifier, text: str, full_text: str = "") -> str | None:
     """A reason to skip the announcement, or None when it is not about a tragedy. Tragedy words
-    anywhere in `full_text` (the whole announcement) are enough; the classifier reads `text`."""
-    if match := TRAGEDY_WORDS.search(full_text or text) or TRAGEDY_WORDS.search(text):
-        return f'mentions "{match.group(0)}"'
+    anywhere in `full_text` (the whole announcement) are enough, except in FIGURATIVE phrases and in
+    the standard wording of filings (euphemism.BOILERPLATE, such as a risk factor that names "war or
+    hostility"). The classifier reads `text`."""
+    for words in (full_text or text, text):
+        if match := TRAGEDY_WORDS.search(FIGURATIVE.sub(" ", without_boilerplate(words))):
+            return f'mentions "{match.group(0)}"'
     scores = classifier(text, TRAGEDIES, multi_label=True)
     worst = max(scores, key=scores.get)
     if scores[worst] >= TRAGEDY_THRESHOLD:

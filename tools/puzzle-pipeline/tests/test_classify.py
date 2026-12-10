@@ -35,6 +35,15 @@ def test_tragedy_words_anywhere_in_the_full_text():
     assert tragedy(FakeClassifier(), "We will realign our teams.") is None
 
 
+def test_figurative_uses_and_filing_wording_are_not_tragedies():
+    calm = "We will realign our teams."
+    assert tragedy(FakeClassifier(), calm, "It follows a long bidding war for the studio.") is None
+    assert tragedy(FakeClassifier(), calm, "We get one shot at this. The app crashed for some users.") is None
+    risk = "Results could cause concern because of war or hostility, pandemics and other events."
+    assert tragedy(FakeClassifier(), calm, risk) is None
+    assert tragedy(FakeClassifier(), calm, "The war forced us to close the plant.") == 'mentions "war"'
+
+
 def test_a_stated_meaning_is_the_answer_even_when_ranked_lower():
     meaning = choose_meaning(Ranked(), "text", seed="s", stated=["Data breach"])
     assert meaning.label == "Data breach"

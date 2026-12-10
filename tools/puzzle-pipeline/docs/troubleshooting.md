@@ -19,7 +19,9 @@ was skipped.
   `Source …: N documents`, and the warnings near them.
 - **"not bad news"**: the classifier rated the text as good news or a routine update.
 - **"possible tragedy"**: the announcement mentions a death, an accident, violence or a disaster.
-  This filter is deliberate.
+  This filter is deliberate. A business or software phrase that uses such a word figuratively ("a
+  bidding war", "the app crashed") does not count; when another one causes a wrong skip, add it to
+  `FIGURATIVE` in `classify.py`.
 - **"already used or proposed"**: the announcement was suggested before. A suggestion you dropped
   never comes back, though the same news from another outlet can, once no waiting suggestion or
   puzzle covers it.
@@ -35,7 +37,8 @@ was skipped.
   company and meaning as another one dated within 14 days, usually the same news reported by
   several outlets. Within one run the pipeline keeps the one with the fewest warnings.
 - **"unclear meaning"**: the classifier could not tell which meaning the announcement has. Most
-  such announcements are not about bad news at all.
+  such announcements are not about bad news at all. An SEC filing needs a more certain answer (0.6)
+  than other announcements (0.3).
 
 ## "Skipping EDGAR: the SEC requires a contact email"
 

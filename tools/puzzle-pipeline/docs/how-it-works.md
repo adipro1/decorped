@@ -70,7 +70,10 @@ pipeline first looks for the plain words, then for the sentence that avoids them
 for a service shutting down; "breach" and "hackers" for a data breach; "outage" for a service outage;
 and so on. An announcement is about bad news (`states_bad_news`) when its title contains such words,
 or when at least two sentences of its text do; a single plain sentence in a long post is often a side
-remark ("a delay in the supply chain").
+remark ("a delay in the supply chain"). In an SEC filing, figures and accounting notes always contain
+words such as "decline" and "loss", so there the words for falling profits do not count, and neither
+do sentences with boilerplate (see below): a filing is about bad news only when it plainly states
+another meaning, such as layoffs or closures (`build.plain_rules`).
 
 **Softening phrases.** `euphemism.py` scores each sentence with a weighted phrase list (`LEXICON`).
 Softening phrases raise the score: "right-size", "difficult decision" and "saying goodbye" add 4,
@@ -82,7 +85,10 @@ Softening phrases raise the score: "right-size", "difficult decision" and "sayin
   "sacked"): such a sentence gives its meaning away;
 - contains legal or formatting boilerplate (`BOILERPLATE`: "forward-looking statements", "pursuant
   to", "Exhibit", links, email addresses, "such statements") or the accounting terms of an earnings
-  release's footnotes ("stock-based compensation", "impairment", "net income", "tax benefits");
+  release's footnotes ("stock-based compensation", "impairment", "net income", "tax benefits"), or
+  the standard wording around earnings figures: risk-factor bullets ("•", "our ability to") and the
+  definitions of adjusted measures ("excluding", "non-recurring", "management believes", "useful for
+  investors", "organic revenue");
 - ends with a colon, or starts with a lowercase letter. A news article often quotes part of a
   statement ("…said the change would “simplify how you manage your smart home”"), so in news articles
   such a fragment may score; the suggestion then carries the warning "part of a longer statement".
@@ -124,7 +130,9 @@ context on each side.
 **Tragedy filter.** The pipeline skips the announcement when any of its text contains a word such as
 "died", "killed", "injured", "crash", "shooting" or "earthquake" (`TRAGEDY_WORDS`), or when the
 classifier rates "someone died", "an accident or injury", "violence or a shooting" or "a natural
-disaster" at 0.6 or more.
+disaster" at 0.6 or more. Two kinds of text do not count for the word check: business and software
+phrases that use such a word figuratively (`FIGURATIVE`: "bidding war", "price war", "one shot",
+"app crash"), and sentences with boilerplate, such as a risk factor that lists "war or hostility".
 
 **Meaning.** The classifier then scores the 14 meanings below, plus "nothing bad is happening; it is
 good news or a normal update".
@@ -152,7 +160,9 @@ bad is happening" scores above the answer, the announcement is skipped as good n
 options, so they are plausible by construction. A hash of the source URL and the quote places the
 answer at position 0, 1, 2 or 3, so the position varies between puzzles but stays the same when the
 same announcement is built again. When the answer scores below 0.3 (`MIN_CONFIDENCE`), the answer is
-mostly wrong, so the announcement is skipped as "unclear meaning".
+mostly wrong, so the announcement is skipped as "unclear meaning". An SEC filing needs 0.6
+(`MIN_CONFIDENCE_IN_FILINGS`): a quarterly report often mentions a closure or a delay in passing, and
+the answer such a side remark gives is weak.
 
 ## 4. Reveal steps
 

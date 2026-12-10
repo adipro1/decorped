@@ -170,6 +170,20 @@ def test_documents_about_bad_news_need_a_milder_euphemism(document):
     assert needed(document) == MIN_SCORE_IN_BAD_NEWS
 
 
+def test_in_an_sec_filing_only_a_topic_other_than_falling_profits_states_bad_news(document):
+    from puzzle_pipeline.build import needed
+    from puzzle_pipeline.euphemism import MIN_SCORE, MIN_SCORE_IN_BAD_NEWS
+
+    document.source = "edgar"
+    document.paragraphs = [
+        "Revenue declined 4% in the quarter. Net income fell to $10 million.",
+        "Results exclude severance-related costs of $3 million.",
+    ]
+    assert needed(document) == MIN_SCORE  # figures and accounting notes do not count
+    document.paragraphs.append("We will close 40 stores. About 900 employees are affected.")
+    assert needed(document) == MIN_SCORE_IN_BAD_NEWS
+
+
 def test_a_news_quote_missing_from_the_article_uses_the_quotes_alone(repo, document):
     document.kind = "news"
     document.context = ["An unrelated article text that never contains the quoted words."]

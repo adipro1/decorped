@@ -208,6 +208,21 @@ def test_an_unclear_meaning_is_skipped(repo, document):
         Builder(Content(repo), Unsure(), use_wikidata=False).build(document)
 
 
+def test_an_sec_filing_needs_a_more_certain_meaning(repo, document):
+    from puzzle_pipeline.build import Builder, Skip
+    from puzzle_pipeline.content import Content
+
+    class Fairly:
+        def __call__(self, text, labels, multi_label):
+            return {label: (0.0 if multi_label else 0.5 if "cutting jobs" in label else 0.1) for label in labels}
+
+    builder = Builder(Content(repo), Fairly(), use_wikidata=False)
+    assert builder.build(document).meaning.label == "Layoffs"
+    document.source = "edgar"
+    with pytest.raises(Skip, match="unclear meaning"):
+        builder.build(document)
+
+
 def test_a_dry_run_saves_no_checked_announcements(run, tmp_path, document, monkeypatch):
     from datetime import date
 

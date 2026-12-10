@@ -3,6 +3,7 @@ words a quote must avoid so it does not give its meaning away."""
 from __future__ import annotations
 
 import re
+from typing import Iterable
 
 _N = r"(?:\d[\d,.]*|hundreds|thousands|dozens) "  # a count of things
 _SOME = r"(?:\w+ ){0,3}"  # up to three words in between
@@ -69,31 +70,38 @@ PLAIN: dict[str, str] = {
 _COMPILED = {label: re.compile(rf"\b(?:{p})\b", re.I) for label, p in PLAIN.items()}
 
 
-def stated(text: str) -> list[str]:
-    """The meaning labels `text` states in plain words, in PLAIN order."""
-    return [label for label, p in _COMPILED.items() if p.search(text)]
+def stated(text: str, ignore: Iterable[str] = ()) -> list[str]:
+    """The meaning labels `text` states in plain words, in PLAIN order, leaving out the labels in `ignore`."""
+    return [label for label, p in _COMPILED.items() if label not in ignore and p.search(text)]
 
 
-def blunt(text: str) -> bool:
-    """`text` states some bad news in plain words: as a quote it would give its meaning away."""
-    return any(p.search(text) for p in _COMPILED.values())
+def blunt(text: str, ignore: Iterable[str] = ()) -> bool:
+    """`text` states some bad news in plain words: as a quote it would give its meaning away. Labels in
+    `ignore` do not count."""
+    return any(p.search(text) for label, p in _COMPILED.items() if label not in ignore)
 
 
-def plain_sentences(texts: list[str], limit: int = 3) -> list[str]:
+def plain_sentences(
+    texts: list[str], limit: int = 3, ignore: Iterable[str] = (), skip: re.Pattern[str] | None = None
+) -> list[str]:
     """The first `limit` sentences of `texts` that state bad news plainly: the facts a classifier can
-    read reliably, unlike the euphemism itself. Sentences are split at end punctuation, which is
-    enough for this and much faster than a full sentence splitter on long articles."""
+    read reliably, unlike the euphemism itself. A sentence counts only through a label outside `ignore`,
+    and never when `skip` matches it. Sentences are split at end punctuation, which is enough for this
+    and much faster than a full sentence splitter on long articles."""
     found = []
     for text in texts:
         for sentence in re.split(r"(?<=[.!?])\s+", text):
-            if blunt(sentence) and len(sentence.split()) <= 80:
+            if blunt(sentence, ignore) and len(sentence.split()) <= 80 and not (skip and skip.search(sentence)):
                 found.append(sentence.strip())
                 if len(found) == limit:
                     return found
     return found
 
 
-def states_bad_news(title: str, texts: list[str]) -> bool:
+def states_bad_news(
+    title: str, texts: list[str], ignore: Iterable[str] = (), skip: re.Pattern[str] | None = None
+) -> bool:
     """The document is about bad news: its title states some plainly, or two sentences of its text do.
-    One plain sentence in a long post is often a side remark ("a delay in the supply chain")."""
-    return blunt(title) or len(plain_sentences(texts, limit=2)) == 2
+    One plain sentence in a long post is often a side remark ("a delay in the supply chain").
+    `ignore` and `skip` work as in plain_sentences."""
+    return blunt(title, ignore) or len(plain_sentences(texts, limit=2, ignore=ignore, skip=skip)) == 2

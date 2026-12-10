@@ -11,6 +11,10 @@ def test_blunt_and_boilerplate_sentences_score_zero():
     assert score("This release contains forward-looking statements about how we streamline and realign.").score == 0
     footnote = "These consist of expenses related to our realignment, stock-based compensation and other charges."
     assert score(footnote).score == 0
+    bullet = "• our ability to realign and streamline our teams amid evolving trends in our industry;"
+    assert score(bullet).score == 0
+    measure = "We believe it is useful for investors to see how we streamline and realign our teams."
+    assert score(measure).score == 0
 
 
 def test_too_short_or_too_long_scores_zero():

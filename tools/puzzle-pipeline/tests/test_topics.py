@@ -1,3 +1,5 @@
+import re
+
 from puzzle_pipeline.classify import MEANINGS
 from puzzle_pipeline.topics import PLAIN, blunt, plain_sentences, stated, states_bad_news
 
@@ -28,3 +30,12 @@ def test_bad_news_needs_a_headline_or_two_plain_sentences():
     assert states_bad_news("Example Corp A closes 30 stores", [])
     assert not states_bad_news("A new app", ["Our supply chain had a delay last spring. We love apps."])
     assert states_bad_news("A new app", ["There was a delay last spring.", "We are cutting 50 jobs."])
+
+
+def test_ignored_labels_and_skipped_sentences_do_not_count():
+    texts = ["Revenue declined 4% this year. Profits fell in every region."]
+    assert states_bad_news("Results", texts)
+    assert not states_bad_news("Results", texts, ignore=["Profits falling"])
+    assert stated("Sales fell and 200 jobs go.", ignore=["Profits falling"]) == ["Layoffs"]
+    footnote = re.compile("footnote")
+    assert plain_sentences(["A footnote on 200 jobs. We cut 50 jobs."], skip=footnote) == ["We cut 50 jobs."]
