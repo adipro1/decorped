@@ -150,6 +150,8 @@
     text-align: center;
     line-height: 1.15;
     backface-visibility: hidden;
+    /* Lets a long word size itself to the tile (cqi below), whatever the screen width. */
+    container-type: inline-size;
   }
   .tile b {
     max-width: 100%;
@@ -157,7 +159,11 @@
     font-weight: 700;
     /* Last resort on the narrowest phones: break a long word at its soft hyphen rather than spill out. */
     hyphens: manual;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+  }
+  /* A word like "Entertainment" shrinks to fit the tile's width at any screen size, down to 10px. */
+  .tile b.long {
+    font-size: clamp(0.625rem, 12.5cqi, 0.9375rem);
   }
   .tile small {
     font-size: 0.78rem;
@@ -206,9 +212,6 @@
     }
     .tile b {
       font-size: clamp(0.75rem, 3.6vw, 0.875rem);
-    }
-    .tile b.long {
-      font-size: clamp(0.625rem, 2.6vw, 0.6875rem);
     }
   }
 </style>
