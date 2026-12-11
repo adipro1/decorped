@@ -6,7 +6,7 @@
     step: string;
     number: number;
     total: number;
-    /** The day's quote: set in the quote's serif inside the clue, so the new words around it stand out. */
+    /** The day's quote: highlighted inside the clue, so players see which part they already read. */
     quote: string;
   }
   let { step, number, total, quote }: Props = $props();
@@ -63,11 +63,13 @@
     margin: 0;
     line-height: 1.5;
   }
-  /* The day's quote, already read above: set in the quote's serif so it reads as "the quote", at full contrast. */
+  /* The day's quote, already read above: a soft yellow marker, same font, full contrast. */
   .seen {
-    font-family: var(--serif);
-    font-size: 1.1em;
-    color: var(--ink);
+    padding: 1px 2px;
+    border-radius: 3px;
+    background: var(--marker);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
   }
   .mask {
     background: var(--redact);
