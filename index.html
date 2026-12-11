@@ -29,6 +29,8 @@
     />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Home-screen icon (iPhone and iPad), 180×180: public/apple-touch-icon.png. -->
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -39,6 +41,21 @@
   </head>
   <body>
     <div id="app"></div>
+    <noscript>
+      <p
+        style="
+          max-width: 32em;
+          margin: 20vh auto;
+          padding: 0 24px;
+          font:
+            18px/1.5 system-ui,
+            sans-serif;
+          text-align: center;
+        "
+      >
+        Decorped is a daily puzzle game that runs in your browser. Turn on JavaScript to play.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
