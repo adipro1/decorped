@@ -1,13 +1,16 @@
 <script lang="ts">
   // The day's corporate quote, large in round 1 and smaller once the player moves on.
+  import { startsMidSentence } from './format';
   interface Props {
     text: string;
     size?: 'large' | 'small';
   }
   let { text, size = 'large' }: Props = $props();
+  // A quote cut from the middle of a sentence gets a leading ellipsis; the quote text itself is unchanged.
+  const lead = $derived(startsMidSentence(text) ? '…' : '');
 </script>
 
-<blockquote class={size}>“{text}”</blockquote>
+<blockquote class={size}>“{lead}{text}”</blockquote>
 
 <style>
   blockquote {

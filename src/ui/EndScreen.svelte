@@ -5,7 +5,13 @@
   import { compareCompanies } from '../game';
   import { shareText } from '../share/shareText';
   import Icon from './Icon.svelte';
-  import { formatCountdown, hintKinds, msUntilNextPuzzle } from './format';
+  import {
+    formatCountdown,
+    hintKinds,
+    isGenericExplanation,
+    msUntilNextPuzzle,
+    startsMidSentence,
+  } from './format';
   import { rise } from './motion';
 
   interface Props {
@@ -98,10 +104,12 @@
   <p class="sub" in:rise={{ delay: 160 }}>said it, and it meant <b>{meaning.toLowerCase()}</b>.</p>
 
   <figure in:rise={{ delay: 260 }}>
-    <blockquote>“{puzzle.quote}”</blockquote>
+    <blockquote>“{startsMidSentence(puzzle.quote) ? '…' : ''}{puzzle.quote}”</blockquote>
     <figcaption>
-      {puzzle.meaningExplained}
-      <br />
+      {#if !isGenericExplanation(puzzle.meaningExplained)}
+        {puzzle.meaningExplained}
+        <br />
+      {/if}
       <a href={puzzle.sourceUrl} target="_blank" rel="noopener noreferrer">{puzzle.sourceTitle}</a>, {date}
     </figcaption>
   </figure>
