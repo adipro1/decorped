@@ -257,8 +257,8 @@
     box-shadow: inset 0 0 0 1.5px var(--line);
     cursor: default;
   }
-  /* Past day you're on (today already has its own outline): a ring just outside the tile: a pseudo-element, so it follows the rounded corners and leaves each status's own border alone. */
-  .current:not(.today)::after {
+  /* Past day you are on (today has its own outline; a future day, open only through Test tools, gets none): a ring just outside the tile: a pseudo-element, so it follows the rounded corners and leaves each status's own border alone. */
+  .current:not(.today, .future)::after {
     content: '';
     position: absolute;
     inset: -4px;
