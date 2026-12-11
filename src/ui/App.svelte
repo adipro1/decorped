@@ -176,17 +176,19 @@
 
 {#if ADMIN_TOOLS || IS_DEMO_CONTENT}
   <div class="demo" role="note">
-    <span>Test version: the puzzles aren’t checked against their sources yet.</span>
+    <span class="long">Test version: the puzzles aren’t checked against their sources yet.</span>
+    <span class="short">Test version: puzzles not checked yet</span>
     {#if ADMIN_TOOLS}
       <span class="dev">
         <button
           type="button"
+          class="extra"
           onclick={() => play(randomPuzzleNumber(PUZZLES.length, number, Math.random()), true)}
         >
           Random puzzle
         </button>
-        <button type="button" onclick={() => play(number, true)}>Restart</button>
-        <button type="button" onclick={() => (dialog = 'admin')}>Admin</button>
+        <button type="button" class="extra" onclick={() => play(number, true)}>Restart</button>
+        <button type="button" onclick={() => (dialog = 'admin')}>Test tools</button>
       </span>
     {/if}
   </div>
@@ -332,6 +334,24 @@
     color: var(--ink);
     font-size: 0.8125rem;
     font-weight: 600;
+  }
+  .short {
+    display: none;
+  }
+  /* Phones: one line, and the admin panel holds Random puzzle and Restart too. */
+  @media (max-width: 600px) {
+    .demo {
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      text-align: left;
+    }
+    .long,
+    .extra {
+      display: none;
+    }
+    .short {
+      display: inline;
+    }
   }
   .dev button[aria-pressed='true'] {
     background: var(--ink);

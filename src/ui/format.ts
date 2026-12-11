@@ -21,6 +21,19 @@ export function splitMasked(step: string): TextPart[] {
   return parts;
 }
 
+/** A reveal step's parts, with the day's quote (which the player has already read) marked `seen`. */
+export function splitClue(step: string, quote: string): (TextPart & { seen: boolean })[] {
+  const at = quote ? step.indexOf(quote) : -1;
+  const plain = (text: string): (TextPart & { seen: boolean })[] =>
+    splitMasked(text).map((part) => ({ ...part, seen: false }));
+  if (at < 0) return plain(step);
+  return [
+    ...plain(step.slice(0, at)),
+    { text: quote, hidden: false, seen: true },
+    ...plain(step.slice(at + quote.length)),
+  ];
+}
+
 /** Milliseconds from `now` until the next local midnight, when the next puzzle starts. */
 export function msUntilNextPuzzle(now: Date): number {
   const midnight = new Date(now);

@@ -28,7 +28,12 @@
 {#if latest !== undefined}
   {#key steps.length}
     <div in:rise>
-      <Clue step={latest} number={steps.length} total={puzzle.revealSteps.length} />
+      <Clue
+        step={latest}
+        number={steps.length}
+        total={puzzle.revealSteps.length}
+        quote={puzzle.quote}
+      />
     </div>
   {/key}
 {/if}

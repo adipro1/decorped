@@ -7,6 +7,7 @@ import {
   withSoftBreaks,
   hintKinds,
   msUntilNextPuzzle,
+  splitClue,
   splitMasked,
 } from '../src/ui/format';
 
@@ -98,5 +99,27 @@ describe('withSoftBreaks', () => {
     expect(withSoftBreaks('Entertainment')).toBe('Enter­tainment');
     expect(withSoftBreaks('Denmark')).toBe('Denmark');
     expect(withSoftBreaks('South Korea')).toBe('South Korea');
+  });
+});
+
+describe('splitClue', () => {
+  it('marks the quote inside a reveal step as already seen', () => {
+    const parts = splitClue(
+      'Before. Said the quote here. [COMPANY] after.',
+      'Said the quote here.',
+    );
+    expect(parts).toEqual([
+      { text: 'Before. ', hidden: false, seen: false },
+      { text: 'Said the quote here.', hidden: false, seen: true },
+      { text: ' ', hidden: false, seen: false },
+      { text: 'company', hidden: true, seen: false },
+      { text: ' after.', hidden: false, seen: false },
+    ]);
+  });
+
+  it('leaves a step without the quote as it is', () => {
+    expect(splitClue('No match.', 'Elsewhere.')).toEqual([
+      { text: 'No match.', hidden: false, seen: false },
+    ]);
   });
 });
