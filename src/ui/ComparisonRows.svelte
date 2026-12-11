@@ -2,7 +2,7 @@
   // Comparison rows: one row per company guess with industry, country, founded and size hints. New rows flip in.
   import type { Company, Comparison } from '../shared/types';
   import { compareCompanies } from '../game';
-  import { BAND_SHORT, INDUSTRY_LABELS, countryName } from './format';
+  import { BAND_SHORT, INDUSTRY_LABELS, countryName, hasLongWord, withSoftBreaks } from './format';
   import { untrack } from 'svelte';
   import { FLIP_STAGGER, flip } from './motion';
 
@@ -103,7 +103,9 @@
             aria-hidden="true"
             in:flip|global={{ delay: i * FLIP_STAGGER }}
           >
-            <b>{tile.value}</b><small>{tile.note}</small>
+            <b class:long={hasLongWord(tile.value)}>{withSoftBreaks(tile.value)}</b><small>
+              {tile.note}
+            </small>
           </span>
         {/each}
       </li>
@@ -150,8 +152,12 @@
     backface-visibility: hidden;
   }
   .tile b {
+    max-width: 100%;
     font-size: 0.9375rem;
     font-weight: 700;
+    /* Last resort on the narrowest phones: break a long word at its soft hyphen rather than spill out. */
+    hyphens: manual;
+    overflow-wrap: anywhere;
   }
   .tile small {
     font-size: 0.78rem;
@@ -199,7 +205,10 @@
       margin-top: 8px;
     }
     .tile b {
-      font-size: 0.875rem;
+      font-size: clamp(0.75rem, 3.6vw, 0.875rem);
+    }
+    .tile b.long {
+      font-size: clamp(0.625rem, 2.6vw, 0.6875rem);
     }
   }
 </style>
