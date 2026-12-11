@@ -6,9 +6,11 @@ import {
   hasLongWord,
   withSoftBreaks,
   hintKinds,
+  isGenericExplanation,
   msUntilNextPuzzle,
   splitClue,
   splitMasked,
+  startsMidSentence,
 } from '../src/ui/format';
 
 describe('splitMasked', () => {
@@ -121,5 +123,25 @@ describe('splitClue', () => {
     expect(splitClue('No match.', 'Elsewhere.')).toEqual([
       { text: 'No match.', hidden: false, seen: false },
     ]);
+  });
+});
+
+describe('startsMidSentence', () => {
+  it('is true for a quote that starts with a lowercase letter', () => {
+    expect(startsMidSentence('cutting back on things.')).toBe(true);
+    expect(startsMidSentence('We are cutting back.')).toBe(false);
+    expect(startsMidSentence('2026 will be different.')).toBe(false);
+  });
+});
+
+describe('isGenericExplanation', () => {
+  it('hides explanations that only restate the meaning', () => {
+    expect(isGenericExplanation('The company cut jobs.')).toBe(true);
+    expect(isGenericExplanation('The company is shutting down a service.')).toBe(true);
+  });
+
+  it('keeps explanations with a number or a name', () => {
+    expect(isGenericExplanation('The company cut about 400 jobs.')).toBe(false);
+    expect(isGenericExplanation('The company is closing its Springfield factory.')).toBe(false);
   });
 });

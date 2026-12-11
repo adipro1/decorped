@@ -117,3 +117,17 @@ export function withSoftBreaks(value: string): string {
 export function hasLongWord(value: string, limit = 9): boolean {
   return value.split(/\s+/).some((word) => word.length > limit);
 }
+
+/** True when a quote starts mid-sentence (lowercase first letter), so the UI shows a leading "…". */
+export function startsMidSentence(quote: string): boolean {
+  return /^\p{Ll}/u.test(quote.trim());
+}
+
+/**
+ * True for a one-size-fits-all explanation such as "The company cut jobs.": no number and no name
+ * after the first word. The end screen hides those, because the line above already says the meaning.
+ */
+export function isGenericExplanation(text: string): boolean {
+  const words = text.trim().split(/\s+/).slice(1);
+  return !/\d/.test(text) && !words.some((word) => /^\p{Lu}/u.test(word));
+}
