@@ -83,3 +83,24 @@ export function hintKinds(c: Comparison): HintKind[] {
 export function countOf(n: number, singular: string, plural = `${singular}s`): string {
   return `${n} ${n === 1 ? singular : plural}`;
 }
+
+/** Where long tile words may break with a hyphen on the narrowest phones (soft hyphens). */
+const SOFT_BREAKS: Record<string, string> = {
+  Entertainment: 'Enter\u00ADtainment',
+  Switzerland: 'Switzer\u00ADland',
+  Luxembourg: 'Luxem\u00ADbourg',
+  Netherlands: 'Nether\u00ADlands',
+};
+
+/** A tile value with soft hyphens in its long words, so they break cleanly instead of anywhere. */
+export function withSoftBreaks(value: string): string {
+  return value
+    .split(' ')
+    .map((word) => SOFT_BREAKS[word] ?? word)
+    .join(' ');
+}
+
+/** True when a tile value holds a word too long for a quarter of a phone screen ("Entertainment"). */
+export function hasLongWord(value: string, limit = 9): boolean {
+  return value.split(/\s+/).some((word) => word.length > limit);
+}

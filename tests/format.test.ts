@@ -3,6 +3,8 @@ import {
   countOf,
   countryName,
   formatCountdown,
+  hasLongWord,
+  withSoftBreaks,
   hintKinds,
   msUntilNextPuzzle,
   splitMasked,
@@ -78,5 +80,23 @@ describe('countOf', () => {
   it('takes an irregular plural', () => {
     expect(countOf(1, 'guess', 'guesses')).toBe('1 guess');
     expect(countOf(4, 'guess', 'guesses')).toBe('4 guesses');
+  });
+});
+
+describe('hasLongWord', () => {
+  it('flags single words too long for a phone tile', () => {
+    expect(hasLongWord('Entertainment')).toBe(true);
+    expect(hasLongWord('Luxembourg')).toBe(true);
+    expect(hasLongWord('South Korea')).toBe(false);
+    expect(hasLongWord('100k–500k')).toBe(false);
+    expect(hasLongWord('USA')).toBe(false);
+  });
+});
+
+describe('withSoftBreaks', () => {
+  it('adds a soft hyphen to known long words only', () => {
+    expect(withSoftBreaks('Entertainment')).toBe('Enter­tainment');
+    expect(withSoftBreaks('Denmark')).toBe('Denmark');
+    expect(withSoftBreaks('South Korea')).toBe('South Korea');
   });
 });
