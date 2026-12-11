@@ -6,7 +6,7 @@
     step: string;
     number: number;
     total: number;
-    /** The day's quote: shown faded inside the clue, so the new words around it stand out. */
+    /** The day's quote: set in the quote's serif inside the clue, so the new words around it stand out. */
     quote: string;
   }
   let { step, number, total, quote }: Props = $props();
@@ -63,8 +63,11 @@
     margin: 0;
     line-height: 1.5;
   }
+  /* The day's quote, already read above: set in the quote's serif so it reads as "the quote", at full contrast. */
   .seen {
-    color: var(--muted);
+    font-family: var(--serif);
+    font-size: 1.1em;
+    color: var(--ink);
   }
   .mask {
     background: var(--redact);

@@ -29,7 +29,7 @@
   --surface: #ffffff;
   --surface-line: #e3e3e3;
   --surface-hover: #f4f4f4;
-  --redact: #c8c8cd;
+  --redact: #8e8e94;
   /* A hairline around dialogs: only needed on dark, where the shadow doesn't show. */
   --surface-edge: transparent;
   --radius: 8px;
