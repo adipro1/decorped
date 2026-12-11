@@ -12,6 +12,8 @@
   --miss: #e6e6e6;
   --miss-ink: #55555a;
   --dir: #ffc22e;
+  /* Highlighter behind the day's quote inside a clue. */
+  --marker: #ffe9a8;
   --accent: #3a50ad;
   /* The right-hand stripe; the same blue as --accent in light mode. */
   --blue: #3a50ad;
@@ -54,6 +56,7 @@
    choice before the first paint). Same palette (green, yellow, blue) on a dark grey; the
    coloured tiles keep dark text, and the blue for rings and links is lighter so it reads on dark. */
 :root[data-theme='dark'] {
+  --marker: rgba(255, 194, 46, 0.24);
   color-scheme: dark;
   --bg: #161618;
   --ink: #f2f2f3;
