@@ -39,7 +39,7 @@
   const numbers = $derived(Array.from({ length: count }, (_v, i) => i + 1));
 </script>
 
-<Modal title="Admin" {onclose}>
+<Modal title="Test tools" {onclose}>
   {#snippet children(close)}
     <p class="lead">
       Puzzle #{number} of {count}
