@@ -7,9 +7,14 @@
       "The Wall Street Journal first reported the news, citing an internal memo sent to employees. “Our mission—to entertain the world—is ambitious, and delivering on it requires us to be disciplined about where we prioritize our people and resources,” the Journal cited the company’s co-CEOs Ted Sarandos and Greg Peters as writing in the memo. The layoffs come in the wake of a protracted bidding war for Warner Bros. Discovery’s streaming and studio businesses that [COMPANY] lost to Paramount Skydance earlier this year.",
       "The Wall Street Journal first reported the news, citing an internal memo sent to employees. “Our mission—to entertain the world—is ambitious, and delivering on it requires us to be disciplined about where we prioritize our people and resources,” the Journal cited the company’s co-CEOs Ted Sarandos and Greg Peters as writing in the memo. The layoffs come in the wake of a protracted bidding war for Warner Bros. Discovery’s streaming and studio businesses that [COMPANY] lost to Paramount Skydance earlier this year. [COMPANY] ostensibly saw great potential in Warner Bros.’ assets, which include its studios, HBO, streaming platforms, games, and TV networks such as CNN and HGTV."
     ],
-    "meaningOptions": ["Smaller for same price", "Layoffs", "Closing locations", "Service outage"],
+    "meaningOptions": [
+      "Hiring freeze",
+      "Layoffs",
+      "Cutting back on shows",
+      "Moving staff between teams"
+    ],
     "correctMeaning": 1,
-    "meaningExplained": "The company cut jobs.",
+    "meaningExplained": "The company laid off staff, months after losing a bidding war for Warner Bros.",
     "companyId": "netflix",
     "date": "2026-10-14",
     "sourceUrl": "https://techcrunch.com/2026/10/14/netflix-to-lay-off-1000-staff-amid-intensifying-competition-for-user-attention/",
@@ -25,13 +30,13 @@
       "The move comes a few months after [COMPANY] began removing access to [COMPANY] Assistant on [PRODUCT] mobile devices, in favor of its more advanced AI assistant, [PRODUCT]. The updates will \"simplify how you manage your smart home app experience and bring a much more capable voice assistant to your speakers and smart displays,\" the company said in a post on its support website. When will [PRODUCT] devices be removed from the [PRODUCT] app? The [PRODUCT] app (on [PRODUCT], iOS, and the web) will no longer be available Jan. 25, 2027, so you will need to move your devices to the [COMPANY] Home app by then."
     ],
     "meaningOptions": [
-      "Product cancelled",
-      "Feature removed",
-      "Service shutting down",
-      "Service outage"
+      "App redesign",
+      "Price increase",
+      "App shutting down",
+      "Speakers discontinued"
     ],
     "correctMeaning": 2,
-    "meaningExplained": "The company is shutting down a service.",
+    "meaningExplained": "An older smart home app closes on 25 January 2027, and users must move their devices to another app.",
     "companyId": "google",
     "date": "2026-11-20",
     "sourceUrl": "https://www.usatoday.com/story/tech/2026/11/20/google-shutting-down-nest-app-google-assistant/92882819007/",
@@ -46,14 +51,9 @@
       "“AI is changing how attacks happen,” [COMPANY] said. “We were already using AI to find and fix vulnerabilities, and we’re expanding that work and applying lessons from this incident to help make our systems more secure.”",
       "“AI is changing how attacks happen,” [COMPANY] said. “We were already using AI to find and fix vulnerabilities, and we’re expanding that work and applying lessons from this incident to help make our systems more secure.” The notice to customers came just hours after a rare, unified statement was released late Wednesday in which Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, and Oracle said they “strongly support” guidance issued this week by the US government urging organizations to immediately begin adopting advanced encryption algorithms to protect their digital systems and information."
     ],
-    "meaningOptions": [
-      "Service outage",
-      "Data breach",
-      "Closing locations",
-      "Smaller for same price"
-    ],
+    "meaningOptions": ["Service outage", "Data breach", "New AI features", "Security upgrade"],
     "correctMeaning": 1,
-    "meaningExplained": "Hackers got into the company's systems and data.",
+    "meaningExplained": "Hackers got into the company's systems and customer data, and it told customers that AI is changing how attacks happen.",
     "companyId": "doordash",
     "date": "2026-12-03",
     "sourceUrl": "https://www.cnn.com/2026/12/04/business/doordash-customer-data-breach-ai-hnk",
@@ -69,7 +69,7 @@
       "They reflect your work and the tough choices we’ve made, always with listeners, artists, authors and creators at the center. To pursue the opportunities ahead with more focus, we are changing how we organize our leadership and simplifying how we work across the company. Today, that means saying goodbye to approximately 5% of our workforce, around 400 colleagues. This is the hardest kind of decision we make. We are also proposing changes in some countries, subject to workers council consultation, that may affect around 250 roles in 2027.",
       "They reflect your work and the tough choices we’ve made, always with listeners, artists, authors and creators at the center. To pursue the opportunities ahead with more focus, we are changing how we organize our leadership and simplifying how we work across the company. Today, that means saying goodbye to approximately 5% of our workforce, around 400 colleagues. This is the hardest kind of decision we make. We are also proposing changes in some countries, subject to workers council consultation, that may affect around 250 roles in 2027. We know how painful this is for those leaving, for those facing uncertainty, and for the teams around them."
     ],
-    "meaningOptions": ["CEO leaving", "Closing locations", "Product cancelled", "Layoffs"],
+    "meaningOptions": ["CEO stepping down", "Fewer offices", "Price increase", "Layoffs"],
     "correctMeaning": 3,
     "meaningExplained": "The company cut about 400 jobs, roughly 5% of its staff.",
     "companyId": "spotify",
@@ -87,9 +87,9 @@
       "[COMPANY] concluded that it could not produce vehicles profitably at Niehl. “This is a difficult decision, and we recognize the impact it will have on dedicated employees, their families and the Cologne community. They have built high-quality cars with skill and pride for generations, but no amount of effort on the factory floor can close the cost gap we face in Germany,” said Jim Baumbick, president, [COMPANY] Europe. “Building a vibrant, sustainably profitable future in Europe requires us to address the losses we have experienced in our passenger vehicle business for more than a decade.",
       "Sustained losses in [COMPANY]’s European passenger vehicle business prompted a review of the plant. [COMPANY] concluded that it could not produce vehicles profitably at Niehl. “This is a difficult decision, and we recognize the impact it will have on dedicated employees, their families and the Cologne community. They have built high-quality cars with skill and pride for generations, but no amount of effort on the factory floor can close the cost gap we face in Germany,” said Jim Baumbick, president, [COMPANY] Europe. “Building a vibrant, sustainably profitable future in Europe requires us to address the losses we have experienced in our passenger vehicle business for more than a decade."
     ],
-    "meaningOptions": ["Product cancelled", "Closing locations", "Layoffs", "Profits falling"],
+    "meaningOptions": ["Car model cancelled", "Factory closing", "Pay cuts", "Product recall"],
     "correctMeaning": 1,
-    "meaningExplained": "The company is closing stores, offices or factories.",
+    "meaningExplained": "The company decided it could not build cars profitably at its Cologne factory, after more than a decade of losses in Europe.",
     "companyId": "ford",
     "date": "2026-12-01",
     "sourceUrl": "https://www.sec.gov/Archives/edgar/data/37996/000003799626000197/exhibit99todecember12026.htm",
@@ -107,13 +107,13 @@
       "The outage also knocked out the company’s [PRODUCT] AI tools and [PRODUCT] security screening [PRODUCT], and prevented system administrators from accessing their internal [PRODUCT] dashboards and features. Some users reportedly experienced issues with accessing their cloud-based [PRODUCT] computers. [COMPANY] hasn’t yet said what caused the issues, only saying the outage involved “a large number of servers being unexpectedly unavailable.” The company said it continues to investigate the cause. The outage affected a broad range of industries, including TechCrunch’s own email. We’ve reached out to [COMPANY] for comment about the incident."
     ],
     "meaningOptions": [
-      "Service shutting down",
-      "Closing locations",
+      "Data centre closing",
+      "Planned maintenance",
       "Service outage",
-      "Smaller for same price"
+      "Price increase"
     ],
     "correctMeaning": 2,
-    "meaningExplained": "The company's service stopped working for many people.",
+    "meaningExplained": "A big outage knocked out the company's cloud email and AI tools for businesses around the world.",
     "companyId": "microsoft",
     "date": "2026-11-13",
     "sourceUrl": "https://techcrunch.com/2026/11/13/microsoft-latest-email-outage-turned-into-a-full-blown-global-cloud-crisis/",
@@ -129,13 +129,13 @@
       "That’s especially true for developers that are new to [PRODUCT] who “are waiting longer than normal to complete the onboarding process,” [COMPANY] writes. In light of these problems, [COMPANY] writes that it is “taking more time to work on improvements that won’t be ready in time for February.” This includes previously announced submission process improvements aimed at “helping developers solve any potential issues on their own without having to wait for a review.” It also includes hiring additional staff to handle the influx of submissions, which could be a big change for a company with as few employees and immense profits as [COMPANY]."
     ],
     "meaningOptions": [
-      "Product cancelled",
-      "Service shutting down",
+      "Product launch delayed",
+      "Price increase",
       "Event cancelled",
-      "Service outage"
+      "Hiring freeze"
     ],
     "correctMeaning": 2,
-    "meaningExplained": "The company cancelled an event.",
+    "meaningExplained": "The company called off a game-demo event planned for February, while it struggles with a flood of new game submissions.",
     "companyId": "valve",
     "date": "2026-11-30",
     "sourceUrl": "https://arstechnica.com/gaming/2026/11/valve-cancels-its-next-steam-next-fest-amid-a-glut-of-ai-aided-demos/",
@@ -150,7 +150,7 @@
       "Reuters reported earlier on the cuts, citing an internal memo from the company’s chief executive officer. “As we work to capture the significant opportunity ahead, this step was taken to ensure we continue to operate from a position of strength by aligning our teams and resources with our top strategic priorities,” an [COMPANY] spokesperson said in an emailed statement. The company’s shares gained about 1.2% at 11:05 a.m. in New York.",
       "Reuters reported earlier on the cuts, citing an internal memo from the company’s chief executive officer. “As we work to capture the significant opportunity ahead, this step was taken to ensure we continue to operate from a position of strength by aligning our teams and resources with our top strategic priorities,” an [COMPANY] spokesperson said in an emailed statement. The company’s shares gained about 1.2% at 11:05 a.m. in New York. [COMPANY] in May rejected a $56-billion takeover offer from Gamestop Corp. Chief Executive Officer Ryan Cohen, describing the bid as “neither credible nor attractive.”"
     ],
-    "meaningOptions": ["Closing locations", "Layoffs", "Smaller for same price", "Service outage"],
+    "meaningOptions": ["Company being sold", "Layoffs", "Fees going up", "Offices closing"],
     "correctMeaning": 1,
     "meaningExplained": "The company cut about 1,000 jobs, roughly 9% of its staff.",
     "companyId": "ebay",
@@ -171,12 +171,12 @@
     ],
     "meaningOptions": [
       "Profits falling",
-      "Smaller for same price",
-      "Closing locations",
-      "Price increase"
+      "Product delayed",
+      "Factory closing",
+      "Stock running out"
     ],
     "correctMeaning": 3,
-    "meaningExplained": "The company raised its prices.",
+    "meaningExplained": "The company is short of parts, so the 512 GB model will sell out with no new waitlist, and the 2 TB waitlist is longer than it can make.",
     "companyId": "valve",
     "date": "2026-11-19",
     "sourceUrl": "https://www.polygon.com/steam-machine-possible-price-hike/",
@@ -192,14 +192,9 @@
       "He continued: “We don’t look at it as a cost-cutting exercise. This is the ability to simplify in order to move faster, to be more nimble in decision-making, and I think really create capacity, you know, to invest for growth.” Part of [COMPANY]’s growth initiatives involve stepping up its push into wireless services and business services. For the third quarter, revenue in [COMPANY]’s connectivity and platforms business fell 2.7% to $19.66 billion, as it saw continued net losses of broadband and cable TV subscribers.",
       "He continued: “We don’t look at it as a cost-cutting exercise. This is the ability to simplify in order to move faster, to be more nimble in decision-making, and I think really create capacity, you know, to invest for growth.” Part of [COMPANY]’s growth initiatives involve stepping up its push into wireless services and business services. For the third quarter, revenue in [COMPANY]’s connectivity and platforms business fell 2.7% to $19.66 billion, as it saw continued net losses of broadband and cable TV subscribers. Revenue from [PRODUCT]’s TV, film and theme parks operations rose 6.5% to $10.54 billion."
     ],
-    "meaningOptions": [
-      "Smaller for same price",
-      "Layoffs",
-      "Closing locations",
-      "Company being sold"
-    ],
+    "meaningOptions": ["Hiring spree", "Layoffs", "Price increase", "Moving headquarters"],
     "correctMeaning": 1,
-    "meaningExplained": "The company cut jobs.",
+    "meaningExplained": "The company cut jobs and took a $1 billion restructuring charge, while saying it was not a cost-cutting exercise.",
     "companyId": "comcast",
     "date": "2026-10-22",
     "sourceUrl": "https://variety.com/2026/tv/news/comcast-layoffs-nbcuniversal-spin-off-1-billion-restructuring-charge-1236920356/",

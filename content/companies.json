@@ -15,7 +15,7 @@
     "industry": "tech",
     "country": "US",
     "founded": 1998,
-    "employeesBand": 4
+    "employeesBand": 5
   },
   {
     "id": "doordash",
@@ -23,7 +23,7 @@
     "aliases": [],
     "industry": "food-drink",
     "country": "US",
-    "founded": 2012,
+    "founded": 2013,
     "employeesBand": 3
   },
   {
@@ -31,8 +31,8 @@
     "name": "Spotify",
     "aliases": [],
     "industry": "entertainment",
-    "country": "LU",
-    "founded": 2007,
+    "country": "SE",
+    "founded": 2006,
     "employeesBand": 2
   },
   {
@@ -141,7 +141,7 @@
     "industry": "entertainment",
     "country": "JP",
     "founded": 1946,
-    "employeesBand": 5
+    "employeesBand": 4
   },
   {
     "id": "roblox",
@@ -168,7 +168,7 @@
     "industry": "gaming",
     "country": "US",
     "founded": 1993,
-    "employeesBand": 2
+    "employeesBand": 3
   },
   {
     "id": "unity",
@@ -258,7 +258,7 @@
     "industry": "food-drink",
     "country": "US",
     "founded": 1993,
-    "employeesBand": 3
+    "employeesBand": 5
   },
   {
     "id": "coca-cola",
@@ -266,7 +266,7 @@
     "aliases": ["Coke", "The Coca-Cola Company"],
     "industry": "food-drink",
     "country": "US",
-    "founded": 1886,
+    "founded": 1892,
     "employeesBand": 4
   },
   {
@@ -275,7 +275,7 @@
     "aliases": ["Pepsi"],
     "industry": "food-drink",
     "country": "US",
-    "founded": 1961,
+    "founded": 1902,
     "employeesBand": 5
   },
   {
@@ -338,7 +338,7 @@
     "aliases": [],
     "industry": "retail",
     "country": "US",
-    "founded": 1980,
+    "founded": 1984,
     "employeesBand": 2
   },
   {
@@ -384,7 +384,7 @@
     "industry": "tech",
     "country": "US",
     "founded": 1968,
-    "employeesBand": 5
+    "employeesBand": 4
   },
   {
     "id": "verizon",
@@ -393,7 +393,7 @@
     "industry": "telecom",
     "country": "US",
     "founded": 1983,
-    "employeesBand": 5
+    "employeesBand": 4
   },
   {
     "id": "t-mobile",
@@ -401,8 +401,8 @@
     "aliases": [],
     "industry": "telecom",
     "country": "US",
-    "founded": 2001,
-    "employeesBand": 3
+    "founded": 1994,
+    "employeesBand": 4
   },
   {
     "id": "robinhood",
@@ -419,7 +419,7 @@
     "aliases": ["Samsung Electronics"],
     "industry": "tech",
     "country": "KR",
-    "founded": 1969,
+    "founded": 1938,
     "employeesBand": 5
   },
   {
@@ -447,7 +447,7 @@
     "industry": "telecom",
     "country": "FI",
     "founded": 1865,
-    "employeesBand": 5
+    "employeesBand": 4
   },
   {
     "id": "netease",
@@ -500,7 +500,7 @@
     "aliases": ["Honda Motor", "American Honda"],
     "industry": "automotive",
     "country": "JP",
-    "founded": 1948,
+    "founded": 1946,
     "employeesBand": 5
   },
   {
@@ -518,7 +518,7 @@
     "aliases": [],
     "industry": "social-media",
     "country": "US",
-    "founded": 2012,
+    "founded": 2015,
     "employeesBand": 1
   },
   {
@@ -555,7 +555,7 @@
     "industry": "tech",
     "country": "US",
     "founded": 1985,
-    "employeesBand": 3
+    "employeesBand": 4
   },
   {
     "id": "dell",
@@ -563,8 +563,8 @@
     "aliases": ["Dell Technologies"],
     "industry": "tech",
     "country": "US",
-    "founded": 1989,
-    "employeesBand": 5
+    "founded": 1984,
+    "employeesBand": 4
   },
   {
     "id": "hp",
@@ -573,7 +573,7 @@
     "industry": "tech",
     "country": "US",
     "founded": 1939,
-    "employeesBand": 3
+    "employeesBand": 4
   },
   {
     "id": "xiaomi",
@@ -582,7 +582,7 @@
     "industry": "tech",
     "country": "CN",
     "founded": 2010,
-    "employeesBand": 3
+    "employeesBand": 4
   },
   {
     "id": "lenovo",
@@ -626,7 +626,7 @@
     "aliases": [],
     "industry": "gaming",
     "country": "JP",
-    "founded": 1979,
+    "founded": 1983,
     "employeesBand": 2
   },
   {
@@ -635,7 +635,7 @@
     "aliases": [],
     "industry": "gaming",
     "country": "JP",
-    "founded": 1975,
+    "founded": 2003,
     "employeesBand": 2
   },
   {
@@ -653,7 +653,7 @@
     "aliases": [],
     "industry": "gaming",
     "country": "KR",
-    "founded": 2007,
+    "founded": 2018,
     "employeesBand": 2
   },
   {
@@ -662,7 +662,7 @@
     "aliases": ["Ticketmaster"],
     "industry": "entertainment",
     "country": "US",
-    "founded": 2005,
+    "founded": 2010,
     "employeesBand": 3
   },
   {
@@ -671,7 +671,7 @@
     "aliases": ["Warner Music"],
     "industry": "entertainment",
     "country": "US",
-    "founded": 1958,
+    "founded": 1928,
     "employeesBand": 2
   },
   {
@@ -761,7 +761,7 @@
     "aliases": ["Yum Brands"],
     "industry": "food-drink",
     "country": "US",
-    "founded": 1997,
+    "founded": 1977,
     "employeesBand": 4
   },
   {
@@ -771,7 +771,7 @@
     "industry": "food-drink",
     "country": "US",
     "founded": 1937,
-    "employeesBand": 2
+    "employeesBand": 3
   },
   {
     "id": "monster-beverage",
@@ -834,7 +834,7 @@
     "industry": "fashion",
     "country": "US",
     "founded": 1969,
-    "employeesBand": 5
+    "employeesBand": 4
   },
   {
     "id": "abercrombie-fitch",
@@ -843,7 +843,7 @@
     "industry": "fashion",
     "country": "US",
     "founded": 1892,
-    "employeesBand": 2
+    "employeesBand": 3
   },
   {
     "id": "puma",
@@ -860,7 +860,7 @@
     "aliases": ["Fast Retailing"],
     "industry": "fashion",
     "country": "JP",
-    "founded": 1984,
+    "founded": 1974,
     "employeesBand": 3
   },
   {
@@ -905,7 +905,7 @@
     "aliases": [],
     "industry": "travel",
     "country": "US",
-    "founded": 2013,
+    "founded": 2012,
     "employeesBand": 2
   },
   {
@@ -923,7 +923,7 @@
     "aliases": ["United"],
     "industry": "travel",
     "country": "US",
-    "founded": 1926,
+    "founded": 1931,
     "employeesBand": 5
   },
   {
@@ -932,7 +932,7 @@
     "aliases": [],
     "industry": "travel",
     "country": "IE",
-    "founded": 1985,
+    "founded": 1984,
     "employeesBand": 3
   },
   {
@@ -940,8 +940,8 @@
     "name": "Booking.com",
     "aliases": ["Booking Holdings"],
     "industry": "travel",
-    "country": "US",
-    "founded": 1997,
+    "country": "NL",
+    "founded": 1996,
     "employeesBand": 3
   },
   {
