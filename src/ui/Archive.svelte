@@ -72,7 +72,9 @@
 
 <Modal title="Past puzzles" {onclose}>
   {#snippet children(close)}
-    <p class="lead">Tap a day to play it. Past days are practice: they don’t change your stats.</p>
+    <p class="lead">
+      Choose a day to play it. Past days are practice: they don’t change your stats.
+    </p>
     <div class="nav">
       <button
         type="button"
@@ -257,13 +259,16 @@
     box-shadow: inset 0 0 0 1.5px var(--line);
     cursor: default;
   }
-  /* Past day you are on (today has its own outline; a future day, open only through Test tools, gets none): a ring just outside the tile: a pseudo-element, so it follows the rounded corners and leaves each status's own border alone. */
+  /* Past day you are on (today has its own outline; a future day, open only through Test tools, gets none): a short bar under the tile, like a selected tab, so it can't be mistaken for a focus ring. */
   .current:not(.today, .future)::after {
     content: '';
     position: absolute;
-    inset: -4px;
-    border: 2px solid var(--accent);
-    border-radius: 13px;
+    left: 30%;
+    right: 30%;
+    bottom: -7px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--accent);
     pointer-events: none;
   }
   /* The smallest phones: tighter tiles so the date numbers keep their size. */

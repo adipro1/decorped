@@ -30,6 +30,7 @@
     <div in:rise>
       <Clue
         step={latest}
+        previous={steps.at(-2)}
         number={steps.length}
         total={puzzle.revealSteps.length}
         quote={puzzle.quote}

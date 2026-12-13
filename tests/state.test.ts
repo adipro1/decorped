@@ -65,16 +65,16 @@ describe('game state machine', () => {
 });
 
 describe('reveal steps', () => {
-  it('shows nothing in round 1 and one more step per miss', () => {
+  it('shows nothing in round 1, the first step when round 2 starts, and one more per miss', () => {
     let s = newGame(1);
     expect(visibleRevealSteps(s, puzzle)).toEqual([]);
     s = answerMeaning(s, puzzle, 0);
-    expect(visibleRevealSteps(s, puzzle)).toEqual([]);
-    s = guessCompany(s, puzzle, 'x');
     expect(visibleRevealSteps(s, puzzle)).toEqual(puzzle.revealSteps.slice(0, 1));
+    s = guessCompany(s, puzzle, 'x');
+    expect(visibleRevealSteps(s, puzzle)).toEqual(puzzle.revealSteps.slice(0, 2));
     s = guessCompany(s, puzzle, 'y');
     expect(missCount(s, puzzle)).toBe(2);
-    expect(visibleRevealSteps(s, puzzle)).toEqual(puzzle.revealSteps.slice(0, 2));
+    expect(visibleRevealSteps(s, puzzle)).toEqual(puzzle.revealSteps.slice(0, 3));
   });
 
   it('never shows more steps than exist, and shows all at the end', () => {

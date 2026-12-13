@@ -34,6 +34,47 @@ export function splitClue(step: string, quote: string): (TextPart & { seen: bool
   ];
 }
 
+export type CluePart = TextPart & { seen: boolean; fresh: boolean };
+
+/**
+ * A reveal step's parts for display: the day's quote is marked `seen`, and text that wasn't in the
+ * previous step is marked `fresh`. Each step normally contains the previous one, so the new text is
+ * what was added before and after it; if it doesn't, the whole step counts as new.
+ */
+export function clueParts(step: string, previous: string | undefined, quote: string): CluePart[] {
+  const at = previous ? step.indexOf(previous) : -1;
+  const pieces: [string, boolean][] =
+    previous && at >= 0
+      ? [
+          [step.slice(0, at), true],
+          [previous, false],
+          [step.slice(at + previous.length), true],
+        ]
+      : [[step, true]];
+  return pieces
+    .filter(([text]) => text !== '')
+    .flatMap(([text, fresh]) => splitClue(text, quote).map((part) => ({ ...part, fresh })));
+}
+
+/** The site a source link points to, without "www.": "https://www.cnn.com/a/b" → "cnn.com". Empty if it isn't a URL. */
+export function sourceSite(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return '';
+  }
+}
+
+/** A calendar date as "Sunday 13 December". */
+export function longDate(date: { year: number; month: number; day: number }): string {
+  return new Date(Date.UTC(date.year, date.month - 1, date.day)).toLocaleDateString('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  });
+}
+
 /** Milliseconds from `now` until the next local midnight, when the next puzzle starts. */
 export function msUntilNextPuzzle(now: Date): number {
   const midnight = new Date(now);

@@ -11,6 +11,7 @@
     companyById,
     guessCompany,
     practiceFromQuery,
+    puzzleDate,
     puzzleFor,
     puzzleNumberFor,
     randomPuzzleNumber,
@@ -38,6 +39,7 @@
   import EndScreen from './EndScreen.svelte';
   import HelpDialog from './HelpDialog.svelte';
   import Icon from './Icon.svelte';
+  import { longDate } from './format';
   import MeaningRound from './MeaningRound.svelte';
   import Quote from './Quote.svelte';
   import StatsDialog from './StatsDialog.svelte';
@@ -107,7 +109,8 @@
   }
 
   function onanswer(index: number): void {
-    hold('meaning', 1100);
+    // Round 1 stays up, showing the right answer, until the player moves on.
+    held = 'meaning';
     update(answerMeaning(game, puzzle, index));
   }
 
@@ -248,6 +251,7 @@
           ontoast={showToast}
         />
       {:else}
+        <p class="meta">Puzzle #{number} · {longDate(puzzleDate(number))}</p>
         <Steps round={view} {meaningCorrect} />
         {#if view === 'meaning'}
           <Quote text={puzzle.quote} />
@@ -256,6 +260,7 @@
             correct={puzzle.correctMeaning}
             chosen={game.meaningGuess}
             {onanswer}
+            onnext={() => (held = null)}
           />
         {:else}
           <CompanyRound {puzzle} {game} {answer} locked={held !== null} {onguess} />
@@ -358,12 +363,20 @@
     border-color: var(--ink);
     color: var(--bg);
   }
+  .meta {
+    margin: 0 0 12px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
   .bar {
     position: relative;
     z-index: 1;
     background: var(--bg);
     height: 64px;
-    padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+    /* On wide screens the icons stay near the game column instead of the far edges. */
+    padding: 0 max(16px, env(safe-area-inset-right), calc(50vw - 400px)) 0
+      max(16px, env(safe-area-inset-left), calc(50vw - 400px));
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;

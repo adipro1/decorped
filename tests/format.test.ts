@@ -8,6 +8,9 @@ import {
   hintKinds,
   isGenericExplanation,
   msUntilNextPuzzle,
+  clueParts,
+  longDate,
+  sourceSite,
   splitClue,
   splitMasked,
   startsMidSentence,
@@ -123,6 +126,42 @@ describe('splitClue', () => {
     expect(splitClue('No match.', 'Elsewhere.')).toEqual([
       { text: 'No match.', hidden: false, seen: false },
     ]);
+  });
+});
+
+describe('clueParts', () => {
+  it('marks text added before and after the previous step as fresh', () => {
+    const parts = clueParts('New start. Old part. New end.', 'Old part.', 'Nothing.');
+    expect(parts.map((p) => [p.text, p.fresh])).toEqual([
+      ['New start. ', true],
+      ['Old part.', false],
+      [' New end.', true],
+    ]);
+  });
+
+  it('treats the whole first step as fresh, and still marks the quote as seen', () => {
+    const parts = clueParts('A [COMPANY] said the quote.', undefined, 'the quote.');
+    expect(parts.every((p) => p.fresh)).toBe(true);
+    expect(parts.find((p) => p.seen)?.text).toBe('the quote.');
+    expect(parts.find((p) => p.hidden)?.text).toBe('company');
+  });
+
+  it('treats a step that no longer contains the previous one as all new', () => {
+    expect(clueParts('Different.', 'Gone.', 'x').map((p) => p.fresh)).toEqual([true]);
+  });
+});
+
+describe('longDate', () => {
+  it('writes the weekday, day and month', () => {
+    expect(longDate({ year: 2026, month: 12, day: 13 })).toBe('Sunday 13 December');
+  });
+});
+
+describe('sourceSite', () => {
+  it('gives the bare site name of a link', () => {
+    expect(sourceSite('https://www.example.com/news/1')).toBe('example.com');
+    expect(sourceSite('https://news.example.org/a')).toBe('news.example.org');
+    expect(sourceSite('not a url')).toBe('');
   });
 });
 

@@ -10,6 +10,7 @@
     hintKinds,
     isGenericExplanation,
     msUntilNextPuzzle,
+    sourceSite,
     startsMidSentence,
   } from './format';
   import { rise } from './motion';
@@ -98,7 +99,7 @@
   <p class="kick" in:rise>
     {practice ? 'Practice · ' : ''}{result.companySolved
       ? `Puzzle ${result.puzzleNumber}: found in ${result.guessesUsed} of ${MAX_COMPANY_GUESSES}`
-      : `Puzzle ${result.puzzleNumber}: out of guesses`}
+      : `Puzzle ${result.puzzleNumber}: not found this time`}
   </p>
   <h2 bind:this={heading} tabindex="-1" in:rise={{ delay: 80 }}>{answer.name}</h2>
   <p class="sub" in:rise={{ delay: 160 }}>said it, and it meant <b>{meaning.toLowerCase()}</b>.</p>
@@ -110,7 +111,10 @@
         {puzzle.meaningExplained}
         <br />
       {/if}
-      <a href={puzzle.sourceUrl} target="_blank" rel="noopener noreferrer">{puzzle.sourceTitle}</a>, {date}
+      Source:
+      <a href={puzzle.sourceUrl} target="_blank" rel="noopener noreferrer">
+        {puzzle.sourceTitle}
+      </a>{#if sourceSite(puzzle.sourceUrl)}&nbsp;({sourceSite(puzzle.sourceUrl)}){/if}, {date}
     </figcaption>
   </figure>
 
@@ -142,6 +146,9 @@
         <span aria-hidden="true">{score}</span>
       </span>
     </div>
+    {#if guesses.length > 0}
+      <p class="tried">Your guesses: {guesses.map((g) => g.name).join(', ')}</p>
+    {/if}
   </div>
 
   <div class="actions" in:rise={{ delay: 420 }}>
@@ -230,6 +237,13 @@
     justify-content: center;
     gap: 12px;
     margin-top: var(--space-6);
+  }
+  .tried {
+    flex-basis: 100%;
+    margin: 0;
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--muted);
   }
   .results > div {
     display: flex;

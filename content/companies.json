@@ -11,7 +11,7 @@
   {
     "id": "google",
     "name": "Google",
-    "aliases": ["Alphabet"],
+    "aliases": ["Alphabet", "YouTube", "Android", "Gmail"],
     "industry": "tech",
     "country": "US",
     "founded": 1998,
@@ -47,7 +47,7 @@
   {
     "id": "microsoft",
     "name": "Microsoft",
-    "aliases": [],
+    "aliases": ["Xbox", "LinkedIn", "Windows", "Minecraft"],
     "industry": "tech",
     "country": "US",
     "founded": 1975,
@@ -56,7 +56,7 @@
   {
     "id": "valve",
     "name": "Valve",
-    "aliases": [],
+    "aliases": ["Steam"],
     "industry": "gaming",
     "country": "US",
     "founded": 1996,
@@ -74,8 +74,8 @@
   {
     "id": "comcast",
     "name": "Comcast",
-    "aliases": ["NBCUniversal"],
-    "industry": "entertainment",
+    "aliases": ["NBCUniversal", "Xfinity", "Peacock"],
+    "industry": "telecom",
     "country": "US",
     "founded": 1963,
     "employeesBand": 5
@@ -83,7 +83,7 @@
   {
     "id": "apple",
     "name": "Apple",
-    "aliases": [],
+    "aliases": ["iPhone"],
     "industry": "tech",
     "country": "US",
     "founded": 1976,
@@ -92,7 +92,7 @@
   {
     "id": "meta",
     "name": "Meta",
-    "aliases": ["Facebook"],
+    "aliases": ["Facebook", "Instagram", "WhatsApp", "Threads"],
     "industry": "social-media",
     "country": "US",
     "founded": 2004,
@@ -119,7 +119,7 @@
   {
     "id": "disney",
     "name": "Disney",
-    "aliases": ["Walt Disney", "The Walt Disney Company"],
+    "aliases": ["Walt Disney", "The Walt Disney Company", "Pixar", "Marvel"],
     "industry": "entertainment",
     "country": "US",
     "founded": 1923,
@@ -128,7 +128,7 @@
   {
     "id": "warner-bros-discovery",
     "name": "Warner Bros. Discovery",
-    "aliases": ["Warner Bros", "WBD"],
+    "aliases": ["Warner Bros", "WBD", "HBO"],
     "industry": "entertainment",
     "country": "US",
     "founded": 2022,
@@ -137,7 +137,7 @@
   {
     "id": "sony",
     "name": "Sony",
-    "aliases": [],
+    "aliases": ["PlayStation"],
     "industry": "entertainment",
     "country": "JP",
     "founded": 1946,
@@ -164,7 +164,7 @@
   {
     "id": "take-two",
     "name": "Take-Two",
-    "aliases": ["Take-Two Interactive"],
+    "aliases": ["Take-Two Interactive", "Rockstar Games"],
     "industry": "gaming",
     "country": "US",
     "founded": 1993,
@@ -308,7 +308,7 @@
   {
     "id": "amazon",
     "name": "Amazon",
-    "aliases": [],
+    "aliases": ["Prime Video", "Twitch", "AWS", "Alexa"],
     "industry": "retail",
     "country": "US",
     "founded": 1994,
@@ -470,7 +470,7 @@
   {
     "id": "h-m",
     "name": "H&M",
-    "aliases": ["H&M Group", "Hennes & Mauritz"],
+    "aliases": ["H&M Group", "Hennes & Mauritz", "H and M"],
     "industry": "fashion",
     "country": "SE",
     "founded": 1947,
@@ -524,7 +524,7 @@
   {
     "id": "match-group",
     "name": "Match Group",
-    "aliases": [],
+    "aliases": ["Tinder"],
     "industry": "social-media",
     "country": "US",
     "founded": 2009,
@@ -614,7 +614,7 @@
   {
     "id": "epic-games",
     "name": "Epic Games",
-    "aliases": ["Epic"],
+    "aliases": ["Epic", "Fortnite"],
     "industry": "gaming",
     "country": "US",
     "founded": 1991,
@@ -758,7 +758,7 @@
   {
     "id": "yum-brands",
     "name": "Yum! Brands",
-    "aliases": ["Yum Brands"],
+    "aliases": ["Yum Brands", "KFC", "Taco Bell", "Pizza Hut"],
     "industry": "food-drink",
     "country": "US",
     "founded": 1977,
@@ -938,7 +938,7 @@
   {
     "id": "booking-com",
     "name": "Booking.com",
-    "aliases": ["Booking Holdings"],
+    "aliases": ["Booking Holdings", "Booking"],
     "industry": "travel",
     "country": "NL",
     "founded": 1996,
@@ -1010,7 +1010,7 @@
   {
     "id": "block",
     "name": "Block",
-    "aliases": ["Square"],
+    "aliases": ["Square", "Cash App"],
     "industry": "finance",
     "country": "US",
     "founded": 2009,
@@ -1023,6 +1023,33 @@
     "industry": "finance",
     "country": "US",
     "founded": 2012,
+    "employeesBand": 2
+  },
+  {
+    "id": "bytedance",
+    "name": "ByteDance",
+    "aliases": ["TikTok", "CapCut"],
+    "industry": "social-media",
+    "country": "CN",
+    "founded": 2012,
+    "employeesBand": 5
+  },
+  {
+    "id": "openai",
+    "name": "OpenAI",
+    "aliases": ["ChatGPT"],
+    "industry": "tech",
+    "country": "US",
+    "founded": 2015,
+    "employeesBand": 2
+  },
+  {
+    "id": "pinterest",
+    "name": "Pinterest",
+    "aliases": [],
+    "industry": "social-media",
+    "country": "US",
+    "founded": 2009,
     "employeesBand": 2
   }
 ]

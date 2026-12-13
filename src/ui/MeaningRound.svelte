@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Round 1: four plain-English meanings, one try. Shows right or wrong before the game moves on.
+  // Round 1: four plain-English meanings, one try. Shows right or wrong, then waits for the player to move on.
   import Icon from './Icon.svelte';
   import { pop } from './motion';
 
@@ -9,8 +9,16 @@
     /** The option the player chose, or null before they answer. */
     chosen: number | null;
     onanswer: (index: number) => void;
+    /** Goes on to round 2. */
+    onnext: () => void;
   }
-  let { options, correct, chosen, onanswer }: Props = $props();
+  let { options, correct, chosen, onanswer, onnext }: Props = $props();
+
+  let next = $state<HTMLButtonElement>();
+  // The chosen option is disabled once answered, so move keyboard focus to the way forward.
+  $effect(() => {
+    if (chosen !== null) next?.focus({ preventScroll: true });
+  });
 
   function stateOf(i: number): string {
     if (chosen === null) return '';
@@ -35,11 +43,17 @@
     </button>
   {/each}
 </div>
-<p class="sr-only" aria-live="polite">
+<div class="verdict" aria-live="polite">
   {#if chosen !== null}
-    {chosen === correct ? 'Correct.' : `Not quite. It means: ${options[correct]}.`}
+    <p class:right={chosen === correct} in:pop>
+      {#if chosen === correct}<b>Right.</b> It means: {options[correct]}.{:else}<b>Not quite.</b> It
+        means: {options[correct]}.{/if}
+    </p>
+    <button bind:this={next} type="button" class="next" onclick={onnext}>
+      Next: who said it?
+    </button>
   {/if}
-</p>
+</div>
 
 <style>
   .options {
@@ -91,6 +105,28 @@
   }
   .dim {
     opacity: 0.4;
+  }
+  .verdict p {
+    margin: var(--space-4) 0 0;
+    font-size: 1.0625rem;
+    line-height: 1.4;
+  }
+  .verdict b {
+    color: var(--wrong-ink);
+  }
+  .verdict p.right b {
+    color: var(--ink);
+  }
+  .next {
+    margin-top: var(--space-4);
+    width: 100%;
+    min-height: 56px;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 1.0625rem;
+    font-weight: 700;
   }
   .mark {
     display: flex;

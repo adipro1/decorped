@@ -17,7 +17,7 @@
   const most = $derived(Math.max(1, ...stats.guessDistribution));
   const numbers = $derived([
     { value: stats.played, label: 'Played' },
-    { value: `${winRate}%`, label: 'Found' },
+    { value: stats.played === 0 ? '–' : `${winRate}%`, label: 'Found' },
     { value: stats.currentStreak, label: 'Streak' },
     { value: stats.maxStreak, label: 'Best streak' },
   ]);

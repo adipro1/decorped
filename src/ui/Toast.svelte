@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Short confirmation message at the top of the screen, e.g. "Copied to clipboard".
+  // Short confirmation message near the bottom of the screen, e.g. "Copied to clipboard".
   import { fly, fade } from 'svelte/transition';
   import { prefersReducedMotion } from './motion';
 
@@ -7,7 +7,7 @@
     message: string;
   }
   let { message }: Props = $props();
-  const y = prefersReducedMotion() ? 0 : -12;
+  const y = prefersReducedMotion() ? 0 : 12;
 </script>
 
 <div class="toast" role="status" in:fly={{ y, duration: 220 }} out:fade={{ duration: 180 }}>
@@ -18,7 +18,7 @@
   .toast {
     position: fixed;
     z-index: 50;
-    top: 76px;
+    bottom: calc(24px + env(safe-area-inset-bottom));
     left: 50%;
     translate: -50% 0;
     padding: 10px 16px;

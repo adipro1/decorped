@@ -163,7 +163,7 @@
   }
   /* A word like "Entertainment" shrinks to fit the tile's width at any screen size, down to 10px. */
   .tile b.long {
-    font-size: clamp(0.625rem, 12.5cqi, 0.9375rem);
+    font-size: clamp(0.75rem, 12.5cqi, 0.9375rem);
   }
   .tile small {
     font-size: 0.78rem;

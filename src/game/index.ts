@@ -2,7 +2,13 @@
 export { puzzleNumberFor } from './puzzleNumber';
 export { puzzleFor, puzzleFromList } from './puzzles';
 export { compareCompanies } from './compare';
-export { searchCompanies, searchCompanyList, normalize } from './search';
+export {
+  searchCompanies,
+  searchCompanyList,
+  normalize,
+  matchedAlias,
+  isExactMatch,
+} from './search';
 export { newGame, answerMeaning, guessCompany, missCount, restoreGame } from './state';
 export { visibleRevealSteps } from './reveal';
 export { resultFor } from './score';
