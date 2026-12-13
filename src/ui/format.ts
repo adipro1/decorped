@@ -116,10 +116,10 @@ export const INDUSTRY_LABELS: Record<Industry, string> = {
 /** Short employee-band labels that fit in a hint tile. */
 export const BAND_SHORT: Record<EmployeesBand, string> = {
   1: '<1k',
-  2: '1k–10k',
-  3: '10k–50k',
-  4: '50k–100k',
-  5: '100k–500k',
+  2: '1–10k',
+  3: '10–50k',
+  4: '50–100k',
+  5: '100–500k',
   6: '500k+',
 };
 
@@ -131,6 +131,11 @@ export function countryName(code: string): string {
   } catch {
     return code;
   }
+}
+
+/** A country name to follow "based in": "the USA", "the Netherlands", "Japan". */
+export function inCountry(code: string): string {
+  return ['US', 'GB', 'NL'].includes(code) ? `the ${countryName(code)}` : countryName(code);
 }
 
 /** Hint colour of each tile in a guess row (industry, country, founded, size), as the board shows it. */
@@ -180,4 +185,9 @@ export function startsMidSentence(quote: string): boolean {
 export function isGenericExplanation(text: string): boolean {
   const words = text.trim().split(/\s+/).slice(1);
   return !/\d/.test(text) && !words.some((word) => /^\p{Lu}/u.test(word));
+}
+
+/** "Job cuts" → "job cuts", for use mid-sentence (keeps "AI" and other all-caps words as they are). */
+export function midSentence(text: string): string {
+  return /^\p{Lu}\p{Ll}/u.test(text) ? text.charAt(0).toLowerCase() + text.slice(1) : text;
 }

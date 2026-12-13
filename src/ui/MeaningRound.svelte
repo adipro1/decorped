@@ -1,7 +1,8 @@
 <script lang="ts">
   // Round 1: four plain-English meanings, one try. Shows right or wrong, then waits for the player to move on.
   import Icon from './Icon.svelte';
-  import { pop } from './motion';
+  import { midSentence } from './format';
+  import { pop, prefersReducedMotion } from './motion';
 
   interface Props {
     options: readonly string[];
@@ -15,14 +16,17 @@
   let { options, correct, chosen, onanswer, onnext }: Props = $props();
 
   let next = $state<HTMLButtonElement>();
-  // The chosen option is disabled once answered, so move keyboard focus to the way forward.
+  let verdict = $state<HTMLDivElement>();
+  // The chosen option is disabled once answered, so move keyboard focus to the way forward,
+  // and bring the verdict and that button on screen (on a phone they sit below the fold).
   $effect(() => {
-    if (chosen !== null) next?.focus({ preventScroll: true });
+    if (chosen === null) return;
+    next?.focus({ preventScroll: true });
+    verdict?.scrollIntoView({
+      block: 'nearest',
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
   });
-
-  /** "Job cuts" → "job cuts", for use mid-sentence (keeps "AI" and other all-caps words as they are). */
-  const midSentence = (text: string): string =>
-    /^\p{Lu}\p{Ll}/u.test(text) ? text.charAt(0).toLowerCase() + text.slice(1) : text;
 
   function stateOf(i: number): string {
     if (chosen === null) return '';
@@ -47,7 +51,7 @@
     </button>
   {/each}
 </div>
-<div class="verdict" aria-live="polite">
+<div class="verdict" aria-live="polite" bind:this={verdict}>
   {#if chosen !== null}
     <p class:right={chosen === correct} in:pop>
       {#if chosen === correct}<b>Right.</b> It means {midSentence(

@@ -7,7 +7,7 @@ import {
   newGame,
   restoreGame,
 } from '../src/game/state';
-import { visibleRevealSteps } from '../src/game/reveal';
+import { extraHints, visibleRevealSteps } from '../src/game/reveal';
 import { resultFor } from '../src/game/score';
 import { companies, makePuzzle } from './fixtures';
 
@@ -90,6 +90,30 @@ describe('reveal steps', () => {
     expect(visibleRevealSteps(s, puzzle)).toHaveLength(3);
     s = guessCompany(s, puzzle, 'alpha-co');
     expect(visibleRevealSteps(s, puzzle)).toEqual(puzzle.revealSteps);
+  });
+});
+
+describe('extraHints', () => {
+  it('gives the founding year, industry, then country, once all three article clues are shown', () => {
+    let s = answerMeaning(newGame(1), puzzle, 0);
+    expect(extraHints(newGame(1), puzzle)).toEqual([]);
+    s = guessCompany(s, puzzle, 'a');
+    s = guessCompany(s, puzzle, 'b');
+    expect(extraHints(s, puzzle)).toEqual([]); // clue 3 of 3 is showing
+    s = guessCompany(s, puzzle, 'c');
+    expect(extraHints(s, puzzle)).toEqual(['founded']);
+    s = guessCompany(s, puzzle, 'd');
+    expect(extraHints(s, puzzle)).toEqual(['founded', 'industry']);
+    s = guessCompany(s, puzzle, 'e');
+    expect(extraHints(s, puzzle)).toEqual(['founded', 'industry', 'country']);
+    expect(extraHints(guessCompany(s, puzzle, 'alpha-co'), puzzle)).toEqual([]);
+  });
+
+  it('skips facts the board already shows', () => {
+    let s = answerMeaning(newGame(1), puzzle, 0);
+    for (const id of ['a', 'b', 'c', 'd']) s = guessCompany(s, puzzle, id);
+    expect(extraHints(s, puzzle, new Set(['industry']))).toEqual(['founded', 'country']);
+    expect(extraHints(s, puzzle, new Set(['founded', 'industry', 'country']))).toEqual([]);
   });
 });
 

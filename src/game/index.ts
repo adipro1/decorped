@@ -17,7 +17,8 @@ export {
   restoreGame,
   meaningAnswerUnseen,
 } from './state';
-export { visibleRevealSteps } from './reveal';
+export { visibleRevealSteps, extraHints } from './reveal';
+export type { ExtraHint } from './reveal';
 export { resultFor } from './score';
 export { PUZZLES, COMPANIES, ADMIN_TOOLS, IS_DEMO_CONTENT, companyById } from './content';
 export { anyPuzzleFromQuery, randomPuzzleNumber, skipMeaningRound } from './admin';

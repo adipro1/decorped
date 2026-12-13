@@ -56,7 +56,7 @@
   const start =
     (ADMIN_TOOLS
       ? anyPuzzleFromQuery(location.search, PUZZLES.length)
-      : practiceFromQuery(location.search, today)) ?? today;
+      : practiceFromQuery(location.search, today, PUZZLES.length)) ?? today;
   let number = $state(start);
   const mode = $derived(modeFor(number));
   const puzzle = $derived(puzzleFor(number));
@@ -110,18 +110,21 @@
   function onanswer(index: number): void {
     // Round 1 stays up, showing the right answer, until the player moves on (even across a reload).
     held = 'meaning';
-    writeJson(store, 'unseenMeaning', number);
+    writeJson(store, `unseenMeaning:${number}`, true);
     update(answerMeaning(game, puzzle, index));
   }
 
   function onnext(): void {
     held = null;
-    writeJson(store, 'unseenMeaning', null);
+    writeJson(store, `unseenMeaning:${number}`, null);
+    // Round 2 starts with the quote and its first clue, at the top of the page.
+    scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   }
 
   /** True when round 1 of puzzle `n` was answered but the player hasn't moved on from its answer yet. */
   function unseenMeaning(n: number): boolean {
-    return meaningAnswerUnseen(restore(n), readJson<number>(store, 'unseenMeaning'));
+    const unseen = readJson<boolean>(store, `unseenMeaning:${n}`) === true;
+    return meaningAnswerUnseen(restore(n), unseen ? n : null);
   }
 
   function onguess(company: Company): void {
@@ -246,9 +249,10 @@
 {#if mode === 'practice'}
   <p class="practice" role="note">
     <span>
-      <b>Practice</b> · Puzzle #{number}.<span class="wide">
-        Doesn’t count toward your stats.
-      </span><span class="narrow"> Not in your stats.</span>
+      <b>Practice</b> · Puzzle #{number}.
+      <span class="wide">Doesn’t count toward your stats.</span><span class="narrow">
+        Not in your stats.
+      </span>
     </span>
     <button type="button" onclick={() => play(today)}>Back to today</button>
   </p>
@@ -276,6 +280,7 @@
           onback={() => play(today)}
           onarchive={today > 1 ? () => (dialog = 'archive') : undefined}
           {today}
+          last={mode === 'daily' && number === PUZZLES.length}
           guesses={game.companyGuesses.map((id) => companyById(id))}
           {result}
           onstats={() => (dialog = 'stats')}
@@ -304,7 +309,7 @@
   <HelpDialog onclose={closeDialog} />
 {:else if dialog === 'stats'}
   <StatsDialog
-    stats={computeStats(loadResults(store), today)}
+    stats={computeStats(loadResults(store), Math.min(today, PUZZLES.length))}
     today={mode === 'daily' && game.phase === 'done' && result.companySolved
       ? result.guessesUsed
       : null}
@@ -327,6 +332,7 @@
 {:else if dialog === 'archive'}
   <Archive
     {today}
+    count={PUZZLES.length}
     current={number}
     results={{ ...loadPracticeResults(store), ...loadResults(store) }}
     onpick={(n) => play(n)}
@@ -383,11 +389,6 @@
     .short {
       display: inline;
     }
-  }
-  .dev button[aria-pressed='true'] {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: var(--bg);
   }
   .all-done {
     padding-top: var(--space-6);

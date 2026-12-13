@@ -3,6 +3,12 @@
   // Text that is new in this step is shown at full strength; what was already shown is greyed out, and folded away on phones.
   import { clueParts, type CluePart } from './format';
 
+  /** "[quote above]" plus the quote's own closing punctuation, so the sentence around it still reads. */
+  function folded(text: string): { trail: string } {
+    const match = /[.,;:!?…]+$/.exec(text.trim());
+    return { trail: match ? match[0] : '' };
+  }
+
   interface Props {
     step: string;
     /** The step shown before this one, if any: its text is marked as already read. */
@@ -11,10 +17,12 @@
     total: number;
     /** The day's quote: highlighted inside the clue, so players see which part they already read. */
     quote: string;
-    /** This is the final clue: further misses only add tiles. */
+    /** This is the final article clue: further misses give extra hints instead. */
     lastShown: boolean;
+    /** Extra hints given after the article clues ran out, as full sentences. */
+    hints: readonly string[];
   }
-  let { step, previous, number, total, quote, lastShown }: Props = $props();
+  let { step, previous, number, total, quote, lastShown, hints }: Props = $props();
 
   /** Consecutive parts grouped by whether they are new in this step. */
   const runs = $derived(
@@ -29,20 +37,29 @@
     ),
   );
   const hasOld = $derived(runs.some((run) => !run.fresh));
+  /** A "…" stands in for an old run on phones, unless the text next to it already ends or starts with one. */
+  function needsGap(r: number): boolean {
+    const before = runs[r - 1]?.parts.at(-1)?.text.trimEnd() ?? '';
+    const own = runs[r]?.parts[0]?.text.trimStart() ?? '';
+    return !before.endsWith('…') && !own.startsWith('…');
+  }
   let open = $state(false);
 </script>
 
 <aside class="clue" class:open aria-label="Clue {number} of {total}">
   <b>Clue {number} of {total}</b>
   <!-- prettier-ignore -->
-  <p>{#each runs as run, r (r)}{#if !run.fresh}<span class="gap" aria-hidden="true">… </span>{/if}<span class:old={!run.fresh}>{#each run.parts as part, i (i)}{#if part.hidden}<span class="mask" aria-label="hidden {part.text}">{part.text}</span>{:else if part.seen}<span class="seen full">{part.text}</span><span class="seen short" aria-hidden="true">the quote above</span>{:else}{part.text}{/if}{/each}</span>{/each}</p>
+  <p>{#each runs as run, r (r)}{#if !run.fresh && needsGap(r)}<span class="gap" aria-hidden="true">… </span>{/if}<span class:old={!run.fresh}>{#each run.parts as part, i (i)}{#if part.hidden}<span class="mask" aria-hidden="true">{part.text}</span><span class="sr-only">[hidden {part.text}]</span>{:else if part.seen}<span class="seen full">{part.text}</span><span class="short" aria-hidden="true"><span class="chip">quote above</span>{folded(part.text).trail}</span>{:else}{part.text}{/if}{/each}</span>{/each}</p>
   {#if hasOld || runs.some((run) => run.parts.some((part) => part.seen))}
     <button type="button" class="more" aria-expanded={open} onclick={() => (open = !open)}>
       {open ? 'Show only the new part' : 'Show the whole clue'}
     </button>
   {/if}
-  {#if lastShown}
-    <p class="last">This is the last clue. From here on, the tiles are your guide.</p>
+  {#each hints as hint (hint)}
+    <p class="hint"><b>Extra hint:</b> {hint}</p>
+  {/each}
+  {#if lastShown && hints.length === 0}
+    <p class="last">That’s the whole article. Each miss from now on gives an extra hint.</p>
   {/if}
 </aside>
 
@@ -53,7 +70,7 @@
     border-radius: var(--radius);
     background: var(--soft);
   }
-  b {
+  .clue > b {
     display: block;
     margin-bottom: 2px;
     font-size: 0.875rem;
@@ -82,7 +99,24 @@
   }
   .short {
     display: none;
-    font-style: italic;
+  }
+  .chip {
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: var(--marker);
+    font-size: 0.875em;
+    font-weight: 600;
+  }
+  .hint {
+    margin: 10px 0 0;
+    line-height: 1.45;
+  }
+  .hint b {
+    font-weight: 700;
+  }
+  /* The quote inside text already shown: keep it marked but readable on the marker colour. */
+  .old .seen {
+    color: var(--ink-soft);
   }
   .last {
     margin-top: 8px;

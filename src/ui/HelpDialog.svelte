@@ -38,7 +38,7 @@
       <span class="tile match"><b>Tech</b><small>match</small></span>
       <span class="tile miss"><b>Japan</b><small>no match</small></span>
       <span class="tile dir"><b>1985</b><small>later ↑</small></span>
-      <span class="tile dir"><b>1k–10k</b><small>bigger ↑</small></span>
+      <span class="tile dir"><b>1–10k</b><small>bigger ↑</small></span>
     </div>
     <p class="key">
       <b>Green:</b> same as the answer. <b>Grey:</b> different. <b>Yellow:</b> the answer is in that direction:

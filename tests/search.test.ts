@@ -48,11 +48,17 @@ describe('searchCompanies', () => {
     expect(isExactMatch(alpha, '  ')).toBe(false);
   });
 
-  it('keeps list order for equally good matches', () => {
+  it('sorts equally good matches alphabetically, whatever the list order', () => {
+    // The real company file starts with the puzzle answers: its order must not leak them.
     expect(searchCompanyList([gamma, alpha], 'a')).toEqual([alpha, gamma]);
-    expect(searchCompanyList([beta, gamma], 'games')).toEqual([beta]);
-    // Both match only by a word inside the name or alias: list order decides.
     expect(searchCompanyList([gamma, beta], 'g')).toEqual([gamma, beta]);
+    expect(searchCompanyList([...companies].reverse(), 'a')).toEqual(
+      searchCompanyList(companies, 'a'),
+    );
+  });
+
+  it('falls back to the first word of a longer query', () => {
+    expect(searchCompanyList(companies, 'gamma deluxe')).toEqual([gamma]);
   });
 
   it('forgives one typo in a query of five letters or more, only when nothing else matches', () => {

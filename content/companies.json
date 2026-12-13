@@ -147,7 +147,7 @@
   {
     "id": "sony",
     "name": "Sony",
-    "aliases": ["PlayStation"],
+    "aliases": ["PlayStation", "PS5"],
     "industry": "entertainment",
     "country": "JP",
     "founded": 1946,
@@ -174,7 +174,7 @@
   {
     "id": "take-two",
     "name": "Take-Two",
-    "aliases": ["Take-Two Interactive", "Rockstar Games"],
+    "aliases": ["Take-Two Interactive", "Rockstar Games", "GTA"],
     "industry": "gaming",
     "country": "US",
     "founded": 1993,

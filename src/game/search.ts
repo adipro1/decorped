@@ -59,8 +59,9 @@ function score(company: Company, q: string): number | null {
 }
 
 /**
- * Pure version: searches any list. Best matches first (names before aliases); ties keep the list's
- * order, which puts the best-known brands first. Only when nothing matches, it forgives one typo.
+ * Pure version: searches any list. Best matches first (names before aliases), then alphabetical, so
+ * the order of the company file (which starts with puzzle answers) never hints at an answer.
+ * When nothing matches, it tries the query's first word ("steam deck" → Steam), then one typo.
  */
 export function searchCompanyList(list: readonly Company[], query: string): Company[] {
   const q = normalize(query);
@@ -71,10 +72,15 @@ export function searchCompanyList(list: readonly Company[], query: string): Comp
     if (s !== null) scored.push({ company, score: s });
   }
   if (scored.length === 0) {
-    return list.filter((c) => [c.name, ...c.aliases].some((name) => nearly(name, q)));
+    const first = q.split(' ')[0] ?? '';
+    if (first !== q && first.length >= 2) return searchCompanyList(list, first);
+    return list
+      .filter((c) => [c.name, ...c.aliases].some((name) => nearly(name, q)))
+      .sort((a, b) => a.name.localeCompare(b.name));
   }
-  // Array.prototype.sort is stable, so equal scores stay in list order.
-  return scored.sort((a, b) => a.score - b.score).map((s) => s.company);
+  return scored
+    .sort((a, b) => a.score - b.score || a.company.name.localeCompare(b.company.name))
+    .map((s) => s.company);
 }
 
 export const searchCompanies: SearchCompanies = (query) => searchCompanyList(COMPANIES, query);

@@ -66,4 +66,22 @@ describe('archive', () => {
     expect(practiceFromQuery('?puzzle=2.5', 5)).toBeNull();
     expect(practiceFromQuery('', 5)).toBeNull();
   });
+
+  it('treats days after the last puzzle as not out yet', () => {
+    const days = archiveWeek(1, 12, (n) => (n === 10 ? won(10, 2) : undefined), 10);
+    expect(days.map((d) => d.status)).toEqual([
+      'unplayed',
+      'unplayed',
+      'found',
+      'future',
+      'future',
+      'future',
+      'future',
+    ]);
+  });
+
+  it('does not open practice links past the last puzzle', () => {
+    expect(practiceFromQuery('?puzzle=10', 13, 10)).toBe(10);
+    expect(practiceFromQuery('?puzzle=11', 13, 10)).toBeNull();
+  });
 });

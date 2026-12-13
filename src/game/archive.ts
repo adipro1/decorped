@@ -37,18 +37,23 @@ export function weekOf(puzzleNumber: number): number {
   return Math.floor((Math.max(1, puzzleNumber) - 1) / DAYS_PER_WEEK);
 }
 
-/** The seven days of a week, with what the player did on each. Results are looked up by puzzle number. */
+/**
+ * The seven days of a week, with what the player did on each. Results are looked up by puzzle number.
+ * `count` is how many puzzles exist: days past the last one are 'future' too, even once their date has come.
+ */
 export function archiveWeek(
   week: number,
   today: number,
   resultOf: (puzzleNumber: number) => GameResult | undefined,
+  count = Infinity,
 ): ArchiveDay[] {
+  const lastOut = Math.min(today, count);
   return Array.from({ length: DAYS_PER_WEEK }, (_v, i) => {
     const puzzleNumber = week * DAYS_PER_WEEK + i + 1;
     const { weekday, ...date } = puzzleDate(puzzleNumber);
-    const result = puzzleNumber <= today ? resultOf(puzzleNumber) : undefined;
+    const result = puzzleNumber <= lastOut ? resultOf(puzzleNumber) : undefined;
     const status: DayStatus =
-      puzzleNumber > today
+      puzzleNumber > lastOut
         ? 'future'
         : !result
           ? 'unplayed'
@@ -73,11 +78,11 @@ export function weekHasStarted(week: number, today: number): boolean {
 
 /**
  * Reads a `?puzzle=3` link. Returns the puzzle to practise, or null for today's game:
- * missing, not a whole number, not out yet, or today's own number.
+ * missing, not a whole number, not out yet, past the last puzzle (`count`), or today's own number.
  */
-export function practiceFromQuery(search: string, today: number): number | null {
+export function practiceFromQuery(search: string, today: number, count = Infinity): number | null {
   const raw = new URLSearchParams(search).get('puzzle');
   if (raw === null || !/^\d+$/.test(raw)) return null;
   const n = Number(raw);
-  return n >= 1 && n < today ? n : null;
+  return n >= 1 && n < today && n <= count ? n : null;
 }

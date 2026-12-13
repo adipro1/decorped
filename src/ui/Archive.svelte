@@ -11,6 +11,8 @@
   interface Props {
     /** Today's puzzle number. */
     today: number;
+    /** How many puzzles exist: days after the last one show as not out yet. */
+    count: number;
     /** The puzzle on screen now: its week opens first and its day is outlined. */
     current: number;
     /** Finished games (daily and practice) by puzzle number. */
@@ -18,7 +20,7 @@
     onpick: (puzzleNumber: number) => void;
     onclose: () => void;
   }
-  let { today, current, results, onpick, onclose }: Props = $props();
+  let { today, count, current, results, onpick, onclose }: Props = $props();
 
   const MONTHS = [
     'January',
@@ -38,7 +40,7 @@
 
   let week = $state(untrack(() => weekOf(current)));
   let dir = $state(1);
-  const days = $derived(archiveWeek(week, today, (n) => results[n]));
+  const days = $derived(archiveWeek(week, today, (n) => results[n], count));
   const canBack = $derived(weekHasStarted(week - 1, today));
   const canForward = $derived(weekHasStarted(week + 1, today));
 

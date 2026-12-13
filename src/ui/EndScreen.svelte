@@ -9,6 +9,7 @@
     formatCountdown,
     hintKinds,
     isGenericExplanation,
+    midSentence,
     msUntilNextPuzzle,
     sourceSite,
     startsMidSentence,
@@ -29,6 +30,8 @@
     onarchive?: (() => void) | undefined;
     /** Today's puzzle number when the page loaded: once the clock passes midnight, a newer one is out. */
     today: number;
+    /** The newest puzzle there is: no countdown, because no next one is scheduled yet. */
+    last?: boolean;
   }
   let {
     puzzle,
@@ -40,6 +43,7 @@
     onback,
     onarchive,
     today,
+    last = false,
   }: Props = $props();
 
   const text = $derived(
@@ -65,11 +69,14 @@
   );
 
   let left = $state(msUntilNextPuzzle(new Date()));
-  let ready = $state(puzzleNumberFor(new Date()) > today);
+  const isReady = (start: number): boolean => puzzleNumberFor(new Date()) > start;
+  let ready = $state(false);
   $effect(() => {
+    const start = today;
+    ready = isReady(start);
     const timer = setInterval(() => {
       left = msUntilNextPuzzle(new Date());
-      ready = puzzleNumberFor(new Date()) > today;
+      ready = isReady(start);
     }, 1000);
     return () => clearInterval(timer);
   });
@@ -110,7 +117,7 @@
       : `Puzzle #${result.puzzleNumber}: not found this time`}
   </p>
   <h2 bind:this={heading} tabindex="-1" in:rise={{ delay: 80 }}>{answer.name}</h2>
-  <p class="sub" in:rise={{ delay: 160 }}>said it, and it meant <b>{meaning.toLowerCase()}</b>.</p>
+  <p class="sub" in:rise={{ delay: 160 }}>said it, and it meant <b>{midSentence(meaning)}</b>.</p>
 
   {#if !isGenericExplanation(puzzle.meaningExplained)}
     <p class="explained" in:rise={{ delay: 200 }}>{puzzle.meaningExplained}</p>
@@ -175,7 +182,9 @@
   {/if}
   {#if !practice}
     <p class="next" in:rise={{ delay: 480 }}>
-      {#if !ready}
+      {#if last}
+        That was the last puzzle for now. New ones are on the way.
+      {:else if !ready}
         Next puzzle in <b>{formatCountdown(left)}</b>
       {:else}
         A new puzzle is ready. <button type="button" class="link" onclick={() => location.reload()}>

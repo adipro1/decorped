@@ -11,6 +11,8 @@ import {
   clueParts,
   freshText,
   longDate,
+  inCountry,
+  midSentence,
   sourceSite,
   splitClue,
   splitMasked,
@@ -190,5 +192,21 @@ describe('isGenericExplanation', () => {
   it('keeps explanations with a number or a name', () => {
     expect(isGenericExplanation('The company cut about 400 jobs.')).toBe(false);
     expect(isGenericExplanation('The company is closing its Springfield factory.')).toBe(false);
+  });
+});
+
+describe('midSentence', () => {
+  it('lowercases a capitalised first word but keeps acronyms', () => {
+    expect(midSentence('Job cuts')).toBe('job cuts');
+    expect(midSentence('AI features')).toBe('AI features');
+    expect(midSentence('')).toBe('');
+  });
+});
+
+describe('inCountry', () => {
+  it('adds "the" where English needs it', () => {
+    expect(inCountry('US')).toBe('the USA');
+    expect(inCountry('NL')).toBe('the Netherlands');
+    expect(inCountry('JP')).toBe('Japan');
   });
 });
