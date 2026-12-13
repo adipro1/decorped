@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { isExactMatch, matchedAlias, normalize, searchCompanyList } from '../src/game/search';
+import {
+  isExactMatch,
+  matchedAlias,
+  normalize,
+  searchCompanyList,
+  withinOneEdit,
+} from '../src/game/search';
 import { alpha, beta, companies, gamma } from './fixtures';
 
 describe('searchCompanies', () => {
@@ -40,6 +46,28 @@ describe('searchCompanies', () => {
     expect(isExactMatch(alpha, 'ALPHABETIX')).toBe(true);
     expect(isExactMatch(alpha, 'alpha')).toBe(false);
     expect(isExactMatch(alpha, '  ')).toBe(false);
+  });
+
+  it('keeps list order for equally good matches', () => {
+    expect(searchCompanyList([gamma, alpha], 'a')).toEqual([alpha, gamma]);
+    expect(searchCompanyList([beta, gamma], 'games')).toEqual([beta]);
+    // Both match only by a word inside the name or alias: list order decides.
+    expect(searchCompanyList([gamma, beta], 'g')).toEqual([gamma, beta]);
+  });
+
+  it('forgives one typo in a query of five letters or more, only when nothing else matches', () => {
+    expect(searchCompanyList(companies, 'gamam')).toEqual([gamma]);
+    expect(searchCompanyList(companies, 'alphx')).toEqual([alpha, gamma]);
+    expect(searchCompanyList(companies, 'alpha co')).toEqual([alpha]);
+    expect(searchCompanyList(companies, 'gmm')).toEqual([]);
+  });
+
+  it('measures one edit', () => {
+    expect(withinOneEdit('spotify', 'spotfy')).toBe(true);
+    expect(withinOneEdit('google', 'gogle')).toBe(true);
+    expect(withinOneEdit('amazon', 'amaozn')).toBe(true);
+    expect(withinOneEdit('amazon', 'amzn')).toBe(false);
+    expect(withinOneEdit('abc', 'abd')).toBe(true);
   });
 
   it('returns nothing for an empty query', () => {

@@ -47,15 +47,17 @@
 
   function describe(guess: Company, c: Comparison): string {
     if (c.correct) return `${guess.name}: correct.`;
-    const parts = [
-      c.industry === 'match' ? 'same industry' : 'different industry',
-      c.country === 'match' ? 'same country' : 'different country',
+    const founded =
       c.founded === 'match'
-        ? `founded in ${guess.founded}`
-        : `founded ${c.founded} than ${guess.founded}`,
-      c.size === 'match' ? 'same size' : `${c.size} than ${guess.name}`,
+        ? `was also founded in ${guess.founded}`
+        : `was founded ${c.founded === 'earlier' ? 'before' : 'after'} ${guess.founded}`;
+    const parts = [
+      c.industry === 'match' ? 'is in the same industry' : 'is in a different industry',
+      c.country === 'match' ? 'the same country' : 'a different country',
+      founded,
+      c.size === 'match' ? 'and is the same size' : `and is ${c.size} than ${guess.name}`,
     ];
-    return `${guess.name}: not it. The answer has ${parts.join(', ')}.`;
+    return `${guess.name}: not it. The answer ${parts.join(', ')}.`;
   }
 
   let list = $state<HTMLUListElement>();

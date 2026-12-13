@@ -1,4 +1,20 @@
 /* Global tokens and base styles. Components keep their own styles in <style> blocks. */
+
+/* Self-hosted variable fonts, Latin subset (public/fonts; licences alongside). */
+@font-face {
+  font-family: 'Libre Franklin';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/libre-franklin-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Newsreader';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/fonts/newsreader-latin.woff2') format('woff2');
+}
 :root {
   --bg: #ffffff;
   --ink: #121212;

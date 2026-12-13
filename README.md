@@ -25,7 +25,7 @@ source, so players learn how corporate language really sounds.
 ## How to play
 
 1. **Read the quote.** One short sentence, copied word for word from a real company announcement.
-2. **What really happened?** Pick the plain-English meaning from four options. One try. You see the
+2. **What does it really mean?** Pick the plain-English meaning from four options. One try. You see the
    right answer before you move on.
 3. **Who said it?** Guess the company in up to six tries. You start with a clue from the original
    article, with the company's name blacked out. Each miss shows how your guess compares to the

@@ -21,6 +21,31 @@ function rank(candidate: string, query: string): number | null {
   return null;
 }
 
+/** True when `a` and `b` differ by at most one inserted, deleted, changed or swapped letter. */
+export function withinOneEdit(a: string, b: string): boolean {
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  if (a.length === b.length) {
+    if (a.slice(i + 1) === b.slice(i + 1)) return true; // one letter changed
+    return a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2); // two swapped
+  }
+  const [long, short] = a.length > b.length ? [a, b] : [b, a];
+  return long.slice(i + 1) === short.slice(i); // one letter added or missing
+}
+
+/** A typo match: a query of 5+ letters within one edit of the start of the name or one of its words. */
+function nearly(candidate: string, query: string): boolean {
+  if (query.length < 5) return false;
+  const text = normalize(candidate);
+  return [text, ...text.split(' ')].some((part) =>
+    [query.length - 1, query.length, query.length + 1].some((n) =>
+      withinOneEdit(part.slice(0, n), query),
+    ),
+  );
+}
+
 /** How well a company matches: a name match beats an alias match of the same kind. Lower is better. */
 function score(company: Company, q: string): number | null {
   const scores: number[] = [];
@@ -33,7 +58,10 @@ function score(company: Company, q: string): number | null {
   return scores.length > 0 ? Math.min(...scores) : null;
 }
 
-/** Pure version: searches any list. Best matches first (names before aliases), then alphabetical. */
+/**
+ * Pure version: searches any list. Best matches first (names before aliases); ties keep the list's
+ * order, which puts the best-known brands first. Only when nothing matches, it forgives one typo.
+ */
 export function searchCompanyList(list: readonly Company[], query: string): Company[] {
   const q = normalize(query);
   if (q === '') return [];
@@ -42,9 +70,11 @@ export function searchCompanyList(list: readonly Company[], query: string): Comp
     const s = score(company, q);
     if (s !== null) scored.push({ company, score: s });
   }
-  return scored
-    .sort((a, b) => a.score - b.score || a.company.name.localeCompare(b.company.name))
-    .map((s) => s.company);
+  if (scored.length === 0) {
+    return list.filter((c) => [c.name, ...c.aliases].some((name) => nearly(name, q)));
+  }
+  // Array.prototype.sort is stable, so equal scores stay in list order.
+  return scored.sort((a, b) => a.score - b.score).map((s) => s.company);
 }
 
 export const searchCompanies: SearchCompanies = (query) => searchCompanyList(COMPANIES, query);

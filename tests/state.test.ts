@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { answerMeaning, guessCompany, missCount, newGame, restoreGame } from '../src/game/state';
+import {
+  answerMeaning,
+  guessCompany,
+  meaningAnswerUnseen,
+  missCount,
+  newGame,
+  restoreGame,
+} from '../src/game/state';
 import { visibleRevealSteps } from '../src/game/reveal';
 import { resultFor } from '../src/game/score';
 import { companies, makePuzzle } from './fixtures';
@@ -83,6 +90,17 @@ describe('reveal steps', () => {
     expect(visibleRevealSteps(s, puzzle)).toHaveLength(3);
     s = guessCompany(s, puzzle, 'alpha-co');
     expect(visibleRevealSteps(s, puzzle)).toEqual(puzzle.revealSteps);
+  });
+});
+
+describe('meaningAnswerUnseen', () => {
+  it('is true only between answering round 1 and the first company guess, for that puzzle', () => {
+    const answered = answerMeaning(newGame(1), puzzle, 0);
+    expect(meaningAnswerUnseen(answered, 1)).toBe(true);
+    expect(meaningAnswerUnseen(answered, 2)).toBe(false);
+    expect(meaningAnswerUnseen(answered, null)).toBe(false);
+    expect(meaningAnswerUnseen(newGame(1), 1)).toBe(false);
+    expect(meaningAnswerUnseen(guessCompany(answered, puzzle, 'x'), 1)).toBe(false);
   });
 });
 

@@ -2,7 +2,7 @@
   // End screen: the company, what it really meant, the full quote with its source, share button and next-puzzle countdown.
   import type { Company, GameResult, Puzzle } from '../shared/types';
   import { MAX_COMPANY_GUESSES } from '../shared/types';
-  import { compareCompanies } from '../game';
+  import { compareCompanies, puzzleNumberFor } from '../game';
   import { shareText } from '../share/shareText';
   import Icon from './Icon.svelte';
   import {
@@ -22,12 +22,13 @@
     guesses: readonly Company[];
     result: GameResult;
     onstats: () => void;
-    ontoast: (message: string) => void;
     /** A past puzzle played from the archive: no countdown, and a way back to today. */
     practice?: boolean;
     onback?: () => void;
     /** Today's game only: opens the archive ("Missed a day?"). */
     onarchive?: (() => void) | undefined;
+    /** Today's puzzle number when the page loaded: once the clock passes midnight, a newer one is out. */
+    today: number;
   }
   let {
     puzzle,
@@ -35,10 +36,10 @@
     guesses,
     result,
     onstats,
-    ontoast,
     practice = false,
     onback,
     onarchive,
+    today,
   }: Props = $props();
 
   const text = $derived(
@@ -64,11 +65,17 @@
   );
 
   let left = $state(msUntilNextPuzzle(new Date()));
+  let ready = $state(puzzleNumberFor(new Date()) > today);
   $effect(() => {
-    const timer = setInterval(() => (left = msUntilNextPuzzle(new Date())), 1000);
+    const timer = setInterval(() => {
+      left = msUntilNextPuzzle(new Date());
+      ready = puzzleNumberFor(new Date()) > today;
+    }, 1000);
     return () => clearInterval(timer);
   });
   let showText = $state(false);
+  /** True for a moment after the result was copied: the Share button says so itself. */
+  let copied = $state(false);
 
   // The game screen this replaces is gone, so move keyboard and screen-reader focus to the result.
   let heading = $state<HTMLHeadingElement>();
@@ -88,7 +95,8 @@
     }
     try {
       await navigator.clipboard.writeText(text);
-      ontoast('Copied to clipboard');
+      copied = true;
+      setTimeout(() => (copied = false), 1600);
     } catch {
       showText = true;
     }
@@ -98,19 +106,19 @@
 <section class="end">
   <p class="kick" in:rise>
     {practice ? 'Practice · ' : ''}{result.companySolved
-      ? `Puzzle ${result.puzzleNumber}: found in ${result.guessesUsed} of ${MAX_COMPANY_GUESSES}`
-      : `Puzzle ${result.puzzleNumber}: not found this time`}
+      ? `Puzzle #${result.puzzleNumber}: found in ${result.guessesUsed} of ${MAX_COMPANY_GUESSES}`
+      : `Puzzle #${result.puzzleNumber}: not found this time`}
   </p>
   <h2 bind:this={heading} tabindex="-1" in:rise={{ delay: 80 }}>{answer.name}</h2>
   <p class="sub" in:rise={{ delay: 160 }}>said it, and it meant <b>{meaning.toLowerCase()}</b>.</p>
 
+  {#if !isGenericExplanation(puzzle.meaningExplained)}
+    <p class="explained" in:rise={{ delay: 200 }}>{puzzle.meaningExplained}</p>
+  {/if}
+
   <figure in:rise={{ delay: 260 }}>
     <blockquote>“{startsMidSentence(puzzle.quote) ? '…' : ''}{puzzle.quote}”</blockquote>
     <figcaption>
-      {#if !isGenericExplanation(puzzle.meaningExplained)}
-        {puzzle.meaningExplained}
-        <br />
-      {/if}
       Source:
       <a href={puzzle.sourceUrl} target="_blank" rel="noopener noreferrer">
         {puzzle.sourceTitle}
@@ -153,8 +161,9 @@
 
   <div class="actions" in:rise={{ delay: 420 }}>
     <button type="button" class="primary" onclick={share}>
-      <Icon name="share" size={20} />Share result
+      <Icon name={copied ? 'check' : 'share'} size={20} />{copied ? 'Copied!' : 'Share result'}
     </button>
+    <span class="sr-only" aria-live="polite">{copied ? 'Result copied to the clipboard' : ''}</span>
     {#if practice}
       <button type="button" class="secondary" onclick={onback}>Back to today</button>
     {:else}
@@ -166,7 +175,7 @@
   {/if}
   {#if !practice}
     <p class="next" in:rise={{ delay: 480 }}>
-      {#if left > 1000}
+      {#if !ready}
         Next puzzle in <b>{formatCountdown(left)}</b>
       {:else}
         A new puzzle is ready. <button type="button" class="link" onclick={() => location.reload()}>
@@ -237,6 +246,13 @@
     justify-content: center;
     gap: 12px;
     margin-top: var(--space-6);
+  }
+  .explained {
+    max-width: 34rem;
+    margin: 12px auto 0;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    color: var(--ink);
   }
   .tried {
     flex-basis: 100%;

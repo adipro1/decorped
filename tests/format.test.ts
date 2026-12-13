@@ -9,6 +9,7 @@ import {
   isGenericExplanation,
   msUntilNextPuzzle,
   clueParts,
+  freshText,
   longDate,
   sourceSite,
   splitClue,
@@ -148,6 +149,13 @@ describe('clueParts', () => {
 
   it('treats a step that no longer contains the previous one as all new', () => {
     expect(clueParts('Different.', 'Gone.', 'x').map((p) => p.fresh)).toEqual([true]);
+  });
+});
+
+describe('freshText', () => {
+  it('reads only the new text, naming hidden words', () => {
+    expect(freshText('Old. [COMPANY] said more.', 'Old.', 'x')).toBe('hidden company said more.');
+    expect(freshText('First step.', undefined, 'x')).toBe('First step.');
   });
 });
 

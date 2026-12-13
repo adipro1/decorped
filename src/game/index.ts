@@ -9,7 +9,14 @@ export {
   matchedAlias,
   isExactMatch,
 } from './search';
-export { newGame, answerMeaning, guessCompany, missCount, restoreGame } from './state';
+export {
+  newGame,
+  answerMeaning,
+  guessCompany,
+  missCount,
+  restoreGame,
+  meaningAnswerUnseen,
+} from './state';
 export { visibleRevealSteps } from './reveal';
 export { resultFor } from './score';
 export { PUZZLES, COMPANIES, ADMIN_TOOLS, IS_DEMO_CONTENT, companyById } from './content';

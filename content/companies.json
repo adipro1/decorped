@@ -11,7 +11,7 @@
   {
     "id": "google",
     "name": "Google",
-    "aliases": ["Alphabet", "YouTube", "Android", "Gmail"],
+    "aliases": ["Alphabet", "YouTube", "Android", "Gmail", "Nest", "Gemini"],
     "industry": "tech",
     "country": "US",
     "founded": 1998,
@@ -47,7 +47,17 @@
   {
     "id": "microsoft",
     "name": "Microsoft",
-    "aliases": ["Xbox", "LinkedIn", "Windows", "Minecraft"],
+    "aliases": [
+      "Xbox",
+      "LinkedIn",
+      "Windows",
+      "Minecraft",
+      "Outlook",
+      "Teams",
+      "Azure",
+      "Copilot",
+      "Office"
+    ],
     "industry": "tech",
     "country": "US",
     "founded": 1975,
@@ -92,7 +102,7 @@
   {
     "id": "meta",
     "name": "Meta",
-    "aliases": ["Facebook", "Instagram", "WhatsApp", "Threads"],
+    "aliases": ["Facebook", "Instagram", "WhatsApp", "Threads", "FB"],
     "industry": "social-media",
     "country": "US",
     "founded": 2004,

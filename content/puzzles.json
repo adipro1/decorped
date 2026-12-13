@@ -3,9 +3,9 @@
     "number": 1,
     "quote": "Our mission—to entertain the world—is ambitious, and delivering on it requires us to be disciplined about where we prioritize our people and resources",
     "revealSteps": [
-      "“Our mission—to entertain the world—is ambitious, and delivering on it requires us to be disciplined about where we prioritize our people and resources,” the Journal cited the company’s co-CEOs Ted Sarandos and Greg Peters as writing in the memo. The layoffs come in the wake of a protracted bidding war for Warner Bros. Discovery’s streaming and studio businesses that [COMPANY] lost to Paramount Skydance earlier this year.",
-      "The Wall Street Journal first reported the news, citing an internal memo sent to employees. “Our mission—to entertain the world—is ambitious, and delivering on it requires us to be disciplined about where we prioritize our people and resources,” the Journal cited the company’s co-CEOs Ted Sarandos and Greg Peters as writing in the memo. The layoffs come in the wake of a protracted bidding war for Warner Bros. Discovery’s streaming and studio businesses that [COMPANY] lost to Paramount Skydance earlier this year.",
-      "The Wall Street Journal first reported the news, citing an internal memo sent to employees. “Our mission—to entertain the world—is ambitious, and delivering on it requires us to be disciplined about where we prioritize our people and resources,” the Journal cited the company’s co-CEOs Ted Sarandos and Greg Peters as writing in the memo. The layoffs come in the wake of a protracted bidding war for Warner Bros. Discovery’s streaming and studio businesses that [COMPANY] lost to Paramount Skydance earlier this year. [COMPANY] ostensibly saw great potential in Warner Bros.’ assets, which include its studios, HBO, streaming platforms, games, and TV networks such as CNN and HGTV."
+      "“Our mission—to entertain the world—is ambitious, and delivering on it requires us to be disciplined about where we prioritize our people and resources,” … The layoffs come in the wake of a protracted bidding war for Warner Bros. Discovery’s streaming and studio businesses that [COMPANY] lost to Paramount Skydance earlier this year.",
+      "The Wall Street Journal first reported the news, citing an internal memo sent to employees. “Our mission—to entertain the world—is ambitious, and delivering on it requires us to be disciplined about where we prioritize our people and resources,” … The layoffs come in the wake of a protracted bidding war for Warner Bros. Discovery’s streaming and studio businesses that [COMPANY] lost to Paramount Skydance earlier this year.",
+      "The Wall Street Journal first reported the news, citing an internal memo sent to employees. “Our mission—to entertain the world—is ambitious, and delivering on it requires us to be disciplined about where we prioritize our people and resources,” … The layoffs come in the wake of a protracted bidding war for Warner Bros. Discovery’s streaming and studio businesses that [COMPANY] lost to Paramount Skydance earlier this year. [COMPANY] ostensibly saw great potential in Warner Bros.’ assets, which include its studios, HBO, streaming platforms, games, and TV networks such as CNN and HGTV."
     ],
     "meaningOptions": [
       "Hiring freeze",
@@ -50,7 +50,7 @@
       "“AI is changing how attacks happen,” [COMPANY] said. “We were already using AI to find and fix vulnerabilities, and we’re expanding that work and applying lessons from this incident to help make our systems more secure.”",
       "“AI is changing how attacks happen,” [COMPANY] said. “We were already using AI to find and fix vulnerabilities, and we’re expanding that work and applying lessons from this incident to help make our systems more secure.” The notice to customers came just hours after a rare, unified statement was released late Wednesday …"
     ],
-    "meaningOptions": ["Service outage", "Data breach", "New AI features", "Price increase"],
+    "meaningOptions": ["Service outage", "Data breach", "New AI features", "Job cuts"],
     "correctMeaning": 1,
     "meaningExplained": "Hackers got into the company's systems and customer data, and it told customers that AI is changing how attacks happen.",
     "companyId": "doordash",
@@ -68,7 +68,7 @@
       "They reflect your work and the tough choices we’ve made, always with listeners, artists, authors and creators at the center. To pursue the opportunities ahead with more focus, we are changing how we organize our leadership and simplifying how we work across the company. Today, that means saying goodbye to approximately 5% of our workforce, around 400 colleagues. This is the hardest kind of decision we make. We are also proposing changes in some countries, subject to workers council consultation, that may affect around 250 roles in 2027.",
       "They reflect your work and the tough choices we’ve made, always with listeners, artists, authors and creators at the center. To pursue the opportunities ahead with more focus, we are changing how we organize our leadership and simplifying how we work across the company. Today, that means saying goodbye to approximately 5% of our workforce, around 400 colleagues. This is the hardest kind of decision we make. We are also proposing changes in some countries, subject to workers council consultation, that may affect around 250 roles in 2027. We know how painful this is for those leaving, for those facing uncertainty, and for the teams around them."
     ],
-    "meaningOptions": ["Company merger", "Fewer offices", "Price increase", "Job cuts"],
+    "meaningOptions": ["Company merger", "Fewer offices", "New app launch", "Job cuts"],
     "correctMeaning": 3,
     "meaningExplained": "The company cut about 400 jobs, roughly 5% of its staff.",
     "companyId": "spotify",
@@ -85,12 +85,7 @@
       "That’s especially true for developers that are new to [PRODUCT] who “are waiting longer than normal to complete the onboarding process,” [COMPANY] writes. In light of these problems, [COMPANY] writes that it is “taking more time to work on improvements that won’t be ready in time for February.” This includes previously announced submission process improvements aimed at “helping developers solve any potential issues on their own without having to wait for a review.”",
       "That’s especially true for developers that are new to [PRODUCT] who “are waiting longer than normal to complete the onboarding process,” [COMPANY] writes. In light of these problems, [COMPANY] writes that it is “taking more time to work on improvements that won’t be ready in time for February.” This includes previously announced submission process improvements aimed at “helping developers solve any potential issues on their own without having to wait for a review.” It also includes hiring additional staff to handle the influx of submissions, which could be a big change for a company with as few employees and immense profits as [COMPANY]."
     ],
-    "meaningOptions": [
-      "Staff walkout",
-      "Price increase",
-      "February event called off",
-      "Hiring freeze"
-    ],
+    "meaningOptions": ["Job cuts", "Holiday sale delayed", "Game event cancelled", "Hiring freeze"],
     "correctMeaning": 2,
     "meaningExplained": "The company called off a game-demo event planned for February, while it struggles with a flood of new game submissions.",
     "companyId": "valve",
@@ -141,14 +136,9 @@
       "[COMPANY] hasn’t yet said what caused the issues, only saying the outage involved “a large number of servers being unexpectedly unavailable.” The company said it continues to investigate the cause.",
       "Some users reportedly experienced issues with accessing their cloud-based [PRODUCT] computers. [COMPANY] hasn’t yet said what caused the issues, only saying the outage involved “a large number of servers being unexpectedly unavailable.” The company said it continues to investigate the cause.",
       "Some users reportedly experienced issues with accessing their cloud-based [PRODUCT] computers. [COMPANY] hasn’t yet said what caused the issues, only saying the outage involved “a large number of servers being unexpectedly unavailable.” The company said it continues to investigate the cause. The outage affected a broad range of industries …",
-      "The outage also knocked out the company’s [PRODUCT] AI tools and [PRODUCT] security screening [PRODUCT], and prevented system administrators from accessing their internal [PRODUCT] dashboards and features. Some users reportedly experienced issues with accessing their cloud-based [PRODUCT] computers. [COMPANY] hasn’t yet said what caused the issues, only saying the outage involved “a large number of servers being unexpectedly unavailable.” The company said it continues to investigate the cause. The outage affected a broad range of industries …"
+      "The outage also knocked out the company’s [PRODUCT] AI tools … Some users reportedly experienced issues with accessing their cloud-based [PRODUCT] computers. [COMPANY] hasn’t yet said what caused the issues, only saying the outage involved “a large number of servers being unexpectedly unavailable.” The company said it continues to investigate the cause. The outage affected a broad range of industries …"
     ],
-    "meaningOptions": [
-      "Data centre closing",
-      "Planned maintenance",
-      "Service outage",
-      "Price increase"
-    ],
+    "meaningOptions": ["Data centre closing", "Planned maintenance", "Service outage", "Job cuts"],
     "correctMeaning": 2,
     "meaningExplained": "A big outage knocked out the company's cloud email and AI tools for businesses around the world.",
     "companyId": "microsoft",

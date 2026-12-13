@@ -11,8 +11,10 @@
     total: number;
     /** The day's quote: highlighted inside the clue, so players see which part they already read. */
     quote: string;
+    /** This is the final clue: further misses only add tiles. */
+    lastShown: boolean;
   }
-  let { step, previous, number, total, quote }: Props = $props();
+  let { step, previous, number, total, quote, lastShown }: Props = $props();
 
   /** Consecutive parts grouped by whether they are new in this step. */
   const runs = $derived(
@@ -27,27 +29,21 @@
     ),
   );
   const hasOld = $derived(runs.some((run) => !run.fresh));
-  /** What screen readers hear when the clue appears: only the new text. */
-  const spoken = $derived(
-    runs
-      .filter((run) => run.fresh)
-      .flatMap((run) => run.parts.map((p) => (p.hidden ? `hidden ${p.text}` : p.text)))
-      .join('')
-      .trim(),
-  );
   let open = $state(false);
 </script>
 
 <aside class="clue" class:open aria-label="Clue {number} of {total}">
   <b>Clue {number} of {total}</b>
   <!-- prettier-ignore -->
-  <p>{#each runs as run, r (r)}{#if !run.fresh}<span class="gap" aria-hidden="true">… </span>{/if}<span class:old={!run.fresh}>{#each run.parts as part, i (i)}{#if part.hidden}<span class="mask" aria-label="hidden {part.text}">{part.text}</span>{:else if part.seen}<span class="seen">{part.text}</span>{:else}{part.text}{/if}{/each}</span>{/each}</p>
-  {#if hasOld}
+  <p>{#each runs as run, r (r)}{#if !run.fresh}<span class="gap" aria-hidden="true">… </span>{/if}<span class:old={!run.fresh}>{#each run.parts as part, i (i)}{#if part.hidden}<span class="mask" aria-label="hidden {part.text}">{part.text}</span>{:else if part.seen}<span class="seen full">{part.text}</span><span class="seen short" aria-hidden="true">the quote above</span>{:else}{part.text}{/if}{/each}</span>{/each}</p>
+  {#if hasOld || runs.some((run) => run.parts.some((part) => part.seen))}
     <button type="button" class="more" aria-expanded={open} onclick={() => (open = !open)}>
       {open ? 'Show only the new part' : 'Show the whole clue'}
     </button>
   {/if}
-  <span class="sr-only" aria-live="polite">Clue {number}: {spoken}</span>
+  {#if lastShown}
+    <p class="last">This is the last clue. From here on, the tiles are your guide.</p>
+  {/if}
 </aside>
 
 <style>
@@ -84,6 +80,15 @@
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
   }
+  .short {
+    display: none;
+    font-style: italic;
+  }
+  .last {
+    margin-top: 8px;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
   .mask {
     background: var(--redact);
     color: transparent;
@@ -110,6 +115,13 @@
       display: none;
     }
     .clue:not(.open) .gap {
+      display: inline;
+    }
+    /* Clue 1 holds the whole quote, which is right above it: fold it to a short marker. */
+    .clue:not(.open) .full {
+      display: none;
+    }
+    .clue:not(.open) .short {
       display: inline;
     }
     .more {

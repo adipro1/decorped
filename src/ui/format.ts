@@ -56,6 +56,15 @@ export function clueParts(step: string, previous: string | undefined, quote: str
     .flatMap(([text, fresh]) => splitClue(text, quote).map((part) => ({ ...part, fresh })));
 }
 
+/** The text a reveal step adds to the previous one, as a screen reader should hear it. */
+export function freshText(step: string, previous: string | undefined, quote: string): string {
+  return clueParts(step, previous, quote)
+    .filter((part) => part.fresh)
+    .map((part) => (part.hidden ? `hidden ${part.text}` : part.text))
+    .join('')
+    .trim();
+}
+
 /** The site a source link points to, without "www.": "https://www.cnn.com/a/b" → "cnn.com". Empty if it isn't a URL. */
 export function sourceSite(url: string): string {
   try {

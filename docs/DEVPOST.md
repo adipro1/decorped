@@ -26,7 +26,7 @@ with a result you can share.
 
 Every day, Decorped shows one short sentence copied word for word from a real company announcement.
 
-1. **What really happened?** Pick the plain-English meaning from four options (layoffs, an outage,
+1. **What does it really mean?** Pick the plain-English meaning from four options (layoffs, an outage,
    a factory closing…). One try, and you see the right answer before moving on.
 2. **Who said it?** Guess the company in up to six tries. You start with a clue from the original
    article, with the company's name blacked out. Each miss shows how your guess compares with the

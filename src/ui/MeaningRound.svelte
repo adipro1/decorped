@@ -20,6 +20,10 @@
     if (chosen !== null) next?.focus({ preventScroll: true });
   });
 
+  /** "Job cuts" → "job cuts", for use mid-sentence (keeps "AI" and other all-caps words as they are). */
+  const midSentence = (text: string): string =>
+    /^\p{Lu}\p{Ll}/u.test(text) ? text.charAt(0).toLowerCase() + text.slice(1) : text;
+
   function stateOf(i: number): string {
     if (chosen === null) return '';
     if (i === correct) return 'right';
@@ -46,8 +50,9 @@
 <div class="verdict" aria-live="polite">
   {#if chosen !== null}
     <p class:right={chosen === correct} in:pop>
-      {#if chosen === correct}<b>Right.</b> It means: {options[correct]}.{:else}<b>Not quite.</b> It
-        means: {options[correct]}.{/if}
+      {#if chosen === correct}<b>Right.</b> It means {midSentence(
+          options[correct] ?? '',
+        )}.{:else}<b>Not quite.</b> It means {midSentence(options[correct] ?? '')}.{/if}
     </p>
     <button bind:this={next} type="button" class="next" onclick={onnext}>
       Next: who said it?
@@ -63,7 +68,7 @@
   .option {
     min-height: 60px;
     padding: 0 20px;
-    border: 2px solid var(--line-strong);
+    border: 2px solid var(--field-line);
     border-radius: var(--radius);
     background: var(--bg);
     font-size: 1.125rem;

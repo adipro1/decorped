@@ -7,6 +7,7 @@
   import ComparisonRows from './ComparisonRows.svelte';
   import GuessDots from './GuessDots.svelte';
   import Quote from './Quote.svelte';
+  import { freshText } from './format';
   import { rise } from './motion';
 
   interface Props {
@@ -22,6 +23,13 @@
   const guesses = $derived(game.companyGuesses.map(companyById));
   const steps = $derived(game.phase === 'done' ? [] : visibleRevealSteps(game, puzzle));
   const latest = $derived(steps.at(-1));
+  const lastShown = $derived(steps.length >= puzzle.revealSteps.length);
+  // Lives outside the {#key} below, so screen readers notice when its text changes.
+  const spoken = $derived(
+    latest === undefined
+      ? ''
+      : `Clue ${steps.length}: ${freshText(latest, steps.at(-2), puzzle.quote)}`,
+  );
 </script>
 
 <Quote text={puzzle.quote} size="small" />
@@ -34,10 +42,12 @@
         number={steps.length}
         total={puzzle.revealSteps.length}
         quote={puzzle.quote}
+        {lastShown}
       />
     </div>
   {/key}
 {/if}
+<p class="sr-only" aria-live="polite">{spoken}</p>
 <h2 class="ask">Which company said it?</h2>
 <Autocomplete excludeIds={game.companyGuesses} disabled={locked} onpick={onguess} />
 <GuessDots used={game.companyGuesses.length} />

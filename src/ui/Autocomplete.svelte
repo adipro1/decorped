@@ -90,10 +90,23 @@
     }
   }
 
-  /** Splits a name around the first match of the query so the typed part can be bold. */
+  /** Lowercase without accents, one character for one, so positions still line up with the original. */
+  const fold = (text: string): string =>
+    [...text]
+      .map(
+        (ch) =>
+          ch
+            .normalize('NFD')
+            .replace(/\p{Diacritic}/gu, '')
+            .toLowerCase()
+            .charAt(0) || ch,
+      )
+      .join('');
+
+  /** Splits a name around the first match of the query so the typed part can be bold ("nestle" bolds "Nestlé"). */
   function highlight(name: string): [string, string, string] {
-    const q = query.trim().toLowerCase();
-    const at = q ? name.toLowerCase().indexOf(q) : -1;
+    const q = fold(query.trim());
+    const at = q ? fold(name).indexOf(q) : -1;
     if (at < 0) return [name, '', ''];
     return [name.slice(0, at), name.slice(at, at + q.length), name.slice(at + q.length)];
   }
