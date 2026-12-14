@@ -101,18 +101,18 @@
   .option:disabled {
     cursor: default;
   }
-  .right {
+  .option.right {
     background: var(--match);
     border-color: var(--match);
     color: var(--match-ink);
   }
-  .wrong {
+  .option.wrong {
     background: var(--wrong-soft);
     border-color: var(--wrong);
     color: var(--wrong-ink);
     animation: shake 0.4s ease;
   }
-  .dim {
+  .option.dim {
     opacity: 0.4;
   }
   .verdict p {
@@ -151,7 +151,7 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .wrong {
+    .option.wrong {
       animation: none;
     }
   }
