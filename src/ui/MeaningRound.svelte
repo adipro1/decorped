@@ -53,10 +53,14 @@
 </div>
 <div class="verdict" aria-live="polite" bind:this={verdict}>
   {#if chosen !== null}
-    <p class:right={chosen === correct} in:pop>
-      {#if chosen === correct}<b>Right.</b> It means {midSentence(
-          options[correct] ?? '',
-        )}.{:else}<b>Not quite.</b> It means {midSentence(options[correct] ?? '')}.{/if}
+    <p class="said" in:pop>
+      <i class="badge" class:ok={chosen === correct} aria-hidden="true">
+        <Icon name={chosen === correct ? 'check' : 'close'} size={15} />
+      </i>
+      <span>
+        <b>{chosen === correct ? 'Right.' : 'Not quite.'}</b>
+        It means {midSentence(options[correct] ?? '')}.
+      </span>
     </p>
     <button bind:this={next} type="button" class="next" onclick={onnext}>
       Next: who said it?
@@ -115,16 +119,34 @@
   .option.dim {
     opacity: 0.4;
   }
-  .verdict p {
+  /* Same soft panel as the clue box, with the end screen's small right/wrong square. */
+  .said {
     margin: var(--space-4) 0 0;
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    background: var(--soft);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
     font-size: 1.0625rem;
     line-height: 1.4;
   }
-  .verdict b {
-    color: var(--wrong-ink);
+  .badge {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: var(--wrong);
+    color: var(--on-wrong);
   }
-  .verdict p.right b {
-    color: var(--ink);
+  .badge.ok {
+    background: var(--match);
+    color: var(--match-ink);
+  }
+  .said b {
+    font-weight: 700;
   }
   .next {
     margin-top: var(--space-4);
