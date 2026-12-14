@@ -66,3 +66,15 @@ export function restoreGame(
     companyGuesses: [...(s.companyGuesses as string[])],
   };
 }
+
+/**
+ * True when round 1 was answered but the player hasn't moved on from its answer yet, so the game
+ * should show it again (e.g. after a reload). `unseenFor` is the puzzle whose answer was left unseen.
+ */
+export function meaningAnswerUnseen(state: GameState, unseenFor: number | null): boolean {
+  return (
+    unseenFor === state.puzzleNumber &&
+    state.phase === 'company' &&
+    state.companyGuesses.length === 0
+  );
+}

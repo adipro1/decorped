@@ -31,11 +31,20 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <!-- Home-screen icon (iPhone and iPad), 180×180: public/apple-touch-icon.png. -->
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Fonts are served from this site (public/fonts, SIL Open Font License), so no third party sees visitors. -->
     <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap"
+      rel="preload"
+      href="/fonts/libre-franklin-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/newsreader-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
     <title>Decorped</title>
   </head>

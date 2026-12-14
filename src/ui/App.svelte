@@ -10,7 +10,9 @@
     anyPuzzleFromQuery,
     companyById,
     guessCompany,
+    meaningAnswerUnseen,
     practiceFromQuery,
+    puzzleDate,
     puzzleFor,
     puzzleNumberFor,
     randomPuzzleNumber,
@@ -38,11 +40,11 @@
   import EndScreen from './EndScreen.svelte';
   import HelpDialog from './HelpDialog.svelte';
   import Icon from './Icon.svelte';
+  import { longDate } from './format';
   import MeaningRound from './MeaningRound.svelte';
   import Quote from './Quote.svelte';
   import StatsDialog from './StatsDialog.svelte';
   import Steps from './Steps.svelte';
-  import Toast from './Toast.svelte';
   import { prefersReducedMotion, rise } from './motion';
 
   const store = browserStore();
@@ -54,7 +56,7 @@
   const start =
     (ADMIN_TOOLS
       ? anyPuzzleFromQuery(location.search, PUZZLES.length)
-      : practiceFromQuery(location.search, today)) ?? today;
+      : practiceFromQuery(location.search, today, PUZZLES.length)) ?? today;
   let number = $state(start);
   const mode = $derived(modeFor(number));
   const puzzle = $derived(puzzleFor(number));
@@ -64,7 +66,7 @@
   const COMPANY_IDS = COMPANIES.map((c) => c.id);
   let game: GameState = $state.raw(restore(start));
   // Keeps the previous screen up for a moment so the player sees the result of their last move.
-  let held: GameState['phase'] | null = $state(null);
+  let held: GameState['phase'] | null = $state(unseenMeaning(start) ? 'meaning' : null);
   let dialog: 'help' | 'stats' | 'archive' | 'admin' | null = $state(null);
   // First visit: let the page appear before the help sheet slides over it.
   $effect(() => {
@@ -72,7 +74,6 @@
     const timer = setTimeout(() => (dialog ??= 'help'), prefersReducedMotion() ? 100 : 450);
     return () => clearTimeout(timer);
   });
-  let toast = $state('');
 
   // Light by default; dark only when the player switches it on (index.html applies it before first paint).
   let theme: Theme = $state(loadTheme(store));
@@ -107,8 +108,23 @@
   }
 
   function onanswer(index: number): void {
-    hold('meaning', 1100);
+    // Round 1 stays up, showing the right answer, until the player moves on (even across a reload).
+    held = 'meaning';
+    writeJson(store, `unseenMeaning:${number}`, true);
     update(answerMeaning(game, puzzle, index));
+  }
+
+  function onnext(): void {
+    held = null;
+    writeJson(store, `unseenMeaning:${number}`, null);
+    // Round 2 starts with the quote and its first clue, at the top of the page.
+    scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  }
+
+  /** True when round 1 of puzzle `n` was answered but the player hasn't moved on from its answer yet. */
+  function unseenMeaning(n: number): boolean {
+    const unseen = readJson<boolean>(store, `unseenMeaning:${n}`) === true;
+    return meaningAnswerUnseen(restore(n), unseen ? n : null);
   }
 
   function onguess(company: Company): void {
@@ -141,7 +157,7 @@
   /** Switches to a puzzle: today's (daily) or a past one (practice), and keeps the address in step. */
   function play(n: number, fresh = false): void {
     if (fresh) forgetGame(store, n);
-    held = null;
+    held = unseenMeaning(n) ? 'meaning' : null;
     number = n;
     game = restore(n);
     history.replaceState(null, '', n === today ? location.pathname : `?puzzle=${n}`);
@@ -163,14 +179,19 @@
     location.replace(location.pathname);
   }
 
-  function showToast(message: string): void {
-    toast = message;
-    setTimeout(() => (toast = ''), 1800);
-  }
-
   function closeDialog(): void {
-    if (dialog === 'help') writeJson(store, 'seenHelp', true);
+    const wasHelp = dialog === 'help';
+    if (wasHelp) writeJson(store, 'seenHelp', true);
     dialog = null;
+    // The help sheet opens by itself on a first visit, so there is no button to return focus to:
+    // with a keyboard, go straight to the game instead of the top of the page.
+    if (wasHelp && matchMedia('(pointer: fine)').matches) {
+      requestAnimationFrame(() =>
+        document
+          .querySelector<HTMLElement>('main .option:not(:disabled), main input[role="combobox"]')
+          ?.focus({ preventScroll: true }),
+      );
+    }
   }
 </script>
 
@@ -227,7 +248,12 @@
 {#if celebrating}<i class="sweep" aria-hidden="true"></i>{/if}
 {#if mode === 'practice'}
   <p class="practice" role="note">
-    <span><b>Practice</b> · Puzzle #{number}. Doesn’t count toward your stats.</span>
+    <span>
+      <b>Practice</b> · Puzzle #{number}.
+      <span class="wide">Doesn’t count toward your stats.</span><span class="narrow">
+        Not in your stats.
+      </span>
+    </span>
     <button type="button" onclick={() => play(today)}>Back to today</button>
   </p>
 {/if}
@@ -235,19 +261,32 @@
 <main class="col">
   {#key `${number}:${view}`}
     <div in:rise>
-      {#if view === 'done'}
+      {#if number === today && today > PUZZLES.length}
+        <section class="all-done">
+          <h2>That’s every puzzle for now</h2>
+          <p>
+            New real quotes are on the way. Until then, play any day you missed: past puzzles don’t
+            change your stats.
+          </p>
+          <button type="button" class="primary" onclick={() => (dialog = 'archive')}>
+            Play past puzzles
+          </button>
+        </section>
+      {:else if view === 'done'}
         <EndScreen
           {puzzle}
           {answer}
           practice={mode === 'practice'}
           onback={() => play(today)}
           onarchive={today > 1 ? () => (dialog = 'archive') : undefined}
+          {today}
+          last={mode === 'daily' && number === PUZZLES.length}
           guesses={game.companyGuesses.map((id) => companyById(id))}
           {result}
           onstats={() => (dialog = 'stats')}
-          ontoast={showToast}
         />
       {:else}
+        <p class="meta">Puzzle #{number} · {longDate(puzzleDate(number))}</p>
         <Steps round={view} {meaningCorrect} />
         {#if view === 'meaning'}
           <Quote text={puzzle.quote} />
@@ -256,6 +295,7 @@
             correct={puzzle.correctMeaning}
             chosen={game.meaningGuess}
             {onanswer}
+            {onnext}
           />
         {:else}
           <CompanyRound {puzzle} {game} {answer} locked={held !== null} {onguess} />
@@ -269,7 +309,7 @@
   <HelpDialog onclose={closeDialog} />
 {:else if dialog === 'stats'}
   <StatsDialog
-    stats={computeStats(loadResults(store), today)}
+    stats={computeStats(loadResults(store), Math.min(today, PUZZLES.length))}
     today={mode === 'daily' && game.phase === 'done' && result.companySolved
       ? result.guessesUsed
       : null}
@@ -292,15 +332,12 @@
 {:else if dialog === 'archive'}
   <Archive
     {today}
+    count={PUZZLES.length}
     current={number}
     results={{ ...loadPracticeResults(store), ...loadResults(store) }}
     onpick={(n) => play(n)}
     onclose={closeDialog}
   />
-{/if}
-
-{#if toast}
-  <Toast message={toast} />
 {/if}
 
 <style>
@@ -353,17 +390,44 @@
       display: inline;
     }
   }
-  .dev button[aria-pressed='true'] {
+  .all-done {
+    padding-top: var(--space-6);
+    text-align: center;
+  }
+  .all-done h2 {
+    margin: 0 0 12px;
+    font: 500 2rem/1.15 var(--serif);
+  }
+  .all-done p {
+    margin: 0 auto 24px;
+    max-width: 30rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+  .all-done .primary {
+    min-height: 56px;
+    padding: 0 28px;
+    border: 0;
+    border-radius: 999px;
     background: var(--ink);
-    border-color: var(--ink);
     color: var(--bg);
+    font-size: 1.0625rem;
+    font-weight: 700;
+  }
+  .meta {
+    margin: 0 0 12px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--muted);
   }
   .bar {
     position: relative;
     z-index: 1;
     background: var(--bg);
     height: 64px;
-    padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+    /* On wide screens the icons stay near the game column instead of the far edges. */
+    padding: 0 max(16px, env(safe-area-inset-right), calc(50vw - 400px)) 0
+      max(16px, env(safe-area-inset-left), calc(50vw - 400px));
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
@@ -429,6 +493,17 @@
     border-bottom: 1px solid var(--note-line);
     font-size: 0.875rem;
     text-align: center;
+  }
+  .practice .narrow {
+    display: none;
+  }
+  @media (max-width: 480px) {
+    .practice .wide {
+      display: none;
+    }
+    .practice .narrow {
+      display: inline;
+    }
   }
   .practice button {
     /* A bigger tap area without moving the text: padding cancelled by a negative margin. */

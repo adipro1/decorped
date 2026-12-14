@@ -1,11 +1,20 @@
 <script lang="ts">
-  // How to play: three steps, shown automatically on the first visit and from the ? button.
+  // How to play: three steps and a sample row of hint tiles, shown on the first visit and from the ? button.
   import Modal from './Modal.svelte';
 
   interface Props {
     onclose: () => void;
   }
   let { onclose }: Props = $props();
+
+  // With a keyboard, start on Play so Enter begins the game straight away (after the dialog's own focus).
+  // Not on touch screens, where a focus ring on a button nobody touched looks like a glitch.
+  let play = $state<HTMLButtonElement>();
+  $effect(() => {
+    if (!matchMedia('(pointer: fine)').matches) return;
+    const frame = requestAnimationFrame(() => play?.focus({ preventScroll: true }));
+    return () => cancelAnimationFrame(frame);
+  });
 </script>
 
 <Modal title="How to play" {onclose}>
@@ -18,20 +27,24 @@
       <li><b>Read the quote.</b> It's copied word for word from a real announcement.</li>
       <li><b>Pick what it really means.</b> Four options, one try.</li>
       <li>
-        <b>Guess the company.</b> Six tries. After each miss you see how close you were, and a longer
-        piece of the announcement.
+        <b>Guess the company.</b> Six tries, with a clue from the original article to start. Each miss
+        shows how close you were and reveals a longer piece of the article.
       </li>
     </ol>
     <div class="example" aria-hidden="true">
+      <span class="head">Industry</span><span class="head">Country</span><span class="head">
+        Founded
+      </span><span class="head">Staff</span>
+      <span class="tile match"><b>Tech</b><small>match</small></span>
       <span class="tile miss"><b>Japan</b><small>no match</small></span>
       <span class="tile dir"><b>1985</b><small>later ↑</small></span>
-      <span class="tile match"><b>Tech</b><small>match</small></span>
+      <span class="tile dir"><b>1–10k</b><small>bigger ↑</small></span>
     </div>
     <p class="key">
-      Grey: not the same as the answer. Yellow: the answer is in that direction, here founded after
-      1985. Green: same as the answer.
+      <b>Green:</b> same as the answer. <b>Grey:</b> different. <b>Yellow:</b> the answer is in that direction:
+      here it was founded after 1985 and has more staff.
     </p>
-    <button type="button" class="play" onclick={close}>Play</button>
+    <button bind:this={play} type="button" class="play" onclick={close}>Play</button>
   {/snippet}
 </Modal>
 
@@ -51,8 +64,14 @@
   .example {
     margin-top: 20px;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 6px;
+  }
+  .head {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-align: center;
   }
   .tile {
     min-height: 52px;

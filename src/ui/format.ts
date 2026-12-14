@@ -34,6 +34,56 @@ export function splitClue(step: string, quote: string): (TextPart & { seen: bool
   ];
 }
 
+export type CluePart = TextPart & { seen: boolean; fresh: boolean };
+
+/**
+ * A reveal step's parts for display: the day's quote is marked `seen`, and text that wasn't in the
+ * previous step is marked `fresh`. Each step normally contains the previous one, so the new text is
+ * what was added before and after it; if it doesn't, the whole step counts as new.
+ */
+export function clueParts(step: string, previous: string | undefined, quote: string): CluePart[] {
+  const at = previous ? step.indexOf(previous) : -1;
+  const pieces: [string, boolean][] =
+    previous && at >= 0
+      ? [
+          [step.slice(0, at), true],
+          [previous, false],
+          [step.slice(at + previous.length), true],
+        ]
+      : [[step, true]];
+  return pieces
+    .filter(([text]) => text !== '')
+    .flatMap(([text, fresh]) => splitClue(text, quote).map((part) => ({ ...part, fresh })));
+}
+
+/** The text a reveal step adds to the previous one, as a screen reader should hear it. */
+export function freshText(step: string, previous: string | undefined, quote: string): string {
+  return clueParts(step, previous, quote)
+    .filter((part) => part.fresh)
+    .map((part) => (part.hidden ? `hidden ${part.text}` : part.text))
+    .join('')
+    .trim();
+}
+
+/** The site a source link points to, without "www.": "https://www.cnn.com/a/b" → "cnn.com". Empty if it isn't a URL. */
+export function sourceSite(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return '';
+  }
+}
+
+/** A calendar date as "Sunday 13 December". */
+export function longDate(date: { year: number; month: number; day: number }): string {
+  return new Date(Date.UTC(date.year, date.month - 1, date.day)).toLocaleDateString('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  });
+}
+
 /** Milliseconds from `now` until the next local midnight, when the next puzzle starts. */
 export function msUntilNextPuzzle(now: Date): number {
   const midnight = new Date(now);
@@ -66,10 +116,10 @@ export const INDUSTRY_LABELS: Record<Industry, string> = {
 /** Short employee-band labels that fit in a hint tile. */
 export const BAND_SHORT: Record<EmployeesBand, string> = {
   1: '<1k',
-  2: '1k–10k',
-  3: '10k–50k',
-  4: '50k–100k',
-  5: '100k–500k',
+  2: '1–10k',
+  3: '10–50k',
+  4: '50–100k',
+  5: '100–500k',
   6: '500k+',
 };
 
@@ -81,6 +131,11 @@ export function countryName(code: string): string {
   } catch {
     return code;
   }
+}
+
+/** A country name to follow "based in": "the USA", "the Netherlands", "Japan". */
+export function inCountry(code: string): string {
+  return ['US', 'GB', 'NL'].includes(code) ? `the ${countryName(code)}` : countryName(code);
 }
 
 /** Hint colour of each tile in a guess row (industry, country, founded, size), as the board shows it. */
@@ -130,4 +185,9 @@ export function startsMidSentence(quote: string): boolean {
 export function isGenericExplanation(text: string): boolean {
   const words = text.trim().split(/\s+/).slice(1);
   return !/\d/.test(text) && !words.some((word) => /^\p{Lu}/u.test(word));
+}
+
+/** "Job cuts" → "job cuts", for use mid-sentence (keeps "AI" and other all-caps words as they are). */
+export function midSentence(text: string): string {
+  return /^\p{Lu}\p{Ll}/u.test(text) ? text.charAt(0).toLowerCase() + text.slice(1) : text;
 }

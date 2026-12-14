@@ -17,7 +17,7 @@
   const most = $derived(Math.max(1, ...stats.guessDistribution));
   const numbers = $derived([
     { value: stats.played, label: 'Played' },
-    { value: `${winRate}%`, label: 'Found' },
+    { value: stats.played === 0 ? '–' : `${winRate}%`, label: 'Found' },
     { value: stats.currentStreak, label: 'Streak' },
     { value: stats.maxStreak, label: 'Best streak' },
   ]);
@@ -32,9 +32,11 @@
       </div>
     {/each}
   </dl>
-  <p class="meaning">
-    Meaning right in {stats.meaningCorrect} of {countOf(stats.played, 'game')}
-  </p>
+  {#if stats.played > 0}
+    <p class="meaning">
+      Meaning right in {stats.meaningCorrect} of {countOf(stats.played, 'game')}
+    </p>
+  {/if}
   <h3>Company found in</h3>
   {#if stats.wins === 0}
     <p class="empty">Find a company to start your chart.</p>

@@ -1,7 +1,8 @@
 <script lang="ts">
   // Company autocomplete (ARIA combobox): type to filter names and aliases, arrows to move, Enter to guess, Escape to close.
+  // Enter only guesses straight away when the choice is clear; otherwise it first highlights the top match.
   import type { Company } from '../shared/types';
-  import { searchCompanies } from '../game';
+  import { isExactMatch, matchedAlias, searchCompanies } from '../game';
   import { rise } from './motion';
 
   interface Props {
@@ -12,7 +13,8 @@
   let { excludeIds, disabled = false, onpick }: Props = $props();
 
   let query = $state('');
-  let active = $state(0);
+  /** The highlighted suggestion, or -1 while none is (so Enter can't guess a company the player didn't mean). */
+  let active = $state(-1);
   let open = $state(false);
   let input = $state<HTMLInputElement>();
   let list = $state<HTMLUListElement>();
@@ -59,7 +61,7 @@
 
   function pick(company: Company): void {
     query = '';
-    active = 0;
+    active = -1;
     open = false;
     // On a touch screen, close the keyboard so the result of the guess is visible.
     if (touch()) input?.blur();
@@ -73,21 +75,38 @@
       active = (active + 1) % matches.length;
       event.preventDefault();
     } else if (event.key === 'ArrowUp' && matches.length > 0) {
-      active = (active - 1 + matches.length) % matches.length;
+      active = active <= 0 ? matches.length - 1 : active - 1;
       event.preventDefault();
     } else if (event.key === 'Enter') {
-      const choice = matches[active];
-      if (choice && showList) pick(choice);
       event.preventDefault();
+      if (!showList || matches.length === 0) return;
+      const chosen = matches[active];
+      const top = matches[0];
+      if (chosen) pick(chosen);
+      else if (top && (matches.length === 1 || isExactMatch(top, query))) pick(top);
+      else active = 0;
     } else if (event.key === 'Escape') {
       open = false;
     }
   }
 
-  /** Splits a name around the first match of the query so the typed part can be bold. */
+  /** Lowercase without accents, one character for one, so positions still line up with the original. */
+  const fold = (text: string): string =>
+    [...text]
+      .map(
+        (ch) =>
+          ch
+            .normalize('NFD')
+            .replace(/\p{Diacritic}/gu, '')
+            .toLowerCase()
+            .charAt(0) || ch,
+      )
+      .join('');
+
+  /** Splits a name around the first match of the query so the typed part can be bold ("nestle" bolds "Nestlé"). */
   function highlight(name: string): [string, string, string] {
-    const q = query.trim().toLowerCase();
-    const at = q ? name.toLowerCase().indexOf(q) : -1;
+    const q = fold(query.trim());
+    const at = q ? fold(name).indexOf(q) : -1;
     if (at < 0) return [name, '', ''];
     return [name.slice(0, at), name.slice(at, at + q.length), name.slice(at + q.length)];
   }
@@ -100,7 +119,7 @@
     {onkeydown}
     oninput={() => {
       open = true;
-      active = 0;
+      active = -1;
     }}
     onfocus={() => {
       open = true;
@@ -123,6 +142,7 @@
     autocapitalize="off"
     spellcheck="false"
     enterkeyhint="go"
+    maxlength="40"
   />
   {#if showList}
     <ul
@@ -133,7 +153,8 @@
       transition:rise={{ duration: 160 }}
     >
       {#each matches as company, i (company.id)}
-        {@const [before, hit, after] = highlight(company.name)}
+        {@const alias = matchedAlias(company, query)}
+        {@const [before, hit, after] = highlight(alias ?? company.name)}
         <!-- Keyboard use goes through the combobox input (arrows + Enter), as the ARIA combobox pattern expects. -->
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <li
@@ -145,7 +166,10 @@
           onclick={() => pick(company)}
           onmousemove={() => (active = i)}
         >
-          {before}<b>{hit}</b>{after}
+          {#if alias}{company.name}
+            <span class="alias">({before}<b>{hit}</b>{after})</span>{:else}{before}<b>
+              {hit}
+            </b>{after}{/if}
         </li>
       {:else}
         <li class="empty" role="option" aria-selected="false" aria-disabled="true">
@@ -168,7 +192,7 @@
     width: 100%;
     height: 58px;
     padding: 0 18px;
-    border: 2px solid var(--line-strong);
+    border: 2px solid var(--field-line);
     border-radius: var(--radius);
     background: var(--bg);
     color: var(--ink);
@@ -211,8 +235,12 @@
   .active {
     background: var(--surface-hover);
   }
+  .alias {
+    color: var(--muted);
+  }
   .empty {
     color: var(--muted);
     cursor: default;
+    overflow-wrap: anywhere;
   }
 </style>

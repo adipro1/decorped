@@ -8,6 +8,12 @@ import {
   hintKinds,
   isGenericExplanation,
   msUntilNextPuzzle,
+  clueParts,
+  freshText,
+  longDate,
+  inCountry,
+  midSentence,
+  sourceSite,
   splitClue,
   splitMasked,
   startsMidSentence,
@@ -126,6 +132,49 @@ describe('splitClue', () => {
   });
 });
 
+describe('clueParts', () => {
+  it('marks text added before and after the previous step as fresh', () => {
+    const parts = clueParts('New start. Old part. New end.', 'Old part.', 'Nothing.');
+    expect(parts.map((p) => [p.text, p.fresh])).toEqual([
+      ['New start. ', true],
+      ['Old part.', false],
+      [' New end.', true],
+    ]);
+  });
+
+  it('treats the whole first step as fresh, and still marks the quote as seen', () => {
+    const parts = clueParts('A [COMPANY] said the quote.', undefined, 'the quote.');
+    expect(parts.every((p) => p.fresh)).toBe(true);
+    expect(parts.find((p) => p.seen)?.text).toBe('the quote.');
+    expect(parts.find((p) => p.hidden)?.text).toBe('company');
+  });
+
+  it('treats a step that no longer contains the previous one as all new', () => {
+    expect(clueParts('Different.', 'Gone.', 'x').map((p) => p.fresh)).toEqual([true]);
+  });
+});
+
+describe('freshText', () => {
+  it('reads only the new text, naming hidden words', () => {
+    expect(freshText('Old. [COMPANY] said more.', 'Old.', 'x')).toBe('hidden company said more.');
+    expect(freshText('First step.', undefined, 'x')).toBe('First step.');
+  });
+});
+
+describe('longDate', () => {
+  it('writes the weekday, day and month', () => {
+    expect(longDate({ year: 2026, month: 12, day: 13 })).toBe('Sunday 13 December');
+  });
+});
+
+describe('sourceSite', () => {
+  it('gives the bare site name of a link', () => {
+    expect(sourceSite('https://www.example.com/news/1')).toBe('example.com');
+    expect(sourceSite('https://news.example.org/a')).toBe('news.example.org');
+    expect(sourceSite('not a url')).toBe('');
+  });
+});
+
 describe('startsMidSentence', () => {
   it('is true for a quote that starts with a lowercase letter', () => {
     expect(startsMidSentence('cutting back on things.')).toBe(true);
@@ -143,5 +192,21 @@ describe('isGenericExplanation', () => {
   it('keeps explanations with a number or a name', () => {
     expect(isGenericExplanation('The company cut about 400 jobs.')).toBe(false);
     expect(isGenericExplanation('The company is closing its Springfield factory.')).toBe(false);
+  });
+});
+
+describe('midSentence', () => {
+  it('lowercases a capitalised first word but keeps acronyms', () => {
+    expect(midSentence('Job cuts')).toBe('job cuts');
+    expect(midSentence('AI features')).toBe('AI features');
+    expect(midSentence('')).toBe('');
+  });
+});
+
+describe('inCountry', () => {
+  it('adds "the" where English needs it', () => {
+    expect(inCountry('US')).toBe('the USA');
+    expect(inCountry('NL')).toBe('the Netherlands');
+    expect(inCountry('JP')).toBe('Japan');
   });
 });

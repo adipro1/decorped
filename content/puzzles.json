@@ -3,9 +3,9 @@
     "number": 1,
     "quote": "Our mission—to entertain the world—is ambitious, and delivering on it requires us to be disciplined about where we prioritize our people and resources",
     "revealSteps": [
-      "“Our mission—to entertain the world—is ambitious, and delivering on it requires us to be disciplined about where we prioritize our people and resources,” the Journal cited the company’s co-CEOs Ted Sarandos and Greg Peters as writing in the memo. The layoffs come in the wake of a protracted bidding war for Warner Bros. Discovery’s streaming and studio businesses that [COMPANY] lost to Paramount Skydance earlier this year.",
-      "The Wall Street Journal first reported the news, citing an internal memo sent to employees. “Our mission—to entertain the world—is ambitious, and delivering on it requires us to be disciplined about where we prioritize our people and resources,” the Journal cited the company’s co-CEOs Ted Sarandos and Greg Peters as writing in the memo. The layoffs come in the wake of a protracted bidding war for Warner Bros. Discovery’s streaming and studio businesses that [COMPANY] lost to Paramount Skydance earlier this year.",
-      "The Wall Street Journal first reported the news, citing an internal memo sent to employees. “Our mission—to entertain the world—is ambitious, and delivering on it requires us to be disciplined about where we prioritize our people and resources,” the Journal cited the company’s co-CEOs Ted Sarandos and Greg Peters as writing in the memo. The layoffs come in the wake of a protracted bidding war for Warner Bros. Discovery’s streaming and studio businesses that [COMPANY] lost to Paramount Skydance earlier this year. [COMPANY] ostensibly saw great potential in Warner Bros.’ assets, which include its studios, HBO, streaming platforms, games, and TV networks such as CNN and HGTV."
+      "“Our mission—to entertain the world—is ambitious, and delivering on it requires us to be disciplined about where we prioritize our people and resources,” … The layoffs come in the wake of a protracted bidding war for Warner Bros. Discovery’s streaming and studio businesses that [COMPANY] lost to Paramount Skydance earlier this year.",
+      "The Wall Street Journal first reported the news, citing an internal memo sent to employees. “Our mission—to entertain the world—is ambitious, and delivering on it requires us to be disciplined about where we prioritize our people and resources,” … The layoffs come in the wake of a protracted bidding war for Warner Bros. Discovery’s streaming and studio businesses that [COMPANY] lost to Paramount Skydance earlier this year.",
+      "The Wall Street Journal first reported the news, citing an internal memo sent to employees. “Our mission—to entertain the world—is ambitious, and delivering on it requires us to be disciplined about where we prioritize our people and resources,” … The layoffs come in the wake of a protracted bidding war for Warner Bros. Discovery’s streaming and studio businesses that [COMPANY] lost to Paramount Skydance earlier this year. [COMPANY] ostensibly saw great potential in Warner Bros.’ assets, which include its studios, HBO, streaming platforms, games, and TV networks such as CNN and HGTV."
     ],
     "meaningOptions": [
       "Hiring freeze",
@@ -25,15 +25,15 @@
     "number": 2,
     "quote": "simplify how you manage your smart home app experience and bring a much more capable voice assistant to your speakers and smart displays",
     "revealSteps": [
-      "The updates will \"simplify how you manage your smart home app experience and bring a much more capable voice assistant to your speakers and smart displays,\" the company said in a post on its support website. When will [PRODUCT] devices be removed from the [PRODUCT] app?",
-      "The move comes a few months after [COMPANY] began removing access to [COMPANY] Assistant on [PRODUCT] mobile devices, in favor of its more advanced AI assistant, [PRODUCT]. The updates will \"simplify how you manage your smart home app experience and bring a much more capable voice assistant to your speakers and smart displays,\" the company said in a post on its support website. When will [PRODUCT] devices be removed from the [PRODUCT] app?",
-      "The move comes a few months after [COMPANY] began removing access to [COMPANY] Assistant on [PRODUCT] mobile devices, in favor of its more advanced AI assistant, [PRODUCT]. The updates will \"simplify how you manage your smart home app experience and bring a much more capable voice assistant to your speakers and smart displays,\" the company said in a post on its support website. When will [PRODUCT] devices be removed from the [PRODUCT] app? The [PRODUCT] app (on [PRODUCT], iOS, and the web) will no longer be available Jan. 25, 2027, so you will need to move your devices to the [COMPANY] Home app by then."
+      "The updates will \"simplify how you manage your smart home app experience and bring a much more capable voice assistant to your speakers and smart displays,\" the company said in a post on its support website.",
+      "The move comes a few months after [COMPANY] began removing access to [COMPANY] Assistant on [PRODUCT] mobile devices, in favor of its more advanced AI assistant, [PRODUCT]. The updates will \"simplify how you manage your smart home app experience and bring a much more capable voice assistant to your speakers and smart displays,\" the company said in a post on its support website.",
+      "The move comes a few months after [COMPANY] began removing access to [COMPANY] Assistant on [PRODUCT] mobile devices, in favor of its more advanced AI assistant, [PRODUCT]. The updates will \"simplify how you manage your smart home app experience and bring a much more capable voice assistant to your speakers and smart displays,\" the company said in a post on its support website. The [PRODUCT] app (on [PRODUCT], iOS, and the web) will no longer be available Jan. 25, 2027, so you will need to move your devices to the [COMPANY] Home app by then."
     ],
     "meaningOptions": [
-      "App redesign",
-      "Price increase",
+      "New subscription fee",
+      "Speakers discontinued",
       "App shutting down",
-      "Speakers discontinued"
+      "Data breach"
     ],
     "correctMeaning": 2,
     "meaningExplained": "An older smart home app closes on 25 January 2027, and users must move their devices to another app.",
@@ -47,11 +47,10 @@
     "number": 3,
     "quote": "We were already using AI to find and fix vulnerabilities, and we’re expanding that work and applying lessons from this incident to help make our systems more secure.",
     "revealSteps": [
-      "“We were already using AI to find and fix vulnerabilities, and we’re expanding that work and applying lessons from this incident to help make our systems more secure.”",
       "“AI is changing how attacks happen,” [COMPANY] said. “We were already using AI to find and fix vulnerabilities, and we’re expanding that work and applying lessons from this incident to help make our systems more secure.”",
-      "“AI is changing how attacks happen,” [COMPANY] said. “We were already using AI to find and fix vulnerabilities, and we’re expanding that work and applying lessons from this incident to help make our systems more secure.” The notice to customers came just hours after a rare, unified statement was released late Wednesday in which Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, and Oracle said they “strongly support” guidance issued this week by the US government urging organizations to immediately begin adopting advanced encryption algorithms to protect their digital systems and information."
+      "“AI is changing how attacks happen,” [COMPANY] said. “We were already using AI to find and fix vulnerabilities, and we’re expanding that work and applying lessons from this incident to help make our systems more secure.” The notice to customers came just hours after a rare, unified statement was released late Wednesday …"
     ],
-    "meaningOptions": ["Service outage", "Data breach", "New AI features", "Security upgrade"],
+    "meaningOptions": ["Service outage", "Data breach", "New AI features", "Job cuts"],
     "correctMeaning": 1,
     "meaningExplained": "Hackers got into the company's systems and customer data, and it told customers that AI is changing how attacks happen.",
     "companyId": "doordash",
@@ -69,7 +68,7 @@
       "They reflect your work and the tough choices we’ve made, always with listeners, artists, authors and creators at the center. To pursue the opportunities ahead with more focus, we are changing how we organize our leadership and simplifying how we work across the company. Today, that means saying goodbye to approximately 5% of our workforce, around 400 colleagues. This is the hardest kind of decision we make. We are also proposing changes in some countries, subject to workers council consultation, that may affect around 250 roles in 2027.",
       "They reflect your work and the tough choices we’ve made, always with listeners, artists, authors and creators at the center. To pursue the opportunities ahead with more focus, we are changing how we organize our leadership and simplifying how we work across the company. Today, that means saying goodbye to approximately 5% of our workforce, around 400 colleagues. This is the hardest kind of decision we make. We are also proposing changes in some countries, subject to workers council consultation, that may affect around 250 roles in 2027. We know how painful this is for those leaving, for those facing uncertainty, and for the teams around them."
     ],
-    "meaningOptions": ["CEO stepping down", "Fewer offices", "Price increase", "Layoffs"],
+    "meaningOptions": ["Company merger", "Fewer offices", "New app launch", "Job cuts"],
     "correctMeaning": 3,
     "meaningExplained": "The company cut about 400 jobs, roughly 5% of its staff.",
     "companyId": "spotify",
@@ -80,60 +79,13 @@
   },
   {
     "number": 5,
-    "quote": "This is a difficult decision, and we recognize the impact it will have on dedicated employees, their families and the Cologne community.",
-    "revealSteps": [
-      "“This is a difficult decision, and we recognize the impact it will have on dedicated employees, their families and the Cologne community. They have built high-quality cars with skill and pride for generations, but no amount of effort on the factory floor can close the cost gap we face in Germany,” said Jim Baumbick, president, [COMPANY] Europe.",
-      "[COMPANY] concluded that it could not produce vehicles profitably at Niehl. “This is a difficult decision, and we recognize the impact it will have on dedicated employees, their families and the Cologne community. They have built high-quality cars with skill and pride for generations, but no amount of effort on the factory floor can close the cost gap we face in Germany,” said Jim Baumbick, president, [COMPANY] Europe.",
-      "[COMPANY] concluded that it could not produce vehicles profitably at Niehl. “This is a difficult decision, and we recognize the impact it will have on dedicated employees, their families and the Cologne community. They have built high-quality cars with skill and pride for generations, but no amount of effort on the factory floor can close the cost gap we face in Germany,” said Jim Baumbick, president, [COMPANY] Europe. “Building a vibrant, sustainably profitable future in Europe requires us to address the losses we have experienced in our passenger vehicle business for more than a decade.",
-      "Sustained losses in [COMPANY]’s European passenger vehicle business prompted a review of the plant. [COMPANY] concluded that it could not produce vehicles profitably at Niehl. “This is a difficult decision, and we recognize the impact it will have on dedicated employees, their families and the Cologne community. They have built high-quality cars with skill and pride for generations, but no amount of effort on the factory floor can close the cost gap we face in Germany,” said Jim Baumbick, president, [COMPANY] Europe. “Building a vibrant, sustainably profitable future in Europe requires us to address the losses we have experienced in our passenger vehicle business for more than a decade."
-    ],
-    "meaningOptions": ["Car model cancelled", "Factory closing", "Pay cuts", "Product recall"],
-    "correctMeaning": 1,
-    "meaningExplained": "The company decided it could not build cars profitably at its Cologne factory, after more than a decade of losses in Europe.",
-    "companyId": "ford",
-    "date": "2026-12-01",
-    "sourceUrl": "https://www.sec.gov/Archives/edgar/data/37996/000003799626000197/exhibit99todecember12026.htm",
-    "sourceTitle": "Ford press release, SEC Form 8-K exhibit (2026-12-01)",
-    "verified": false
-  },
-  {
-    "number": 6,
-    "quote": "a large number of servers being unexpectedly unavailable.",
-    "revealSteps": [
-      "[COMPANY] hasn’t yet said what caused the issues, only saying the outage involved “a large number of servers being unexpectedly unavailable.” The company said it continues to investigate the cause.",
-      "Some users reportedly experienced issues with accessing their cloud-based [PRODUCT] computers. [COMPANY] hasn’t yet said what caused the issues, only saying the outage involved “a large number of servers being unexpectedly unavailable.” The company said it continues to investigate the cause.",
-      "Some users reportedly experienced issues with accessing their cloud-based [PRODUCT] computers. [COMPANY] hasn’t yet said what caused the issues, only saying the outage involved “a large number of servers being unexpectedly unavailable.” The company said it continues to investigate the cause. The outage affected a broad range of industries, including TechCrunch’s own email.",
-      "The outage also knocked out the company’s [PRODUCT] AI tools and [PRODUCT] security screening [PRODUCT], and prevented system administrators from accessing their internal [PRODUCT] dashboards and features. Some users reportedly experienced issues with accessing their cloud-based [PRODUCT] computers. [COMPANY] hasn’t yet said what caused the issues, only saying the outage involved “a large number of servers being unexpectedly unavailable.” The company said it continues to investigate the cause. The outage affected a broad range of industries, including TechCrunch’s own email.",
-      "The outage also knocked out the company’s [PRODUCT] AI tools and [PRODUCT] security screening [PRODUCT], and prevented system administrators from accessing their internal [PRODUCT] dashboards and features. Some users reportedly experienced issues with accessing their cloud-based [PRODUCT] computers. [COMPANY] hasn’t yet said what caused the issues, only saying the outage involved “a large number of servers being unexpectedly unavailable.” The company said it continues to investigate the cause. The outage affected a broad range of industries, including TechCrunch’s own email. We’ve reached out to [COMPANY] for comment about the incident."
-    ],
-    "meaningOptions": [
-      "Data centre closing",
-      "Planned maintenance",
-      "Service outage",
-      "Price increase"
-    ],
-    "correctMeaning": 2,
-    "meaningExplained": "A big outage knocked out the company's cloud email and AI tools for businesses around the world.",
-    "companyId": "microsoft",
-    "date": "2026-11-13",
-    "sourceUrl": "https://techcrunch.com/2026/11/13/microsoft-latest-email-outage-turned-into-a-full-blown-global-cloud-crisis/",
-    "sourceTitle": "Microsoft’s latest email outage turned into a full-blown global cloud crisis",
-    "verified": false
-  },
-  {
-    "number": 7,
     "quote": "taking more time to work on improvements that won’t be ready in time for February.",
     "revealSteps": [
       "In light of these problems, [COMPANY] writes that it is “taking more time to work on improvements that won’t be ready in time for February.” This includes previously announced submission process improvements aimed at “helping developers solve any potential issues on their own without having to wait for a review.”",
       "That’s especially true for developers that are new to [PRODUCT] who “are waiting longer than normal to complete the onboarding process,” [COMPANY] writes. In light of these problems, [COMPANY] writes that it is “taking more time to work on improvements that won’t be ready in time for February.” This includes previously announced submission process improvements aimed at “helping developers solve any potential issues on their own without having to wait for a review.”",
       "That’s especially true for developers that are new to [PRODUCT] who “are waiting longer than normal to complete the onboarding process,” [COMPANY] writes. In light of these problems, [COMPANY] writes that it is “taking more time to work on improvements that won’t be ready in time for February.” This includes previously announced submission process improvements aimed at “helping developers solve any potential issues on their own without having to wait for a review.” It also includes hiring additional staff to handle the influx of submissions, which could be a big change for a company with as few employees and immense profits as [COMPANY]."
     ],
-    "meaningOptions": [
-      "Product launch delayed",
-      "Price increase",
-      "Event cancelled",
-      "Hiring freeze"
-    ],
+    "meaningOptions": ["Job cuts", "Holiday sale delayed", "Game event cancelled", "Hiring freeze"],
     "correctMeaning": 2,
     "meaningExplained": "The company called off a game-demo event planned for February, while it struggles with a flood of new game submissions.",
     "companyId": "valve",
@@ -143,7 +95,7 @@
     "verified": false
   },
   {
-    "number": 8,
+    "number": 6,
     "quote": "As we work to capture the significant opportunity ahead, this step was taken to ensure we continue to operate from a position of strength by aligning our teams and resources with our top strategic priorities",
     "revealSteps": [
       "“As we work to capture the significant opportunity ahead, this step was taken to ensure we continue to operate from a position of strength by aligning our teams and resources with our top strategic priorities,” an [COMPANY] spokesperson said in an emailed statement. The company’s shares gained about 1.2% at 11:05 a.m. in New York.",
@@ -160,31 +112,43 @@
     "verified": false
   },
   {
-    "number": 9,
-    "quote": "However, we are continuing to encounter supply constraints for hardware components, which impacts our ability to source parts.",
+    "number": 7,
+    "quote": "This is a difficult decision, and we recognize the impact it will have on dedicated employees, their families and the Cologne community.",
     "revealSteps": [
-      "\"However, we are continuing to encounter supply constraints for hardware components, which impacts our ability to source parts.\" Ah, nuts.",
-      "Nice! \"However, we are continuing to encounter supply constraints for hardware components, which impacts our ability to source parts.\" Ah, nuts.",
-      "Nice! \"However, we are continuing to encounter supply constraints for hardware components, which impacts our ability to source parts.\" Ah, nuts. Once the 512 GB model is sold out, [COMPANY] will mark it as out of stock instead of opening up a new waitlist.",
-      "In an update posted on Thursday, [COMPANY] said it has fulfilled all reservations for the 512 GB [PRODUCT] Machine model, which costs $1,049, and has now opened it up for purchase to anyone while supplies last. Nice! \"However, we are continuing to encounter supply constraints for hardware components, which impacts our ability to source parts.\" Ah, nuts. Once the 512 GB model is sold out, [COMPANY] will mark it as out of stock instead of opening up a new waitlist.",
-      "In an update posted on Thursday, [COMPANY] said it has fulfilled all reservations for the 512 GB [PRODUCT] Machine model, which costs $1,049, and has now opened it up for purchase to anyone while supplies last. Nice! \"However, we are continuing to encounter supply constraints for hardware components, which impacts our ability to source parts.\" Ah, nuts. Once the 512 GB model is sold out, [COMPANY] will mark it as out of stock instead of opening up a new waitlist. According to [COMPANY], there are more customers on the 2 TB model ($1,349) waitlist than its current production can meet."
+      "“This is a difficult decision, and we recognize the impact it will have on dedicated employees, their families and the Cologne community. They have built high-quality cars with skill and pride for generations, but no amount of effort on the factory floor can close the cost gap we face in Germany,” said Jim Baumbick, president, [COMPANY] Europe.",
+      "[COMPANY] concluded that it could not produce vehicles profitably at Niehl. “This is a difficult decision, and we recognize the impact it will have on dedicated employees, their families and the Cologne community. They have built high-quality cars with skill and pride for generations, but no amount of effort on the factory floor can close the cost gap we face in Germany,” said Jim Baumbick, president, [COMPANY] Europe.",
+      "[COMPANY] concluded that it could not produce vehicles profitably at Niehl. “This is a difficult decision, and we recognize the impact it will have on dedicated employees, their families and the Cologne community. They have built high-quality cars with skill and pride for generations, but no amount of effort on the factory floor can close the cost gap we face in Germany,” said Jim Baumbick, president, [COMPANY] Europe. “Building a vibrant, sustainably profitable future in Europe requires us to address the losses we have experienced in our passenger vehicle business for more than a decade.",
+      "Sustained losses in [COMPANY]’s European passenger vehicle business prompted a review of the plant. [COMPANY] concluded that it could not produce vehicles profitably at Niehl. “This is a difficult decision, and we recognize the impact it will have on dedicated employees, their families and the Cologne community. They have built high-quality cars with skill and pride for generations, but no amount of effort on the factory floor can close the cost gap we face in Germany,” said Jim Baumbick, president, [COMPANY] Europe. “Building a vibrant, sustainably profitable future in Europe requires us to address the losses we have experienced in our passenger vehicle business for more than a decade."
     ],
-    "meaningOptions": [
-      "Profits falling",
-      "Product delayed",
-      "Factory closing",
-      "Stock running out"
-    ],
-    "correctMeaning": 3,
-    "meaningExplained": "The company is short of parts, so the 512 GB model will sell out with no new waitlist, and the 2 TB waitlist is longer than it can make.",
-    "companyId": "valve",
-    "date": "2026-11-19",
-    "sourceUrl": "https://www.polygon.com/steam-machine-possible-price-hike/",
-    "sourceTitle": "Valve warns of a possible Steam Machine price hike",
+    "meaningOptions": ["Car model cancelled", "Factory closing", "Pay cuts", "Product recall"],
+    "correctMeaning": 1,
+    "meaningExplained": "The company decided it could not build cars profitably at its Cologne factory, after more than a decade of losses in Europe.",
+    "companyId": "ford",
+    "date": "2026-12-01",
+    "sourceUrl": "https://www.sec.gov/Archives/edgar/data/37996/000003799626000197/exhibit99todecember12026.htm",
+    "sourceTitle": "Ford press release, SEC Form 8-K exhibit",
     "verified": false
   },
   {
-    "number": 10,
+    "number": 8,
+    "quote": "a large number of servers being unexpectedly unavailable.",
+    "revealSteps": [
+      "[COMPANY] hasn’t yet said what caused the issues, only saying the outage involved “a large number of servers being unexpectedly unavailable.” The company said it continues to investigate the cause.",
+      "Some users reportedly experienced issues with accessing their cloud-based [PRODUCT] computers. [COMPANY] hasn’t yet said what caused the issues, only saying the outage involved “a large number of servers being unexpectedly unavailable.” The company said it continues to investigate the cause.",
+      "Some users reportedly experienced issues with accessing their cloud-based [PRODUCT] computers. [COMPANY] hasn’t yet said what caused the issues, only saying the outage involved “a large number of servers being unexpectedly unavailable.” The company said it continues to investigate the cause. The outage affected a broad range of industries …",
+      "The outage also knocked out the company’s [PRODUCT] AI tools … Some users reportedly experienced issues with accessing their cloud-based [PRODUCT] computers. [COMPANY] hasn’t yet said what caused the issues, only saying the outage involved “a large number of servers being unexpectedly unavailable.” The company said it continues to investigate the cause. The outage affected a broad range of industries …"
+    ],
+    "meaningOptions": ["Data centre closing", "Planned maintenance", "Service outage", "Job cuts"],
+    "correctMeaning": 2,
+    "meaningExplained": "A big outage knocked out the company's cloud email and AI tools for businesses around the world.",
+    "companyId": "microsoft",
+    "date": "2026-11-13",
+    "sourceUrl": "https://techcrunch.com/2026/11/13/microsoft-latest-email-outage-turned-into-a-full-blown-global-cloud-crisis/",
+    "sourceTitle": "Microsoft’s latest email outage turned into a full-blown global cloud crisis",
+    "verified": false
+  },
+  {
+    "number": 9,
     "quote": "This is the ability to simplify in order to move faster, to be more nimble in decision-making, and I think really create capacity, you know, to invest for growth.",
     "revealSteps": [
       "This is the ability to simplify in order to move faster, to be more nimble in decision-making, and I think really create capacity, you know, to invest for growth.” Part of [COMPANY]’s growth initiatives involve stepping up its push into wireless services and business services.",
@@ -192,13 +156,30 @@
       "He continued: “We don’t look at it as a cost-cutting exercise. This is the ability to simplify in order to move faster, to be more nimble in decision-making, and I think really create capacity, you know, to invest for growth.” Part of [COMPANY]’s growth initiatives involve stepping up its push into wireless services and business services. For the third quarter, revenue in [COMPANY]’s connectivity and platforms business fell 2.7% to $19.66 billion, as it saw continued net losses of broadband and cable TV subscribers.",
       "He continued: “We don’t look at it as a cost-cutting exercise. This is the ability to simplify in order to move faster, to be more nimble in decision-making, and I think really create capacity, you know, to invest for growth.” Part of [COMPANY]’s growth initiatives involve stepping up its push into wireless services and business services. For the third quarter, revenue in [COMPANY]’s connectivity and platforms business fell 2.7% to $19.66 billion, as it saw continued net losses of broadband and cable TV subscribers. Revenue from [PRODUCT]’s TV, film and theme parks operations rose 6.5% to $10.54 billion."
     ],
-    "meaningOptions": ["Hiring spree", "Layoffs", "Price increase", "Moving headquarters"],
+    "meaningOptions": ["Hiring spree", "Job cuts", "Price increase", "Moving headquarters"],
     "correctMeaning": 1,
     "meaningExplained": "The company cut jobs and took a $1 billion restructuring charge, while saying it was not a cost-cutting exercise.",
     "companyId": "comcast",
     "date": "2026-10-22",
     "sourceUrl": "https://variety.com/2026/tv/news/comcast-layoffs-nbcuniversal-spin-off-1-billion-restructuring-charge-1236920356/",
     "sourceTitle": "Comcast Plans Major Layoffs as It Preps for NBCU Spin-Off, Sees $1 Billion-Plus Restructuring Charge in Q4",
+    "verified": false
+  },
+  {
+    "number": 10,
+    "quote": "However, we are continuing to encounter supply constraints for hardware components, which impacts our ability to source parts.",
+    "revealSteps": [
+      "\"However, we are continuing to encounter supply constraints for hardware components, which impacts our ability to source parts.\" Once the 512 GB model is sold out, [COMPANY] will mark it as out of stock instead of opening up a new waitlist.",
+      "In an update posted on Thursday, [COMPANY] said it has fulfilled all reservations for the 512 GB [PRODUCT] Machine model, which costs $1,049, and has now opened it up for purchase to anyone while supplies last. \"However, we are continuing to encounter supply constraints for hardware components, which impacts our ability to source parts.\" Once the 512 GB model is sold out, [COMPANY] will mark it as out of stock instead of opening up a new waitlist.",
+      "In an update posted on Thursday, [COMPANY] said it has fulfilled all reservations for the 512 GB [PRODUCT] Machine model, which costs $1,049, and has now opened it up for purchase to anyone while supplies last. \"However, we are continuing to encounter supply constraints for hardware components, which impacts our ability to source parts.\" Once the 512 GB model is sold out, [COMPANY] will mark it as out of stock instead of opening up a new waitlist. According to [COMPANY], there are more customers on the 2 TB model ($1,349) waitlist than its current production can meet."
+    ],
+    "meaningOptions": ["Profits falling", "Price cut", "Factory closing", "Stock running out"],
+    "correctMeaning": 3,
+    "meaningExplained": "The company is short of parts, so the 512 GB model will sell out with no new waitlist, and the 2 TB waitlist is longer than it can make.",
+    "companyId": "valve",
+    "date": "2026-11-19",
+    "sourceUrl": "https://www.polygon.com/steam-machine-possible-price-hike/",
+    "sourceTitle": "Valve warns of a possible Steam Machine price hike",
     "verified": false
   }
 ]

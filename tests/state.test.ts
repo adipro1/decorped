@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { answerMeaning, guessCompany, missCount, newGame, restoreGame } from '../src/game/state';
-import { visibleRevealSteps } from '../src/game/reveal';
+import {
+  answerMeaning,
+  guessCompany,
+  meaningAnswerUnseen,
+  missCount,
+  newGame,
+  restoreGame,
+} from '../src/game/state';
+import { extraHints, visibleRevealSteps } from '../src/game/reveal';
 import { resultFor } from '../src/game/score';
 import { companies, makePuzzle } from './fixtures';
 
@@ -65,16 +72,16 @@ describe('game state machine', () => {
 });
 
 describe('reveal steps', () => {
-  it('shows nothing in round 1 and one more step per miss', () => {
+  it('shows nothing in round 1, the first step when round 2 starts, and one more per miss', () => {
     let s = newGame(1);
     expect(visibleRevealSteps(s, puzzle)).toEqual([]);
     s = answerMeaning(s, puzzle, 0);
-    expect(visibleRevealSteps(s, puzzle)).toEqual([]);
-    s = guessCompany(s, puzzle, 'x');
     expect(visibleRevealSteps(s, puzzle)).toEqual(puzzle.revealSteps.slice(0, 1));
+    s = guessCompany(s, puzzle, 'x');
+    expect(visibleRevealSteps(s, puzzle)).toEqual(puzzle.revealSteps.slice(0, 2));
     s = guessCompany(s, puzzle, 'y');
     expect(missCount(s, puzzle)).toBe(2);
-    expect(visibleRevealSteps(s, puzzle)).toEqual(puzzle.revealSteps.slice(0, 2));
+    expect(visibleRevealSteps(s, puzzle)).toEqual(puzzle.revealSteps.slice(0, 3));
   });
 
   it('never shows more steps than exist, and shows all at the end', () => {
@@ -83,6 +90,41 @@ describe('reveal steps', () => {
     expect(visibleRevealSteps(s, puzzle)).toHaveLength(3);
     s = guessCompany(s, puzzle, 'alpha-co');
     expect(visibleRevealSteps(s, puzzle)).toEqual(puzzle.revealSteps);
+  });
+});
+
+describe('extraHints', () => {
+  it('gives the founding year, industry, then country, once all three article clues are shown', () => {
+    let s = answerMeaning(newGame(1), puzzle, 0);
+    expect(extraHints(newGame(1), puzzle)).toEqual([]);
+    s = guessCompany(s, puzzle, 'a');
+    s = guessCompany(s, puzzle, 'b');
+    expect(extraHints(s, puzzle)).toEqual([]); // clue 3 of 3 is showing
+    s = guessCompany(s, puzzle, 'c');
+    expect(extraHints(s, puzzle)).toEqual(['founded']);
+    s = guessCompany(s, puzzle, 'd');
+    expect(extraHints(s, puzzle)).toEqual(['founded', 'industry']);
+    s = guessCompany(s, puzzle, 'e');
+    expect(extraHints(s, puzzle)).toEqual(['founded', 'industry', 'country']);
+    expect(extraHints(guessCompany(s, puzzle, 'alpha-co'), puzzle)).toEqual([]);
+  });
+
+  it('skips facts the board already shows', () => {
+    let s = answerMeaning(newGame(1), puzzle, 0);
+    for (const id of ['a', 'b', 'c', 'd']) s = guessCompany(s, puzzle, id);
+    expect(extraHints(s, puzzle, new Set(['industry']))).toEqual(['founded', 'country']);
+    expect(extraHints(s, puzzle, new Set(['founded', 'industry', 'country']))).toEqual([]);
+  });
+});
+
+describe('meaningAnswerUnseen', () => {
+  it('is true only between answering round 1 and the first company guess, for that puzzle', () => {
+    const answered = answerMeaning(newGame(1), puzzle, 0);
+    expect(meaningAnswerUnseen(answered, 1)).toBe(true);
+    expect(meaningAnswerUnseen(answered, 2)).toBe(false);
+    expect(meaningAnswerUnseen(answered, null)).toBe(false);
+    expect(meaningAnswerUnseen(newGame(1), 1)).toBe(false);
+    expect(meaningAnswerUnseen(guessCompany(answered, puzzle, 'x'), 1)).toBe(false);
   });
 });
 
