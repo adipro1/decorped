@@ -108,7 +108,7 @@ npm run validate       content check (development rules: unverified puzzles allo
 npm run format         format all files with Prettier
 npm run build          public build: only released puzzles (FAILS if puzzle #1 isn't verified)
 npm run build:demo     build with every puzzle, the test banner and admin tools
-npm run build:preview  the demo build for https://decorped.com/preview/ (into dist/preview)
+npm run build:preview  the preview build for https://decorped.com/preview/ (into dist/preview)
 npm run build:site     both: what the GitHub Pages deploy publishes
 npm run preview        serve the last build locally
 ```
@@ -120,4 +120,4 @@ The deploy publishes two builds of `main`:
 - **https://decorped.com/** (public): only _released_ puzzles, the run from #1 up to the first puzzle that isn't verified. Later puzzles wait, so puzzle N stays the puzzle of day N. Unreleased puzzles are cut from `content/puzzles.json` before bundling (`releasedOnly` in `vite.config.ts`), so they never reach the public code. No test banner, no admin tools.
 - **https://decorped.com/preview/** (preview): every puzzle, the test banner and admin tools, `noindex`. Not secret: anyone with the address can open it. It saves games under its own `decorped-preview:` keys, so testing never changes real stats.
 
-The rule lives in `src/game/release.ts` (`releasedPuzzles`). The production content check prints what is released and warns when today's puzzle isn't released yet. If puzzle #1 isn't verified, the public build fails and the live site keeps its last deploy.
+The rule lives in `src/game/release.ts` (`releasedPuzzles`). The production content check prints what is released and warns when today's puzzle isn't released yet. `npm run build` fails if puzzle #1 isn't verified; until then `npm run build:site` (the deploy) puts the demo build at the root instead, with a warning on the run (`rootBuild` in `src/game/release.ts`, `scripts/build-site.ts`).
