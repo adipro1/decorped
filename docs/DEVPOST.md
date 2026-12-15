@@ -47,9 +47,9 @@ phones and laptops.
   CI runs type checks, linting, tests and a content check on every pull request.
 - **Content rules in code:** because the quotes come from real companies, a validator rejects any
   puzzle without an https source, with the company's name visible in a clue, with a duplicate
-  quote or with broken answer options. The production build refuses puzzles that a person hasn't
-  marked as verified.
-- **A puzzle pipeline:** a separate Python tool reads recent announcements from about 140 brands
+  quote or with broken answer options. Only puzzles a person has verified are published; new
+  ones wait on a separate preview page until they are checked.
+- **A puzzle pipeline:** a separate Python tool reads recent announcements from 141 brands
   teenagers know. It finds the sentence that talks around the bad news and drafts a puzzle: masked
   clues, answer options, explanation and company facts. A person then picks, checks and approves
   each puzzle.
@@ -62,8 +62,8 @@ phones and laptops.
   was slower to make than invented examples. We encoded the rules in a validator and a checklist
   instead of trusting memory.
 - **Fair puzzles.** Corporate language is vague on purpose, so some wrong answers could also be
-  read as right. We reworked the answer options after playtesting so only one option really
-  fits.
+  read as right. We playtested with friends and reworded answer options while checking each
+  puzzle against its source, so only one option really fits.
 - **Clues on small screens.** Each clue repeats the earlier text, so on phones the new part ended
   up below the fold. We now show only the new part on phones, with the rest one tap away.
 - **Accurate company facts.** The hint tiles compare founding year, country and size, so one wrong
@@ -97,6 +97,6 @@ svelte, typescript, vite, vitest, python, github-pages, github-actions
 
 - [ ] At least 7 puzzles verified, so https://decorped.com/ has today's puzzle (unverified ones
       stay on https://decorped.com/preview/ only).
-- [ ] Screenshots: use `docs/screenshots/` (taken with the test banner hidden).
+- [ ] Screenshots: use `docs/screenshots/` (taken from the public site on 15 December).
 - [ ] Demo video recorded (issue #22).
 - [ ] Every claim above still true.
