@@ -57,10 +57,10 @@ Putting words in a real company's mouth would be wrong, so the content has stric
   alongside it. The rules are in [content/CONTENT_GUIDE.md](content/CONTENT_GUIDE.md).
 - **A content check runs on every pull request** ([`scripts/content-rules.ts`](scripts/content-rules.ts)).
   It rejects a puzzle without an https source, a company name hidden in the clues, duplicate quotes
-  or broken answer options. The production build also refuses any puzzle a person hasn't marked
-  as verified.
+  or broken answer options. Only puzzles a person has marked as verified reach the public site; new
+  ones wait on a separate preview page until they are checked.
 - **A puzzle pipeline finds candidates.** [`tools/puzzle-pipeline`](tools/puzzle-pipeline/README.md)
-  is a Python tool that reads recent announcements from about 140 brands teenagers know. It finds
+  is a Python tool that reads recent announcements from 141 brands teenagers know. It finds
   the sentence that talks around the bad news and drafts the puzzle: masked clues, answer options,
   explanation and company facts. A person still picks, checks and approves every puzzle.
 - **Company facts are checked against Wikipedia.** The hint tiles compare country, founding year and

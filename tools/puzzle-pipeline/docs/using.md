@@ -108,9 +108,9 @@ Before merging the pull request:
    - **company facts**: the employee count can be years old.
 2. Set `"verified": true` on each puzzle you checked.
 3. Merge the pull request. The puzzles go live on the website after the next deploy; the game plays
-   them on the days matching their numbers. While any puzzle still has `"verified": false`, the site
-   shows a test banner with admin tools, and `npm run build` (the production build) fails, so set
-   `verified: true` once you have checked each one.
+   them on the days matching their numbers. Unverified puzzles appear only on the preview
+   (https://decorped.com/preview/), so you can play them there first; the public site shows puzzles
+   up to the first one that isn't verified, so set `verified: true` once you have checked each one.
 
 If you decide against a puzzle after adding it, delete it from `content/puzzles.json` in the pull
 request and renumber the puzzles after it (`npm run validate` checks the numbering). Keep its id on
