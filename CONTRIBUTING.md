@@ -122,16 +122,17 @@ Rules (full list in [CLAUDE.md](CLAUDE.md)):
 
 ## Commands
 
-| Command              | What it does                                                                   |
-| -------------------- | ------------------------------------------------------------------------------ |
-| `npm run dev`        | Dev server with hot reload                                                     |
-| `npm run check`      | Typecheck, lint, tests and content check                                       |
-| `npm test`           | Unit tests                                                                     |
-| `npm run validate`   | Check `content/*.json` against the content rules                               |
-| `npm run format`     | Format everything with Prettier                                                |
-| `npm run build`      | Production build (fails while placeholder or unverified puzzles exist)         |
-| `npm run build:demo` | Build that allows unverified puzzles and shows the test banner and admin tools |
-| `npm run preview`    | Serve the last build                                                           |
+| Command              | What it does                                                            |
+| -------------------- | ----------------------------------------------------------------------- |
+| `npm run dev`        | Dev server with hot reload                                              |
+| `npm run check`      | Typecheck, lint, tests and content check                                |
+| `npm test`           | Unit tests                                                              |
+| `npm run validate`   | Check `content/*.json` against the content rules                        |
+| `npm run format`     | Format everything with Prettier                                         |
+| `npm run build`      | Public build: only released (verified) puzzles                          |
+| `npm run build:demo` | Build with every puzzle, the test banner and admin tools                |
+| `npm run build:site` | Public site plus the preview at `/preview/`, as the deploy publishes it |
+| `npm run preview`    | Serve the last build                                                    |
 
 The puzzle pipeline in [`tools/puzzle-pipeline`](tools/puzzle-pipeline/README.md) is a separate
 Python tool. Run "Suggest puzzles" in the GitHub Actions tab to get a list of puzzle suggestions
@@ -143,8 +144,9 @@ documentation.
 
 ### Test tools
 
-The dev server and the demo build (`npm run build:demo`, which the GitHub Pages site uses until the
-puzzles are verified) show a test banner at the top. Its buttons:
+The dev server and the preview at https://decorped.com/preview/ show a test banner at the top. The
+public site never does. Games played on the preview are saved separately, so they never change your
+real stats. Its buttons:
 
 - **Random puzzle** opens a random puzzle other than the one on screen, from the start.
 - **Restart** forgets your game of the puzzle on screen and starts it again.

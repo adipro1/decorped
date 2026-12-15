@@ -12,6 +12,8 @@
     "dev": "vite",
     "build": "tsx scripts/validate-content.ts --production && vite build",
     "build:demo": "tsx scripts/validate-content.ts --production --demo && vite build --mode demo",
+    "build:preview": "tsx scripts/validate-content.ts --demo && vite build --mode demo --base /preview/ --outDir dist/preview",
+    "build:site": "npm run build && npm run build:preview",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",

@@ -10,9 +10,12 @@ describe('validatePuzzles', () => {
     expect(validatePuzzles([makePuzzle()], companies, prod)).toEqual([]);
   });
 
-  it('rejects unverified and placeholder puzzles only in production', () => {
-    const p = makePuzzle({ verified: false, quote: 'PLACEHOLDER: paste a real quote here' });
-    expect(validatePuzzles([p], companies, prod)).toHaveLength(2);
+  it('rejects a verified placeholder only in production', () => {
+    const p = makePuzzle({ quote: 'PLACEHOLDER: paste a real quote here' });
+    expect(validatePuzzles([p], companies, prod)).toEqual([
+      'Nothing to release: puzzle #1 is not verified yet. A human must check it against its source first.',
+      'Puzzle #1 (position 1): marked verified but the quote is still a placeholder.',
+    ]);
     expect(validatePuzzles([p], companies, dev)).toEqual([]);
   });
 

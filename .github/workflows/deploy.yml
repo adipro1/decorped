@@ -1,4 +1,7 @@
-# Deploy: builds the site and publishes it to GitHub Pages on every push to main.
+# Deploy: on every push to main, builds the public site (verified puzzles only) at https://decorped.com/
+# and the preview (every puzzle, test banner and admin tools) at https://decorped.com/preview/,
+# and publishes both to GitHub Pages. If no puzzle is verified yet the build stops and the live site
+# keeps its last deploy.
 name: Deploy to GitHub Pages
 
 on:
@@ -18,10 +21,6 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      # Allows unverified puzzles and shows the test banner with the admin tools.
-      # Remove once 7 verified puzzles exist (see issue #20, "Remove the demo flag").
-      DEMO_CONTENT: '1'
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -29,7 +28,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run build
+      - run: npm run build:site
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
