@@ -186,5 +186,62 @@
     "sourceUrl": "https://www.polygon.com/steam-machine-possible-price-hike/",
     "sourceTitle": "Valve warns of a possible Steam Machine price hike",
     "verified": true
+  },
+  {
+    "number": 11,
+    "quote": "As part of our broader strategy to become a more focused and efficient company, we continually assess our workforce to ensure priorities and resources are appropriately aligned",
+    "revealSteps": [
+      "\"As part of our broader strategy to become a more focused and efficient company, we continually assess our workforce to ensure priorities and resources are appropriately aligned,\" an [COMPANY] spokesperson said in a statement. [COMPANY] did not disclose how many employees were affected or identify the teams involved.",
+      "This week, some employees posted on social media about being affected by layoffs in [COMPANY]'s global IT workforce. \"As part of our broader strategy to become a more focused and efficient company, we continually assess our workforce to ensure priorities and resources are appropriately aligned,\" an [COMPANY] spokesperson said in a statement. [COMPANY] did not disclose how many employees were affected or identify the teams involved.",
+      "This week, some employees posted on social media about being affected by layoffs in [COMPANY]'s global IT workforce. \"As part of our broader strategy to become a more focused and efficient company, we continually assess our workforce to ensure priorities and resources are appropriately aligned,\" an [COMPANY] spokesperson said in a statement. [COMPANY] did not disclose how many employees were affected or identify the teams involved. The job cuts add to a lengthy restructuring at the US chipmaker, which has reduced its workforce and trimmed projects as it tries to revive its business after years of manufacturing setbacks and market share losses in AI chips."
+    ],
+    "meaningOptions": [
+      "Closing locations",
+      "Smaller for same price",
+      "Layoffs",
+      "Service shutting down"
+    ],
+    "correctMeaning": 2,
+    "meaningExplained": "The company cut jobs.",
+    "companyId": "intel",
+    "date": "2026-11-17",
+    "sourceUrl": "https://www.businessinsider.com/intel-layoffs-restructuring-ceo-lip-bu-tan-2026-11",
+    "sourceTitle": "Intel cuts more jobs as CEO Lip-Bu Tan's efficiency push continues",
+    "verified": false
+  },
+  {
+    "number": 12,
+    "quote": "We remain excited about the significant long-term growth opportunity ahead in North America",
+    "revealSteps": [
+      "“We remain excited about the significant long-term growth opportunity ahead in North America,” COO Mike Grams wrote in a letter to employees, adding that the company is “actively developing a strong pipeline of new coffeehouses and remain committed to growth.” Still, [COMPANY] is forecasted to only open about 440 new locations globally during this fiscal year, down from a previously announced 600 to 650 openings, according to the filing.",
+      "Customers will start seeing signs on affected cafés this weekend and the closures will be reflected in the app. “We remain excited about the significant long-term growth opportunity ahead in North America,” COO Mike Grams wrote in a letter to employees, adding that the company is “actively developing a strong pipeline of new coffeehouses and remain committed to growth.” Still, [COMPANY] is forecasted to only open about 440 new locations globally during this fiscal year, down from a previously announced 600 to 650 openings, according to the filing.",
+      "A list of locations weren’t immediately released. Customers will start seeing signs on affected cafés this weekend and the closures will be reflected in the app. “We remain excited about the significant long-term growth opportunity ahead in North America,” COO Mike Grams wrote in a letter to employees, adding that the company is “actively developing a strong pipeline of new coffeehouses and remain committed to growth.” Still, [COMPANY] is forecasted to only open about 440 new locations globally during this fiscal year, down from a previously announced 600 to 650 openings, according to the filing."
+    ],
+    "meaningOptions": ["Smaller for same price", "Closing locations", "Layoffs", "Event cancelled"],
+    "correctMeaning": 1,
+    "meaningExplained": "The company is closing hundreds of locations.",
+    "companyId": "starbucks",
+    "date": "2026-09-24",
+    "sourceUrl": "https://www.cnn.com/2026/09/24/food/starbucks-closures",
+    "sourceTitle": "Starbucks is closing hundreds of locations",
+    "verified": false
+  },
+  {
+    "number": 13,
+    "quote": "At the same time, these steps are important if we want to be a company that moves faster, adapts to a rapidly changing environment, and keeps investing in the content and technology that will drive our growth.",
+    "revealSteps": [
+      "“At the same time, these steps are important if we want to be a company that moves faster, adapts to a rapidly changing environment, and keeps investing in the content and technology that will drive our growth. We make these choices because we believe so strongly in what [COMPANY] can be.”",
+      "“Changes like these are not easy, and they affect people who care deeply about [COMPANY] and have contributed so much to this company,” he said. “At the same time, these steps are important if we want to be a company that moves faster, adapts to a rapidly changing environment, and keeps investing in the content and technology that will drive our growth. We make these choices because we believe so strongly in what [COMPANY] can be.”",
+      "“Changes like these are not easy, and they affect people who care deeply about [COMPANY] and have contributed so much to this company,” he said. “At the same time, these steps are important if we want to be a company that moves faster, adapts to a rapidly changing environment, and keeps investing in the content and technology that will drive our growth. We make these choices because we believe so strongly in what [COMPANY] can be.” [COMPANY] noted that its fourth quarter and fiscal 2026 results had one additional week of operations (a 53rd week) compared with the year-earlier period.",
+      "On the earnings call, D’Amaro alluded to impending job cuts. “Changes like these are not easy, and they affect people who care deeply about [COMPANY] and have contributed so much to this company,” he said. “At the same time, these steps are important if we want to be a company that moves faster, adapts to a rapidly changing environment, and keeps investing in the content and technology that will drive our growth. We make these choices because we believe so strongly in what [COMPANY] can be.” [COMPANY] noted that its fourth quarter and fiscal 2026 results had one additional week of operations (a 53rd week) compared with the year-earlier period."
+    ],
+    "meaningOptions": ["Layoffs", "Closing locations", "Smaller for same price", "Event cancelled"],
+    "correctMeaning": 0,
+    "meaningExplained": "The company cut jobs.",
+    "companyId": "disney",
+    "date": "2026-11-17",
+    "sourceUrl": "https://variety.com/2026/film/news/disney-q4-2026-earnings-3-billion-cost-savings-by-2029-layoffs-1236949553/",
+    "sourceTitle": "Disney Quarterly Revenue Rises 16% and Profit Doubles; Company Forecasts $3 Billion in Annual Cost Savings by 2029 Including Through Layoffs",
+    "verified": false
   }
 ]
