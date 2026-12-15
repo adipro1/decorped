@@ -95,8 +95,8 @@ svelte, typescript, vite, vitest, python, github-pages, github-actions
 
 ## Before submitting
 
-- [ ] At least 7 puzzles verified and the demo flag removed (issue #20), so the live site has no
-      test banner.
+- [ ] At least 7 puzzles verified, so https://decorped.com/ has today's puzzle (unverified ones
+      stay on https://decorped.com/preview/ only).
 - [ ] Screenshots: use `docs/screenshots/` (taken with the test banner hidden).
 - [ ] Demo video recorded (issue #22).
 - [ ] Every claim above still true.

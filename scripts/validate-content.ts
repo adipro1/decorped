@@ -3,6 +3,8 @@
 import { readFileSync } from 'node:fs';
 import type { Company, Puzzle } from '../src/shared/types';
 import { validateCompanies, validatePuzzles } from './content-rules';
+import { releasedPuzzles } from '../src/game/release';
+import { puzzleNumberFor } from '../src/game/puzzleNumber';
 
 const args = process.argv.slice(2);
 const demo = args.includes('--demo') || process.env.DEMO_CONTENT === '1';
@@ -29,9 +31,7 @@ if (errors.length > 0) {
   console.error(`✗ Content check failed [${mode}]:`);
   for (const e of errors) console.error(`  - ${e}`);
   if (production) {
-    console.error(
-      '\nProduction builds need every puzzle verified. For a demo build use: npm run build:demo',
-    );
+    console.error('\nThe live site keeps its last deploy until this is fixed.');
   }
   process.exitCode = 1;
 } else {
@@ -39,4 +39,18 @@ if (errors.length > 0) {
   console.log(
     `✓ Content OK [${mode}]: ${puzzles.length} puzzles (${unverified} unverified), ${companies.length} companies.`,
   );
+  if (production) {
+    const released = releasedPuzzles(puzzles).length;
+    const today = puzzleNumberFor(new Date());
+    console.log(
+      released === puzzles.length
+        ? `  Released: all ${released} puzzles.`
+        : `  Released: puzzles 1–${released}. Held back until verified: ${released + 1}–${puzzles.length}.`,
+    );
+    if (released < today) {
+      const warning = `Today is puzzle #${today}, but only ${released} puzzles are verified: the live site shows "the last puzzle for now". Verify puzzle #${released + 1}.`;
+      // On GitHub Actions this shows as a yellow warning on the run.
+      console.warn(process.env.GITHUB_ACTIONS ? `::warning::${warning}` : `  ⚠ ${warning}`);
+    }
+  }
 }

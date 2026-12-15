@@ -4,7 +4,11 @@ export interface KeyValueStore {
   setItem(key: string, value: string): void;
 }
 
-export const KEY_PREFIX = 'decorped:';
+/**
+ * The preview (decorped.com/preview/) shares the public site's address, so it keeps its games, stats and
+ * settings under its own prefix: testing there never touches your real streak.
+ */
+export const KEY_PREFIX = __DEMO_CONTENT__ ? 'decorped-preview:' : 'decorped:';
 
 export function browserStore(): KeyValueStore | null {
   try {

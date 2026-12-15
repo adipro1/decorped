@@ -9,7 +9,7 @@ The quotes are real statements by real companies. A made-up or changed quote wou
 - Do not write, invent, paraphrase or "approximate" any company quote yourself, not even as an example. Create exactly 3 placeholder puzzles whose quote text is literally "PLACEHOLDER: paste a real quote here", with `verified: false`, using fictional companies named "Example Corp A/B/C" in a separate `content/companies.example.json`.
 - `companies.json` may contain real companies only with facts we fill in ourselves; create it with the 3 fictional example companies only.
 - `scripts/validate-content.ts` must fail the build when:
-  - any puzzle has `verified: false` or a quote starting with "PLACEHOLDER" (it fails only in a production build, so the dev site works with placeholders);
+  - in a production build: puzzle #1 is not released yet, or a puzzle marked verified still has a "PLACEHOLDER" quote. Unverified puzzles don't fail the production build: they are held back (see the release boundary below);
   - `sourceUrl` is missing or not https;
   - `companyId` doesn't exist in the company list;
   - the company's name or any alias appears in the quote or in any reveal step;
@@ -106,9 +106,18 @@ npm test               unit tests only
 npm run test:watch     tests in watch mode
 npm run validate       content check (development rules: unverified puzzles allowed)
 npm run format         format all files with Prettier
-npm run build          production build: FAILS while any puzzle is a placeholder or unverified
-npm run build:demo     build that allows unverified puzzles and shows the test banner and admin tools
+npm run build          public build: only released puzzles (FAILS if puzzle #1 isn't verified)
+npm run build:demo     build with every puzzle, the test banner and admin tools
+npm run build:preview  the demo build for https://decorped.com/preview/ (into dist/preview)
+npm run build:site     both: what the GitHub Pages deploy publishes
 npm run preview        serve the last build locally
 ```
 
-CI and the GitHub Pages deploy currently set `DEMO_CONTENT=1` (same as `build:demo`). Remove it from `.github/workflows/ci.yml` and `deploy.yml` once 7 verified puzzles exist: issue #20 (https://github.com/adipro1/decorped/issues/20).
+### Release boundary
+
+The deploy publishes two builds of `main`:
+
+- **https://decorped.com/** (public): only _released_ puzzles, the run from #1 up to the first puzzle that isn't verified. Later puzzles wait, so puzzle N stays the puzzle of day N. Unreleased puzzles are cut from `content/puzzles.json` before bundling (`releasedOnly` in `vite.config.ts`), so they never reach the public code. No test banner, no admin tools.
+- **https://decorped.com/preview/** (preview): every puzzle, the test banner and admin tools, `noindex`. Not secret: anyone with the address can open it. It saves games under its own `decorped-preview:` keys, so testing never changes real stats.
+
+The rule lives in `src/game/release.ts` (`releasedPuzzles`). The production content check prints what is released and warns when today's puzzle isn't released yet. If puzzle #1 isn't verified, the public build fails and the live site keeps its last deploy.

@@ -1,11 +1,15 @@
 // Content rules checked before every build: returns a list of problems (empty list = content is OK).
 import { INDUSTRIES, MEANING_OPTION_COUNT } from '../src/shared/types';
 import type { Company, Puzzle } from '../src/shared/types';
+import { PLACEHOLDER_PREFIX, releasedPuzzles } from '../src/game/release';
 
-export const PLACEHOLDER_PREFIX = 'PLACEHOLDER';
+export { PLACEHOLDER_PREFIX };
 
 export interface ValidateOptions {
-  /** Production build: placeholders and unverified puzzles are errors. */
+  /**
+   * Production build: unverified puzzles are allowed but held back (see releasedPuzzles); it is an
+   * error if nothing can be released, or if a puzzle marked verified still has a placeholder quote.
+   */
   production: boolean;
 }
 
@@ -63,6 +67,10 @@ export function validatePuzzles(
   const quotes = new Map<string, number>();
 
   if (puzzles.length === 0) errors.push('puzzles.json has no puzzles.');
+  else if (options.production && releasedPuzzles(puzzles).length === 0)
+    errors.push(
+      'Nothing to release: puzzle #1 is not verified yet. A human must check it against its source first.',
+    );
 
   puzzles.forEach((p, index) => {
     const where = `Puzzle #${p.number ?? '?'} (position ${index + 1})`;
@@ -73,11 +81,8 @@ export function validatePuzzles(
       );
     }
 
-    if (options.production) {
-      if (!p.verified)
-        errors.push(`${where}: verified is false. A human must check it against the source first.`);
-      if (isPlaceholder(p.quote)) errors.push(`${where}: quote is still a placeholder.`);
-    }
+    if (options.production && p.verified && isPlaceholder(p.quote))
+      errors.push(`${where}: marked verified but the quote is still a placeholder.`);
 
     if (typeof p.quote !== 'string' || p.quote.trim() === '')
       errors.push(`${where}: quote is missing.`);
