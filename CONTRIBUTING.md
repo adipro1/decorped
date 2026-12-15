@@ -65,7 +65,7 @@ we have identical setups. Only run `npm install <package>` if we both agreed to 
 npm run dev
 ```
 
-Open http://localhost:5173/decorped/. Edits reload automatically. Press `Ctrl+C` to stop.
+Open http://localhost:5173/. Edits reload automatically. Press `Ctrl+C` to stop.
 
 ### 7. Start Claude Code
 
