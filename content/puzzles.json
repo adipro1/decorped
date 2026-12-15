@@ -120,7 +120,12 @@
       "[COMPANY] concluded that it could not produce vehicles profitably at Niehl. “This is a difficult decision, and we recognize the impact it will have on dedicated employees, their families and the Cologne community. They have built high-quality cars with skill and pride for generations, but no amount of effort on the factory floor can close the cost gap we face in Germany,” said Jim Baumbick, president, [COMPANY] Europe. “Building a vibrant, sustainably profitable future in Europe requires us to address the losses we have experienced in our passenger vehicle business for more than a decade.",
       "Sustained losses in [COMPANY]’s European passenger vehicle business prompted a review of the plant. [COMPANY] concluded that it could not produce vehicles profitably at Niehl. “This is a difficult decision, and we recognize the impact it will have on dedicated employees, their families and the Cologne community. They have built high-quality cars with skill and pride for generations, but no amount of effort on the factory floor can close the cost gap we face in Germany,” said Jim Baumbick, president, [COMPANY] Europe. “Building a vibrant, sustainably profitable future in Europe requires us to address the losses we have experienced in our passenger vehicle business for more than a decade."
     ],
-    "meaningOptions": ["Car model cancelled", "Vehicle production ending", "Pay cuts", "Product recall"],
+    "meaningOptions": [
+      "Car model cancelled",
+      "Vehicle production ending",
+      "Pay cuts",
+      "Product recall"
+    ],
     "correctMeaning": 1,
     "meaningExplained": "Ford will end vehicle production at its Cologne plant in June 2028, affecting approximately 2,300 positions.",
     "companyId": "ford",
