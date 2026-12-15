@@ -19,7 +19,7 @@
     "date": "2026-10-14",
     "sourceUrl": "https://techcrunch.com/2026/10/14/netflix-to-lay-off-1000-staff-amid-intensifying-competition-for-user-attention/",
     "sourceTitle": "Netflix to lay off 1,000 staff amid intensifying competition for user attention",
-    "verified": false
+    "verified": true
   },
   {
     "number": 2,
@@ -41,7 +41,7 @@
     "date": "2026-11-20",
     "sourceUrl": "https://www.usatoday.com/story/tech/2026/11/20/google-shutting-down-nest-app-google-assistant/92882819007/",
     "sourceTitle": "Google to shut down Nest app, Google Assistant for home devices",
-    "verified": false
+    "verified": true
   },
   {
     "number": 3,
@@ -57,7 +57,7 @@
     "date": "2026-12-03",
     "sourceUrl": "https://www.cnn.com/2026/12/04/business/doordash-customer-data-breach-ai-hnk",
     "sourceTitle": "DoorDash says customer data exposed in AI-assisted breach",
-    "verified": false
+    "verified": true
   },
   {
     "number": 4,
@@ -75,7 +75,7 @@
     "date": "2026-12-09",
     "sourceUrl": "https://newsroom.spotify.com/2026-12-09/an-update-on-december-2026-organizational-changes/",
     "sourceTitle": "An Update on December 2026 Organizational Changes",
-    "verified": false
+    "verified": true
   },
   {
     "number": 5,
@@ -92,7 +92,7 @@
     "date": "2026-11-30",
     "sourceUrl": "https://arstechnica.com/gaming/2026/11/valve-cancels-its-next-steam-next-fest-amid-a-glut-of-ai-aided-demos/",
     "sourceTitle": "February’s Steam Next Fest is canceled as Valve is swamped by AI slop",
-    "verified": false
+    "verified": true
   },
   {
     "number": 6,
@@ -109,7 +109,7 @@
     "date": "2026-10-21",
     "sourceUrl": "https://www.latimes.com/business/story/2026-10-21/ebay-to-cut-1-000-jobs-in-new-round-of-layoffs",
     "sourceTitle": "EBay to cut 1,000 jobs in new round of layoffs",
-    "verified": false
+    "verified": true
   },
   {
     "number": 7,
@@ -120,14 +120,14 @@
       "[COMPANY] concluded that it could not produce vehicles profitably at Niehl. “This is a difficult decision, and we recognize the impact it will have on dedicated employees, their families and the Cologne community. They have built high-quality cars with skill and pride for generations, but no amount of effort on the factory floor can close the cost gap we face in Germany,” said Jim Baumbick, president, [COMPANY] Europe. “Building a vibrant, sustainably profitable future in Europe requires us to address the losses we have experienced in our passenger vehicle business for more than a decade.",
       "Sustained losses in [COMPANY]’s European passenger vehicle business prompted a review of the plant. [COMPANY] concluded that it could not produce vehicles profitably at Niehl. “This is a difficult decision, and we recognize the impact it will have on dedicated employees, their families and the Cologne community. They have built high-quality cars with skill and pride for generations, but no amount of effort on the factory floor can close the cost gap we face in Germany,” said Jim Baumbick, president, [COMPANY] Europe. “Building a vibrant, sustainably profitable future in Europe requires us to address the losses we have experienced in our passenger vehicle business for more than a decade."
     ],
-    "meaningOptions": ["Car model cancelled", "Factory closing", "Pay cuts", "Product recall"],
+    "meaningOptions": ["Car model cancelled", "Vehicle production ending", "Pay cuts", "Product recall"],
     "correctMeaning": 1,
-    "meaningExplained": "The company decided it could not build cars profitably at its Cologne factory, after more than a decade of losses in Europe.",
+    "meaningExplained": "Ford will end vehicle production at its Cologne plant in June 2028, affecting approximately 2,300 positions.",
     "companyId": "ford",
     "date": "2026-12-01",
     "sourceUrl": "https://www.sec.gov/Archives/edgar/data/37996/000003799626000197/exhibit99todecember12026.htm",
     "sourceTitle": "Ford press release, SEC Form 8-K exhibit",
-    "verified": false
+    "verified": true
   },
   {
     "number": 8,
@@ -145,7 +145,7 @@
     "date": "2026-11-13",
     "sourceUrl": "https://techcrunch.com/2026/11/13/microsoft-latest-email-outage-turned-into-a-full-blown-global-cloud-crisis/",
     "sourceTitle": "Microsoft’s latest email outage turned into a full-blown global cloud crisis",
-    "verified": false
+    "verified": true
   },
   {
     "number": 9,
@@ -163,7 +163,7 @@
     "date": "2026-10-22",
     "sourceUrl": "https://variety.com/2026/tv/news/comcast-layoffs-nbcuniversal-spin-off-1-billion-restructuring-charge-1236920356/",
     "sourceTitle": "Comcast Plans Major Layoffs as It Preps for NBCU Spin-Off, Sees $1 Billion-Plus Restructuring Charge in Q4",
-    "verified": false
+    "verified": true
   },
   {
     "number": 10,
@@ -180,6 +180,6 @@
     "date": "2026-11-19",
     "sourceUrl": "https://www.polygon.com/steam-machine-possible-price-hike/",
     "sourceTitle": "Valve warns of a possible Steam Machine price hike",
-    "verified": false
+    "verified": true
   }
 ]
