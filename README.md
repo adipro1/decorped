@@ -6,7 +6,7 @@ Companies rarely say "we fired 400 people". They say they are _"changing how we 
 leadership and simplifying how we work across the company."_ Decorped is a daily browser game that
 teaches you to read through that language, one real sentence at a time.
 
-**▶ Play it: https://adipro1.github.io/decorped/**. It runs in any browser, on phones and laptops, with
+**▶ Play it: https://decorped.com/**. It runs in any browser, on phones and laptops, with
 nothing to install and no sign-up.
 
 <p align="center">
@@ -38,7 +38,7 @@ source, so players learn how corporate language really sounds.
 Decorped #4
 Meaning: ✅
 Company: 🟥🟥🟩 3/6
-https://adipro1.github.io/decorped/
+https://decorped.com/
 ```
 
 A new puzzle unlocks at midnight. Missed days can be played from the archive, and stats and
@@ -87,7 +87,7 @@ npm ci
 npm run dev
 ```
 
-Then open http://localhost:5173/decorped/. `npm run check` runs everything CI runs. The full team
+Then open http://localhost:5173/. `npm run check` runs everything CI runs. The full team
 guide (setup, workflow, commands, test tools) is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Team

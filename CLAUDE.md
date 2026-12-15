@@ -100,7 +100,7 @@ This file is the contract between the engine and the UI. **Never change it witho
 
 ```
 npm ci                 install exactly what package-lock.json says (use this, not npm install)
-npm run dev            dev server at http://localhost:5173/decorped/
+npm run dev            dev server at http://localhost:5173/
 npm run check          typecheck + lint + tests + content check (run before every push)
 npm test               unit tests only
 npm run test:watch     tests in watch mode

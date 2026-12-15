@@ -8,7 +8,7 @@ Copy each section into the matching field on the Devpost form. Check every claim
 
 **Links:**
 
-- Play: https://adipro1.github.io/decorped/
+- Play: https://decorped.com/
 - Code: https://github.com/adipro1/decorped
 
 ---
