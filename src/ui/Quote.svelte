@@ -21,7 +21,7 @@
     text-wrap: pretty;
   }
   .large {
-    font-size: clamp(1.625rem, 1.1rem + 2vw, 2.375rem);
+    font-size: clamp(1.625rem, 1.1rem + 2vw, 2rem);
     line-height: 1.26;
   }
   .small {
