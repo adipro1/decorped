@@ -16,3 +16,12 @@ export function releasedPuzzles(list: readonly Puzzle[]): Puzzle[] {
   const firstHeldBack = list.findIndex((p) => !releasable(p));
   return list.slice(0, firstHeldBack === -1 ? list.length : firstHeldBack);
 }
+
+/**
+ * Which build goes at the root of decorped.com: the public build once anything can be released;
+ * until then the demo build (every puzzle, test banner), so the site keeps working while the first
+ * puzzles are being checked.
+ */
+export function rootBuild(list: readonly Puzzle[]): 'build' | 'build:demo' {
+  return releasedPuzzles(list).length > 0 ? 'build' : 'build:demo';
+}

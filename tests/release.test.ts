@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { releasedPuzzles } from '../src/game/release';
+import { releasedPuzzles, rootBuild } from '../src/game/release';
 import { validatePuzzles } from '../scripts/content-rules';
 import { companies, makePuzzle } from './fixtures';
 
@@ -37,5 +37,15 @@ describe('production content check', () => {
     const errors = validatePuzzles(numbered([false]), companies, { production: true });
     expect(errors).toHaveLength(1);
     expect(errors[0]).toMatch(/Nothing to release/);
+  });
+});
+
+describe('rootBuild', () => {
+  it('uses the public build once puzzle #1 is released', () => {
+    expect(rootBuild(numbered([true, false]))).toBe('build');
+  });
+
+  it('falls back to the demo build while nothing can be released', () => {
+    expect(rootBuild(numbered([false, true]))).toBe('build:demo');
   });
 });

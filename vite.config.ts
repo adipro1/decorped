@@ -5,7 +5,7 @@ import { defineConfig } from 'vitest/config';
 import { releasedPuzzles } from './src/game/release';
 import type { Puzzle } from './src/shared/types';
 
-/** Preview builds: hidden from search engines, and the early theme script reads the preview's own key. */
+/** The preview (decorped.com/preview/): hidden from search engines, and the early theme script reads the preview's own key. */
 function previewHtml(): Plugin {
   return {
     name: 'preview-html',
@@ -33,15 +33,21 @@ function releasedOnly(): Plugin {
 }
 
 export default defineConfig(({ mode }) => {
+  // `--mode preview` builds https://decorped.com/preview/: every puzzle, test banner and admin tools.
+  const preview = mode === 'preview';
   // DEMO_CONTENT=1 (or `--mode demo`) lets unverified puzzles into a build and shows the test banner and admin tools.
-  const demoContent = process.env.DEMO_CONTENT === '1' || mode === 'demo';
+  const demoContent = process.env.DEMO_CONTENT === '1' || mode === 'demo' || preview;
   return {
-    plugins: [svelte(), ...(demoContent ? [previewHtml()] : [releasedOnly()])],
+    plugins: [
+      svelte(),
+      ...(preview ? [previewHtml()] : []),
+      ...(demoContent ? [] : [releasedOnly()]),
+    ],
     // GitHub Pages serves the site at the root of its custom domain, https://decorped.com/
-    // (the preview build passes --base /preview/ to live at https://decorped.com/preview/).
-    base: '/',
+    base: preview ? '/preview/' : '/',
     define: {
       __DEMO_CONTENT__: JSON.stringify(demoContent),
+      __PREVIEW__: JSON.stringify(preview),
     },
     test: {
       include: ['tests/**/*.test.ts'],
