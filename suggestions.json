@@ -1,0 +1,190 @@
+{
+  "nextId": 29,
+  "suggestions": [
+    {
+      "id": 5,
+      "puzzle": {
+        "quote": "We're also changing how we operate — delivering breakthrough products, building deeper local connections and moving faster to capture demand.",
+        "revealSteps": [
+          "We're also changing how we operate — delivering breakthrough products, building deeper local connections and moving faster to capture demand. Together, these actions are designed to return [COMPANY] to sustainable, profitable growth.\"",
+          "Mr. Hill continued, \"We're concentrating our resources where we have the greatest potential to win. We're also changing how we operate — delivering breakthrough products, building deeper local connections and moving faster to capture demand. Together, these actions are designed to return [COMPANY] to sustainable, profitable growth.\"",
+          "Mr. Hill continued, \"We're concentrating our resources where we have the greatest potential to win. We're also changing how we operate — delivering breakthrough products, building deeper local connections and moving faster to capture demand. Together, these actions are designed to return [COMPANY] to sustainable, profitable growth.\" Full Stride Ahead:",
+          "Full Stride Ahead builds on that progress — bringing greater focus, speed and discipline to how we serve athletes and compete around the world.\" Mr. Hill continued, \"We're concentrating our resources where we have the greatest potential to win. We're also changing how we operate — delivering breakthrough products, building deeper local connections and moving faster to capture demand. Together, these actions are designed to return [COMPANY] to sustainable, profitable growth.\" Full Stride Ahead:",
+          "Full Stride Ahead builds on that progress — bringing greater focus, speed and discipline to how we serve athletes and compete around the world.\" Mr. Hill continued, \"We're concentrating our resources where we have the greatest potential to win. We're also changing how we operate — delivering breakthrough products, building deeper local connections and moving faster to capture demand. Together, these actions are designed to return [COMPANY] to sustainable, profitable growth.\" Full Stride Ahead: Getting Closer to Athletes and Driving Sustainable, Profitable Growth"
+        ],
+        "meaningOptions": [
+          "Closing locations",
+          "Layoffs",
+          "Smaller for same price",
+          "Profits falling"
+        ],
+        "correctMeaning": 3,
+        "meaningExplained": "The company made less money than it hoped.",
+        "companyId": "nike",
+        "date": "2026-11-17",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/320187/000032018726000207/q2fy27exhibit991investorday.htm",
+        "sourceTitle": "Nike press release, SEC Form 8-K exhibit (2026-11-17)",
+        "verified": false
+      },
+      "company": {
+        "id": "nike",
+        "name": "Nike",
+        "aliases": [],
+        "industry": "fashion",
+        "country": "US",
+        "founded": 1964,
+        "employeesBand": 4
+      },
+      "meaning": {
+        "label": "Profits falling",
+        "confidence": 0.72,
+        "scores": {
+          "Profits falling": 0.72,
+          "Closing locations": 0.044,
+          "Layoffs": 0.036,
+          "Smaller for same price": 0.034
+        }
+      },
+      "euphemisms": [
+        "changing how we operate",
+        "moving faster"
+      ],
+      "stated": [
+        "Layoffs",
+        "Profits falling"
+      ],
+      "facts": {
+        "wikidata": "https://www.wikidata.org/wiki/Q483915",
+        "employees": 76700,
+        "employeesYear": 2019,
+        "employeesSource": "Wikidata"
+      },
+      "notes": [],
+      "suggested": "2026-12-10"
+    },
+    {
+      "id": 23,
+      "puzzle": {
+        "quote": "The Company continues to evaluate additional cost-reduction actions, which could result in additional workforce reductions and charges.",
+        "revealSteps": [
+          "The Company continues to evaluate additional cost-reduction actions, which could result in additional workforce reductions and charges. The estimates of the charges and expenditures that the Company expects to incur in connection with the Restructuring Plan, and the timing thereof, are subject to a number of assumptions, including local law requirements in various jurisdictions, and actual amounts may differ materially from estimates.",
+          "The Company will provide further details in an amended Form 8-K at such time as it is able to estimate the costs it expects to incur. The Company continues to evaluate additional cost-reduction actions, which could result in additional workforce reductions and charges. The estimates of the charges and expenditures that the Company expects to incur in connection with the Restructuring Plan, and the timing thereof, are subject to a number of assumptions, including local law requirements in various jurisdictions, and actual amounts may differ materially from estimates.",
+          "The Company will provide further details in an amended Form 8-K at such time as it is able to estimate the costs it expects to incur. The Company continues to evaluate additional cost-reduction actions, which could result in additional workforce reductions and charges. The estimates of the charges and expenditures that the Company expects to incur in connection with the Restructuring Plan, and the timing thereof, are subject to a number of assumptions, including local law requirements in various jurisdictions, and actual amounts may differ materially from estimates. Note on Forward-Looking Statements"
+        ],
+        "meaningOptions": [
+          "Closing locations",
+          "Service shutting down",
+          "Layoffs",
+          "Event cancelled"
+        ],
+        "correctMeaning": 2,
+        "meaningExplained": "The company cut about 160 jobs.",
+        "companyId": "gopro",
+        "date": "2026-12-14",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1500435/000162828026078897/gpro-20260407.htm",
+        "sourceTitle": "GoPro SEC Form 8-K/A (2026-12-14)",
+        "verified": false
+      },
+      "company": {
+        "id": "gopro",
+        "name": "GoPro",
+        "aliases": [],
+        "industry": "tech",
+        "country": "US",
+        "founded": 2002,
+        "employeesBand": 1
+      },
+      "meaning": {
+        "label": "Layoffs",
+        "confidence": 0.912,
+        "scores": {
+          "Layoffs": 0.912,
+          "Closing locations": 0.04,
+          "Service shutting down": 0.008,
+          "Event cancelled": 0.008
+        }
+      },
+      "euphemisms": [
+        "workforce reductions"
+      ],
+      "stated": [
+        "Layoffs"
+      ],
+      "facts": {
+        "wikidata": "https://www.wikidata.org/wiki/Q733482",
+        "employees": 963,
+        "employeesYear": 2014,
+        "employeesSource": "Wikidata"
+      },
+      "notes": [],
+      "suggested": "2026-12-15"
+    },
+    {
+      "id": 28,
+      "puzzle": {
+        "quote": "legal, government relations, operations, and others, are going through their own reinvention as technology reshapes how work gets done, and the operating models that underpin those professions",
+        "revealSteps": [
+          "Noting that [COMPANY]’s “legal, government relations, operations, and others, are going through their own reinvention as technology reshapes how work gets done, and the operating models that underpin those professions,” Gutierrez says he’s “taking a dispassionate look at every aspect of how we do our work, so we can do it in a more efficient and cost-effective manner.” Gutierrez joined [COMPANY] from Spotify in late 2021 under Bob Chapek‘s short-lived reign as CEO.",
+          "The memo has also been shared throughout the entertainment law community in Los Angeles, New York City and DC. Noting that [COMPANY]’s “legal, government relations, operations, and others, are going through their own reinvention as technology reshapes how work gets done, and the operating models that underpin those professions,” Gutierrez says he’s “taking a dispassionate look at every aspect of how we do our work, so we can do it in a more efficient and cost-effective manner.” Gutierrez joined [COMPANY] from Spotify in late 2021 under Bob Chapek‘s short-lived reign as CEO.",
+          "Unspecified cuts within the LGA department are not connected to the next round of cuts, I hear. The memo has also been shared throughout the entertainment law community in Los Angeles, New York City and DC. Noting that [COMPANY]’s “legal, government relations, operations, and others, are going through their own reinvention as technology reshapes how work gets done, and the operating models that underpin those professions,” Gutierrez says he’s “taking a dispassionate look at every aspect of how we do our work, so we can do it in a more efficient and cost-effective manner.” Gutierrez joined [COMPANY] from Spotify in late 2021 under Bob Chapek‘s short-lived reign as CEO."
+        ],
+        "meaningOptions": [
+          "Smaller for same price",
+          "Layoffs",
+          "Closing locations",
+          "Event cancelled"
+        ],
+        "correctMeaning": 1,
+        "meaningExplained": "The company cut jobs.",
+        "companyId": "disney",
+        "date": "2026-09-25",
+        "sourceUrl": "https://deadline.com/2026/09/disney-layoffs-warning-legal-executive-1237113458/",
+        "sourceTitle": "Disney Legal Chief Warns Of “Hard Choices” & “Much Smaller Organization” Coming As Company Layoffs Loom",
+        "verified": false
+      },
+      "company": {
+        "id": "disney",
+        "name": "Disney",
+        "aliases": [
+          "Walt Disney",
+          "The Walt Disney Company",
+          "Pixar",
+          "Marvel"
+        ],
+        "industry": "entertainment",
+        "country": "US",
+        "founded": 1923,
+        "employeesBand": 5
+      },
+      "meaning": {
+        "label": "Layoffs",
+        "confidence": 0.884,
+        "scores": {
+          "Layoffs": 0.884,
+          "Smaller for same price": 0.05,
+          "Closing locations": 0.022,
+          "Event cancelled": 0.008
+        }
+      },
+      "euphemisms": [
+        "operating models",
+        "reshap"
+      ],
+      "stated": [
+        "Layoffs"
+      ],
+      "facts": {
+        "wikidata": "https://www.wikidata.org/wiki/Q7414",
+        "employees": 223000,
+        "employeesYear": 2019,
+        "employeesSource": "Wikidata"
+      },
+      "notes": [
+        "from a news article: check the quote is the company's words",
+        "the reveal steps are the article's words around the quote: check they fit the content guide",
+        "part of a longer statement: check the cut keeps its meaning"
+      ],
+      "suggested": "2026-12-15"
+    }
+  ]
+}
