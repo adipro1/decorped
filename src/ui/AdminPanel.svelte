@@ -18,6 +18,8 @@
     onrandom: () => void;
     onskip: () => void;
     onreset: () => void;
+    /** Opens the player stats dashboard. */
+    ondashboard: () => void;
     onclose: () => void;
   }
   let {
@@ -31,6 +33,7 @@
     onrandom,
     onskip,
     onreset,
+    ondashboard,
     onclose,
   }: Props = $props();
 
@@ -76,6 +79,11 @@
       >
         Skip round 1
       </button>
+    </div>
+
+    <h3>Players</h3>
+    <div class="row">
+      <button type="button" onclick={ondashboard}>Player stats</button>
     </div>
 
     <h3>Go to puzzle</h3>

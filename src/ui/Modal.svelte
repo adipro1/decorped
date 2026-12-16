@@ -6,10 +6,12 @@
 
   interface Props {
     title: string;
+    /** A wider panel, for tables (the preview's stats dashboard). */
+    wide?: boolean;
     onclose: () => void;
     children: Snippet<[close: () => void]>;
   }
-  let { title, onclose, children }: Props = $props();
+  let { title, wide = false, onclose, children }: Props = $props();
 
   let dialog = $state<HTMLDialogElement>();
   let panel = $state<HTMLDivElement>();
@@ -35,6 +37,7 @@
 <dialog
   bind:this={dialog}
   class:closing
+  class:wide
   aria-labelledby="modal-title"
   {onclose}
   oncancel={(e) => {
@@ -134,6 +137,9 @@
     to {
       opacity: 0;
     }
+  }
+  dialog.wide {
+    width: min(760px, calc(100vw - 32px));
   }
   @media (max-width: 560px) {
     dialog {

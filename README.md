@@ -69,7 +69,10 @@ Putting words in a real company's mouth would be wrong, so the content has stric
 ## Built with
 
 - **Svelte 5** (runes) and **TypeScript** in strict mode, built with **Vite**. The game is static
-  files on GitHub Pages: no backend, no accounts, no tracking. Progress lives in `localStorage`.
+  files on GitHub Pages: no backend, no accounts, no cookies. Progress lives in `localStorage`.
+  The public site sends anonymous counts (visits, round 1 answers, finished games, shares) to
+  [GoatCounter](https://www.goatcounter.com/), nothing about the player; the preview's
+  "Player stats" dashboard reads them back ([`src/share/analytics.ts`](src/share/analytics.ts)).
 - **The game rules are pure functions** in [`src/game/`](src/game) (puzzle of the day, the state
   machine, comparisons, search, scoring), kept apart from the UI and covered by **Vitest** tests.
   CI runs type checks, linting, tests and the content check on every pull request.
