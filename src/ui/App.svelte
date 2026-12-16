@@ -38,7 +38,7 @@
   import { browserStore, clearSaved, readJson, writeJson } from '../share/storage';
   import { THEME_COLOR, loadTheme, saveTheme } from '../share/theme';
   import type { Theme } from '../share/theme';
-  import { LAYOUT_SWITCH, loadLayout, otherLayout, saveLayout } from '../share/layout';
+  import { loadLayout, otherLayout, saveLayout } from '../share/layout';
   import type { Layout } from '../share/layout';
   import CompanyRound from './CompanyRound.svelte';
   import EndScreen from './EndScreen.svelte';
@@ -96,7 +96,7 @@
 
   // Laptops: side by side by default (wide screens only, see the 1100px rules), or one column.
   let layout: Layout = $state(loadLayout(store));
-  const split = $derived(LAYOUT_SWITCH && layout === 'split');
+  const split = $derived(layout === 'split');
   function toggleLayout(): void {
     layout = otherLayout(layout);
     saveLayout(store, layout);
@@ -248,18 +248,16 @@
     >
       <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
     </button>
-    {#if LAYOUT_SWITCH}
-      <button
-        type="button"
-        class="icon layout"
-        aria-label="Side-by-side layout"
-        aria-pressed={split}
-        title={split ? 'Switch to one column' : 'Switch to side by side'}
-        onclick={toggleLayout}
-      >
-        <Icon name="columns" />
-      </button>
-    {/if}
+    <button
+      type="button"
+      class="icon layout"
+      aria-label="Side-by-side layout"
+      aria-pressed={split}
+      title={split ? 'Switch to one column' : 'Switch to side by side'}
+      onclick={toggleLayout}
+    >
+      <Icon name="columns" />
+    </button>
   </span>
   <h1 class="logo">Decorped</h1>
   <span class="right">
