@@ -144,6 +144,20 @@
     text-underline-offset: 3px;
   }
   /* Phones: show only the new part, with "…" where earlier text was, so the guess box stays near the top. */
+  /* Side by side (laptops) folds the clue like phones do, so round 2 fits on the screen. */
+  @media (min-width: 1100px) {
+    :global(.split) .clue:not(.open) .old,
+    :global(.split) .clue:not(.open) .full {
+      display: none;
+    }
+    :global(.split) .clue:not(.open) .gap,
+    :global(.split) .clue:not(.open) .short {
+      display: inline;
+    }
+    :global(.split) .more {
+      display: inline-block;
+    }
+  }
   @media (max-width: 600px) {
     .clue:not(.open) .old {
       display: none;
@@ -160,6 +174,16 @@
     }
     .more {
       display: inline-block;
+    }
+  }
+  @media (min-width: 1100px) and (max-height: 820px) {
+    :global(.split) .clue {
+      margin-top: 14px;
+      padding: 10px 14px;
+      font-size: 0.9375rem;
+    }
+    :global(.split) .hint {
+      margin-top: 6px;
     }
   }
 </style>

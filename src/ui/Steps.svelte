@@ -30,6 +30,11 @@
 </ol>
 
 <style>
+  @media (min-width: 1100px) {
+    :global(.split) .steps {
+      margin-bottom: clamp(16px, 3.2vh, 32px);
+    }
+  }
   .steps {
     list-style: none;
     margin: 0 0 var(--space-6);

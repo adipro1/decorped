@@ -1,5 +1,6 @@
 <script lang="ts">
   // Round 2: guess the company in up to 6 tries. Each miss shows hint tiles and reveals one more clue.
+  import { MAX_COMPANY_GUESSES } from '../shared/types';
   import type { Company, GameState, Puzzle } from '../shared/types';
   import { compareCompanies, companyById, extraHints, visibleRevealSteps } from '../game';
   import type { ExtraHint } from '../game';
@@ -64,24 +65,92 @@
   });
 </script>
 
-<Quote text={puzzle.quote} size="small" />
-{#if latest !== undefined}
-  {#key steps.length}
-    <div in:rise>
-      <Clue
-        step={latest}
-        previous={steps.at(-2)}
-        number={steps.length}
-        total={puzzle.revealSteps.length}
-        quote={puzzle.quote}
-        {lastShown}
-        {hints}
-      />
+<!-- Side by side (laptops): quote and clue on the left; the hint board on the right, with the guess box under it. -->
+<div class="panes">
+  <div class="pane">
+    <Quote text={puzzle.quote} size="small" />
+    {#if latest !== undefined}
+      {#key steps.length}
+        <div in:rise>
+          <Clue
+            step={latest}
+            previous={steps.at(-2)}
+            number={steps.length}
+            total={puzzle.revealSteps.length}
+            quote={puzzle.quote}
+            {lastShown}
+            {hints}
+          />
+        </div>
+      {/key}
+    {/if}
+    <p class="sr-only" aria-live="polite">{announced}</p>
+  </div>
+  <div class="pane board">
+    <!-- One column: the guess box comes before the board. Side by side: under it, like a word game's grid. -->
+    <div class="guess">
+      <h2 class="ask">Which company said it?</h2>
+      <Autocomplete excludeIds={game.companyGuesses} disabled={locked} onpick={onguess} />
+      <GuessDots used={game.companyGuesses.length} />
     </div>
-  {/key}
-{/if}
-<p class="sr-only" aria-live="polite">{announced}</p>
-<h2 class="ask">Which company said it?</h2>
-<Autocomplete excludeIds={game.companyGuesses} disabled={locked} onpick={onguess} />
-<GuessDots used={game.companyGuesses.length} />
-<ComparisonRows {guesses} {answer} />
+    <ComparisonRows {guesses} {answer} slots={MAX_COMPANY_GUESSES - guesses.length} />
+  </div>
+</div>
+
+<style>
+  @media (min-width: 1100px) {
+    :global(.split) .panes {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: clamp(40px, 5vw, 72px);
+      align-items: start;
+    }
+    :global(.split) .board {
+      display: flex;
+      flex-direction: column;
+    }
+    /* The heading and the guesses left share a line, the input goes under them. */
+    :global(.split) .guess {
+      order: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      margin-top: clamp(14px, 2.6vh, 28px);
+    }
+    :global(.split) .guess > :global(.combo) {
+      grid-column: 1 / -1;
+    }
+    :global(.split) .guess > :global(.dots) {
+      grid-row: 1;
+      grid-column: 2;
+      margin: 0;
+    }
+    :global(.split) .guess > :global(.ask) {
+      margin: 0 0 10px;
+    }
+    /* The board's column headings line up with the top of the quote. */
+    :global(.split) .board :global(.heads) {
+      margin-top: 0;
+    }
+  }
+  /* The quote is already known from round 1: keep it smaller when the screen is short. */
+  @media (min-width: 1100px) and (max-height: 820px) {
+    :global(.split) .pane > :global(blockquote) {
+      font-size: clamp(1.0625rem, 2.7vh, 1.375rem);
+    }
+    :global(.split) .guess {
+      margin-top: 12px;
+    }
+    :global(.split) .guess > :global(.ask) {
+      font-size: 1.125rem;
+    }
+  }
+  @media (min-width: 1100px) and (max-height: 720px) {
+    :global(.split) .guess {
+      margin-top: 8px;
+    }
+    :global(.split) .guess > :global(.ask) {
+      margin-bottom: 8px;
+    }
+  }
+</style>

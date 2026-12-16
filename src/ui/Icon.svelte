@@ -11,7 +11,8 @@
       | 'left'
       | 'right'
       | 'moon'
-      | 'sun';
+      | 'sun'
+      | 'columns';
     size?: number;
   }
   let { name, size = 22 }: Props = $props();
@@ -50,6 +51,9 @@
     <path
       d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"
     />
+  {:else if name === 'columns'}
+    <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+    <path d="M12 4.5v15" />
   {:else if name === 'close'}
     <path d="M6 6l12 12M18 6 6 18" />
   {:else}

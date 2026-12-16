@@ -177,4 +177,26 @@
       animation: none;
     }
   }
+  /* Side by side on a short laptop screen: a little tighter, so the round fits without scrolling. */
+  @media (min-width: 1100px) and (max-height: 820px) {
+    :global(.split) .option {
+      min-height: 50px;
+    }
+    :global(.split) .options {
+      gap: 8px;
+    }
+    :global(.split) .said,
+    :global(.split) .next {
+      margin-top: 12px;
+    }
+    :global(.split) .next {
+      min-height: 50px;
+    }
+  }
+  @media (min-width: 1100px) and (max-height: 720px) {
+    :global(.split) .option,
+    :global(.split) .next {
+      min-height: 46px;
+    }
+  }
 </style>

@@ -36,6 +36,8 @@
   import { browserStore, clearSaved, readJson, writeJson } from '../share/storage';
   import { THEME_COLOR, loadTheme, saveTheme } from '../share/theme';
   import type { Theme } from '../share/theme';
+  import { LAYOUT_SWITCH, loadLayout, otherLayout, saveLayout } from '../share/layout';
+  import type { Layout } from '../share/layout';
   import CompanyRound from './CompanyRound.svelte';
   import EndScreen from './EndScreen.svelte';
   import HelpDialog from './HelpDialog.svelte';
@@ -87,6 +89,14 @@
     else delete root.dataset.theme;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[theme]);
   });
+
+  // Laptops: side by side by default (wide screens only, see the 1100px rules), or one column.
+  let layout: Layout = $state(loadLayout(store));
+  const split = $derived(LAYOUT_SWITCH && layout === 'split');
+  function toggleLayout(): void {
+    layout = otherLayout(layout);
+    saveLayout(store, layout);
+  }
 
   const view = $derived(held ?? game.phase);
   const meaningCorrect = $derived(
@@ -215,7 +225,7 @@
   </div>
 {/if}
 
-<header class="bar">
+<header class="bar" class:split>
   <span class="left">
     <button type="button" class="icon" aria-label="How to play" onclick={() => (dialog = 'help')}>
       <Icon name="help" />
@@ -229,6 +239,18 @@
     >
       <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
     </button>
+    {#if LAYOUT_SWITCH}
+      <button
+        type="button"
+        class="icon layout"
+        aria-label="Side-by-side layout"
+        aria-pressed={split}
+        title={split ? 'Switch to one column' : 'Switch to side by side'}
+        onclick={toggleLayout}
+      >
+        <Icon name="columns" />
+      </button>
+    {/if}
   </span>
   <h1 class="logo">Decorped</h1>
   <span class="right">
@@ -258,7 +280,7 @@
   </p>
 {/if}
 
-<main class="col">
+<main class="col" class:split>
   {#key `${number}:${view}`}
     <div in:rise>
       {#if number === today && today > PUZZLES.length}
@@ -289,14 +311,19 @@
         <p class="meta">Puzzle #{number} · {longDate(puzzleDate(number))}</p>
         <Steps round={view} {meaningCorrect} />
         {#if view === 'meaning'}
-          <Quote text={puzzle.quote} />
-          <MeaningRound
-            options={puzzle.meaningOptions}
-            correct={puzzle.correctMeaning}
-            chosen={game.meaningGuess}
-            {onanswer}
-            {onnext}
-          />
+          <!-- Side by side (laptops): the quote on the left, the four meanings on the right. -->
+          <div class="panes">
+            <div class="pane quote-pane"><Quote text={puzzle.quote} /></div>
+            <div class="pane">
+              <MeaningRound
+                options={puzzle.meaningOptions}
+                correct={puzzle.correctMeaning}
+                chosen={game.meaningGuess}
+                {onanswer}
+                {onnext}
+              />
+            </div>
+          </div>
         {:else}
           <CompanyRound {puzzle} {game} {answer} locked={held !== null} {onguess} />
         {/if}
@@ -544,6 +571,55 @@
     margin: 0 auto;
     padding: var(--space-6) max(20px, env(safe-area-inset-right)) var(--space-7)
       max(20px, env(safe-area-inset-left));
+  }
+  /* The layout switch only matters where side by side fits. */
+  .layout {
+    display: none;
+  }
+  /* Side by side: laptops and wider (1100px is the breakpoint every component's split rules use).
+     Everything is sized to fit the screen without scrolling. */
+  @media (min-width: 1100px) {
+    .layout {
+      display: grid;
+    }
+    .layout[aria-pressed='true'] {
+      color: var(--accent);
+    }
+    .bar.split {
+      padding-left: max(16px, calc(50vw - 590px));
+      padding-right: max(16px, calc(50vw - 590px));
+    }
+    .col.split {
+      /* Clear of the side stripes (56px left, 28px right). */
+      width: min(1180px, calc(100vw - 2 * 96px));
+      max-width: none;
+      padding: clamp(16px, 3.5vh, 36px) 0 clamp(16px, 3vh, 32px);
+    }
+    .split .panes {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: clamp(40px, 5vw, 72px);
+      align-items: start;
+    }
+    /* Round 1: the quote, large, beside the options; the question lines up with its first line. */
+    .split .quote-pane :global(blockquote) {
+      font-size: clamp(1.75rem, 1rem + 1.6vw, 2.375rem);
+      line-height: 1.24;
+    }
+    .split .panes :global(.ask:first-child) {
+      margin-top: 0.25rem;
+    }
+  }
+  @media (min-width: 1100px) and (max-height: 820px) {
+    .col.split {
+      padding-top: clamp(12px, 2.4vh, 24px);
+    }
+    .split .meta {
+      margin-bottom: 8px;
+    }
+    .split .quote-pane :global(blockquote) {
+      font-size: clamp(1.5rem, 4.2vh, 2.25rem);
+    }
   }
   @media (max-width: 560px) {
     .bar {
