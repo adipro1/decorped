@@ -5,6 +5,7 @@
     PRACTICE_EVENT,
     SHARE_EVENT,
     counterUrl,
+    freshEnd,
     parseCount,
     puzzleEvents,
     summarize,
@@ -32,7 +33,11 @@
   async function read(path: string, since?: string): Promise<number> {
     let response: Response;
     try {
-      response = await fetch(counterUrl(path, since), { credentials: 'omit' });
+      // no-store: the browser would otherwise keep GoatCounter's answer for 4 hours.
+      response = await fetch(counterUrl(path, since, end), {
+        credentials: 'omit',
+        cache: 'no-store',
+      });
     } catch {
       throw new CountError('offline');
     }
@@ -69,7 +74,9 @@
     puzzles: { n: number; summary: PuzzleSummary; guesses: number[] }[];
   }
 
+  let end = '';
   async function load(): Promise<Dashboard> {
+    end = freshEnd(new Date());
     const utcToday = new Date().toISOString().slice(0, 10);
     const [visitsToday, visitsWeek, visitsAll, shares, practice] = await Promise.all([
       read('/', utcToday),
@@ -169,8 +176,8 @@
     </div>
     <p class="note">
       Practice games finished (past puzzles): {fmt(d.practice)}. Only the public site is counted: no
-      cookies, nothing about who the player is. GoatCounter updates these numbers every few hours.
-      For referrers, countries and devices, open
+      cookies, nothing about who the player is. These numbers are at most 10 minutes old. For
+      referrers, countries and devices, open
       <a href={GOATCOUNTER} target="_blank" rel="noopener noreferrer">{host}</a>.
     </p>
   {:catch error}

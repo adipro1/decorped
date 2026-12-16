@@ -5,6 +5,7 @@ import {
   countUrl,
   counterUrl,
   eventsFor,
+  freshEnd,
   parseCount,
   puzzleEvents,
   summarize,
@@ -88,6 +89,21 @@ describe('addresses', () => {
     expect(counterUrl('/')).toBe('https://decorped.goatcounter.com/counter/%2F.json');
     expect(counterUrl('share', '2026-12-16')).toBe(
       'https://decorped.goatcounter.com/counter/share.json?start=2026-12-16',
+    );
+  });
+});
+
+describe('freshEnd', () => {
+  it('is a far-future date that changes every 10 minutes', () => {
+    const at = (iso: string): string => freshEnd(new Date(iso));
+    expect(at('2026-12-16T17:00:00Z')).toMatch(/^2[1-9]\d\d-\d\d-\d\d$/);
+    expect(at('2026-12-16T17:00:00Z')).toBe(at('2026-12-16T17:09:59Z'));
+    expect(at('2026-12-16T17:10:00Z')).not.toBe(at('2026-12-16T17:09:59Z'));
+  });
+
+  it('goes in the counter address', () => {
+    expect(counterUrl('/', 'week', '2100-01-02')).toBe(
+      'https://decorped.goatcounter.com/counter/%2F.json?start=week&end=2100-01-02',
     );
   });
 });
