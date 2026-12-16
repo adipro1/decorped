@@ -45,7 +45,7 @@ A new puzzle unlocks at midnight. Missed days can be played from the archive, an
 streaks are kept on your device.
 
 <p align="center">
-  <img src="docs/screenshots/laptop-dark.png" width="760" alt="The game on a laptop in dark mode" />
+  <img src="docs/screenshots/laptop-dark.png" width="760" alt="The game on a laptop in dark mode: the quote and clue next to the hint board" />
 </p>
 
 ## Real quotes, checked by people
