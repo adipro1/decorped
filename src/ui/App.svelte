@@ -32,6 +32,8 @@
   } from '../share/stats';
   import type { Mode } from '../share/stats';
   import AdminPanel from './AdminPanel.svelte';
+  import StatsDashboard from './StatsDashboard.svelte';
+  import { COUNTING, eventsFor, send } from '../share/analytics';
   import Archive from './Archive.svelte';
   import { browserStore, clearSaved, readJson, writeJson } from '../share/storage';
   import { THEME_COLOR, loadTheme, saveTheme } from '../share/theme';
@@ -69,7 +71,9 @@
   let game: GameState = $state.raw(restore(start));
   // Keeps the previous screen up for a moment so the player sees the result of their last move.
   let held: GameState['phase'] | null = $state(unseenMeaning(start) ? 'meaning' : null);
-  let dialog: 'help' | 'stats' | 'archive' | 'admin' | null = $state(null);
+  let dialog: 'help' | 'stats' | 'archive' | 'admin' | 'dashboard' | null = $state(null);
+  // One visit per page load (public site only: see COUNTING).
+  if (COUNTING) send('/', false);
   // First visit: let the page appear before the help sheet slides over it.
   $effect(() => {
     if (readJson<boolean>(store, 'seenHelp')) return;
@@ -105,6 +109,8 @@
   const result = $derived(resultFor(game, puzzle));
 
   function update(next: GameState): void {
+    for (const event of eventsFor(game, next, resultFor(next, puzzle), mode === 'daily'))
+      send(event, true);
     game = next;
     saveGame(store, next, mode);
     if (next.phase !== 'done') return;
@@ -219,6 +225,9 @@
           Random puzzle
         </button>
         <button type="button" class="extra" onclick={() => play(number, true)}>Restart</button>
+        <button type="button" class="extra" onclick={() => (dialog = 'dashboard')}>
+          Player stats
+        </button>
         <button type="button" onclick={() => (dialog = 'admin')}>Test tools</button>
       </span>
     {/if}
@@ -354,8 +363,11 @@
     onrandom={() => play(randomPuzzleNumber(PUZZLES.length, number, Math.random()), true)}
     onskip={skipRound}
     onreset={resetAll}
+    ondashboard={() => (dialog = 'dashboard')}
     onclose={closeDialog}
   />
+{:else if dialog === 'dashboard'}
+  <StatsDashboard today={Math.min(today, PUZZLES.length)} onclose={closeDialog} />
 {:else if dialog === 'archive'}
   <Archive
     {today}

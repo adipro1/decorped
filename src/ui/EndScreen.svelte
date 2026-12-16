@@ -4,6 +4,7 @@
   import { MAX_COMPANY_GUESSES } from '../shared/types';
   import { compareCompanies, puzzleNumberFor } from '../game';
   import { shareText } from '../share/shareText';
+  import { SHARE_EVENT, send } from '../share/analytics';
   import Icon from './Icon.svelte';
   import {
     formatCountdown,
@@ -91,6 +92,7 @@
   });
 
   async function share(): Promise<void> {
+    send(SHARE_EVENT, true);
     // Phones get the system share sheet; computers copy to the clipboard.
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
       try {
