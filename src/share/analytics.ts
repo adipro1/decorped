@@ -61,10 +61,27 @@ export function countUrl(path: string, event: boolean, referrer = '', rnd = ''):
   return `${GOATCOUNTER}/count?${q.toString()}`;
 }
 
-/** The address of the public count for one path ("/" = visits to the game), optionally since a date. */
-export function counterUrl(path: string, since?: string): string {
-  const q = since ? `?start=${encodeURIComponent(since)}` : '';
-  return `${GOATCOUNTER}/counter/${encodeURIComponent(path)}.json${q}`;
+/**
+ * The address of the public count for one path ("/" = visits to the game), optionally since a date.
+ * `end` is a far-future date: it changes nothing in the count, but GoatCounter keeps each address's
+ * answer for hours, so a new `end` (see freshEnd) asks it for today's numbers.
+ */
+export function counterUrl(path: string, since?: string, end?: string): string {
+  const q = new URLSearchParams();
+  if (since) q.set('start', since);
+  if (end) q.set('end', end);
+  const query = q.toString();
+  return `${GOATCOUNTER}/counter/${encodeURIComponent(path)}.json${query ? `?${query}` : ''}`;
+}
+
+/** How long the dashboard's numbers may be old, at most. */
+export const FRESH_MINUTES = 10;
+
+/** A far-future end date that changes every FRESH_MINUTES: a new address, so a fresh count. */
+export function freshEnd(now: Date): string {
+  const slot = Math.floor(now.getTime() / (FRESH_MINUTES * 60_000)) % 50_000;
+  const day = new Date(Date.UTC(2100, 0, 1) + slot * 86_400_000);
+  return day.toISOString().slice(0, 10);
 }
 
 /** GoatCounter writes counts for people ("1,234", or with a thin space): keep the digits. */
