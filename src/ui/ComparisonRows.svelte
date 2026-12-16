@@ -9,8 +9,10 @@
   interface Props {
     guesses: readonly Company[];
     answer: Company;
+    /** Empty slots drawn after the rows in the side-by-side layout, so the whole board is visible. */
+    slots?: number;
   }
-  let { guesses, answer }: Props = $props();
+  let { guesses, answer, slots = 0 }: Props = $props();
 
   interface Tile {
     value: string;
@@ -87,8 +89,8 @@
 <!-- Screen readers hear each new guess's result; the rows themselves are read on demand. -->
 <p class="sr-only" aria-live="polite">{rows.at(-1)?.label ?? ''}</p>
 
-{#if rows.length > 0}
-  <div class="grid heads" aria-hidden="true">
+{#if rows.length > 0 || slots > 0}
+  <div class="grid heads" class:bare={rows.length === 0} aria-hidden="true">
     <span class="nm"></span><span>Industry</span><span>Country</span><span>Founded</span><span>
       Staff
     </span>
@@ -105,17 +107,40 @@
             aria-hidden="true"
             in:flip|global={{ delay: i * FLIP_STAGGER }}
           >
-            <b class:long={hasLongWord(tile.value)}>{withSoftBreaks(tile.value)}</b><small>
+            <b class:long={hasLongWord(tile.value)} class:words={tile.value.includes(' ')}>
+              {withSoftBreaks(tile.value)}
+            </b><small>
               {tile.note}
             </small>
           </span>
         {/each}
       </li>
     {/each}
+    {#each Array.from({ length: slots }, (_, s) => s) as s (s)}
+      <li class="grid slot" aria-hidden="true">
+        <span class="nm"></span><i></i><i></i><i></i><i></i>
+      </li>
+    {/each}
   </ul>
 {/if}
 
 <style>
+  /* Empty slots and headings over an empty board: only in the side-by-side layout. */
+  .slot,
+  .heads.bare {
+    display: none;
+  }
+  .slot i {
+    min-height: 56px;
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 1.5px var(--line);
+  }
+  @media (min-width: 1100px) {
+    :global(.split) .slot,
+    :global(.split) .heads.bare {
+      display: grid;
+    }
+  }
   .grid {
     display: grid;
     grid-template-columns: minmax(0, 1.3fr) repeat(4, minmax(0, 1fr));
@@ -214,6 +239,40 @@
     }
     .tile b {
       font-size: clamp(0.75rem, 3.6vw, 0.875rem);
+    }
+  }
+  @media (min-width: 1100px) and (max-height: 820px) {
+    :global(.split) .tile,
+    :global(.split) .slot i {
+      min-height: 48px;
+      padding-top: 4px;
+      padding-bottom: 4px;
+    }
+    :global(.split) .heads {
+      margin-bottom: 6px;
+    }
+  }
+  /* Side by side: "Social media" stays on one line, so every row is the same height. */
+  @media (min-width: 1100px) {
+    :global(.split) .tile b.words {
+      white-space: nowrap;
+      font-size: clamp(0.6875rem, 12cqi, 0.9375rem);
+    }
+  }
+  /* Small laptop screens (about 650px tall inside the browser): the board and the guess box under it still fit. */
+  @media (min-width: 1100px) and (max-height: 720px) {
+    :global(.split) .tile,
+    :global(.split) .slot i {
+      min-height: 42px;
+      padding-top: 3px;
+      padding-bottom: 3px;
+      line-height: 1.15;
+    }
+    :global(.split) .rows {
+      gap: 4px;
+    }
+    :global(.split) .grid {
+      gap: 5px;
     }
   }
 </style>

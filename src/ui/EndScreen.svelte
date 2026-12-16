@@ -111,98 +111,134 @@
 </script>
 
 <section class="end">
-  <p class="kick" in:rise>
-    {practice ? 'Practice · ' : ''}{result.companySolved
-      ? `Puzzle #${result.puzzleNumber}: found in ${result.guessesUsed} of ${MAX_COMPANY_GUESSES}`
-      : `Puzzle #${result.puzzleNumber}: not found this time`}
-  </p>
-  <h2 bind:this={heading} tabindex="-1" in:rise={{ delay: 80 }}>{answer.name}</h2>
-  <p class="sub" in:rise={{ delay: 160 }}>said it, and it meant <b>{midSentence(meaning)}</b>.</p>
-
-  {#if !isGenericExplanation(puzzle.meaningExplained)}
-    <p class="explained" in:rise={{ delay: 200 }}>{puzzle.meaningExplained}</p>
-  {/if}
-
-  <figure in:rise={{ delay: 260 }}>
-    <blockquote>“{startsMidSentence(puzzle.quote) ? '…' : ''}{puzzle.quote}”</blockquote>
-    <figcaption>
-      Source:
-      <a href={puzzle.sourceUrl} target="_blank" rel="noopener noreferrer">
-        {puzzle.sourceTitle}
-      </a>{#if sourceSite(puzzle.sourceUrl)}&nbsp;({sourceSite(puzzle.sourceUrl)}){/if}, {date}
-    </figcaption>
-  </figure>
-
-  <div class="results" in:rise={{ delay: 340 }}>
-    <div>
-      <b>Meaning</b>
-      <span class="val">
-        <i class="mark" class:ok={result.meaningCorrect}>
-          <Icon name={result.meaningCorrect ? 'check' : 'close'} size={15} />
-        </i>
-        {result.meaningCorrect ? 'Right' : 'Wrong'}
-      </span>
-    </div>
-    <div>
-      <b>Company</b>
-      <span class="val">
-        <span class="replay" aria-hidden="true">
-          {#each replay as kinds, r (r)}
-            <span class="row">
-              {#each kinds as kind, i (i)}<i class="cell {kind}"></i>{/each}
-            </span>
-          {/each}
-        </span>
-        <span class="sr-only">
-          {result.companySolved
-            ? `found in ${result.guessesUsed} of ${MAX_COMPANY_GUESSES} guesses`
-            : 'not found'}
-        </span>
-        <span aria-hidden="true">{score}</span>
-      </span>
-    </div>
-    {#if guesses.length > 0}
-      <p class="tried">Your guesses: {guesses.map((g) => g.name).join(', ')}</p>
-    {/if}
-  </div>
-
-  <div class="actions" in:rise={{ delay: 420 }}>
-    <button type="button" class="primary" onclick={share}>
-      <Icon name={copied ? 'check' : 'share'} size={20} />{copied ? 'Copied!' : 'Share result'}
-    </button>
-    <span class="sr-only" aria-live="polite">{copied ? 'Result copied to the clipboard' : ''}</span>
-    {#if practice}
-      <button type="button" class="secondary" onclick={onback}>Back to today</button>
-    {:else}
-      <button type="button" class="secondary" onclick={onstats}>See stats</button>
-    {/if}
-  </div>
-  {#if showText}
-    <textarea class="share-text" readonly rows="4" aria-label="Share text">{text}</textarea>
-  {/if}
-  {#if !practice}
-    <p class="next" in:rise={{ delay: 480 }}>
-      {#if last}
-        That was the last puzzle for now. New ones are on the way.
-      {:else if !ready}
-        Next puzzle in <b>{formatCountdown(left)}</b>
-      {:else}
-        A new puzzle is ready. <button type="button" class="link" onclick={() => location.reload()}>
-          Play it
-        </button>
-      {/if}
+  <!-- Side by side (laptops): who said it and the quote on the left, the result on the right. -->
+  <div class="pane info">
+    <p class="kick" in:rise>
+      {practice ? 'Practice · ' : ''}{result.companySolved
+        ? `Puzzle #${result.puzzleNumber}: found in ${result.guessesUsed} of ${MAX_COMPANY_GUESSES}`
+        : `Puzzle #${result.puzzleNumber}: not found this time`}
     </p>
-    {#if onarchive}
-      <p class="more" in:rise={{ delay: 520 }}>
-        Missed a day? <button type="button" class="link" onclick={onarchive}>
-          Play past puzzles
-        </button>
-      </p>
+    <h2 bind:this={heading} tabindex="-1" in:rise={{ delay: 80 }}>{answer.name}</h2>
+    <p class="sub" in:rise={{ delay: 160 }}>said it, and it meant <b>{midSentence(meaning)}</b>.</p>
+
+    {#if !isGenericExplanation(puzzle.meaningExplained)}
+      <p class="explained" in:rise={{ delay: 200 }}>{puzzle.meaningExplained}</p>
     {/if}
-  {/if}
+
+    <figure in:rise={{ delay: 260 }}>
+      <blockquote>“{startsMidSentence(puzzle.quote) ? '…' : ''}{puzzle.quote}”</blockquote>
+      <figcaption>
+        Source:
+        <a href={puzzle.sourceUrl} target="_blank" rel="noopener noreferrer">
+          {puzzle.sourceTitle}
+        </a>{#if sourceSite(puzzle.sourceUrl)}&nbsp;({sourceSite(puzzle.sourceUrl)}){/if}, {date}
+      </figcaption>
+    </figure>
+  </div>
+
+  <div class="pane outcome">
+    <div class="results" in:rise={{ delay: 340 }}>
+      <div>
+        <b>Meaning</b>
+        <span class="val">
+          <i class="mark" class:ok={result.meaningCorrect}>
+            <Icon name={result.meaningCorrect ? 'check' : 'close'} size={15} />
+          </i>
+          {result.meaningCorrect ? 'Right' : 'Wrong'}
+        </span>
+      </div>
+      <div>
+        <b>Company</b>
+        <span class="val">
+          <span class="replay" aria-hidden="true">
+            {#each replay as kinds, r (r)}
+              <span class="row">
+                {#each kinds as kind, i (i)}<i class="cell {kind}"></i>{/each}
+              </span>
+            {/each}
+          </span>
+          <span class="sr-only">
+            {result.companySolved
+              ? `found in ${result.guessesUsed} of ${MAX_COMPANY_GUESSES} guesses`
+              : 'not found'}
+          </span>
+          <span aria-hidden="true">{score}</span>
+        </span>
+      </div>
+      {#if guesses.length > 0}
+        <p class="tried">Your guesses: {guesses.map((g) => g.name).join(', ')}</p>
+      {/if}
+    </div>
+
+    <div class="actions" in:rise={{ delay: 420 }}>
+      <button type="button" class="primary" onclick={share}>
+        <Icon name={copied ? 'check' : 'share'} size={20} />{copied ? 'Copied!' : 'Share result'}
+      </button>
+      <span class="sr-only" aria-live="polite">
+        {copied ? 'Result copied to the clipboard' : ''}
+      </span>
+      {#if practice}
+        <button type="button" class="secondary" onclick={onback}>Back to today</button>
+      {:else}
+        <button type="button" class="secondary" onclick={onstats}>See stats</button>
+      {/if}
+    </div>
+    {#if showText}
+      <textarea class="share-text" readonly rows="4" aria-label="Share text">{text}</textarea>
+    {/if}
+    {#if !practice}
+      <p class="next" in:rise={{ delay: 480 }}>
+        {#if last}
+          That was the last puzzle for now. New ones are on the way.
+        {:else if !ready}
+          Next puzzle in <b>{formatCountdown(left)}</b>
+        {:else}
+          A new puzzle is ready. <button
+            type="button"
+            class="link"
+            onclick={() => location.reload()}
+          >
+            Play it
+          </button>
+        {/if}
+      </p>
+      {#if onarchive}
+        <p class="more" in:rise={{ delay: 520 }}>
+          Missed a day? <button type="button" class="link" onclick={onarchive}>
+            Play past puzzles
+          </button>
+        </p>
+      {/if}
+    {/if}
+  </div>
 </section>
 
 <style>
+  /* One column: the panes are just groups, laid out by .end itself. */
+  .pane {
+    display: contents;
+  }
+  @media (min-width: 1100px) {
+    :global(.split) .end {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: clamp(40px, 5vw, 72px);
+      align-items: center;
+      padding-top: 0;
+      min-height: min(60vh, 560px);
+    }
+    :global(.split) .pane {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    :global(.split) figure {
+      margin-top: clamp(20px, 3.5vh, 40px);
+    }
+    :global(.split) .results {
+      margin-top: 0;
+    }
+  }
   .end {
     display: flex;
     flex-direction: column;

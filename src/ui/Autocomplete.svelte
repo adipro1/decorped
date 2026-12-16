@@ -243,4 +243,16 @@
     cursor: default;
     overflow-wrap: anywhere;
   }
+  /* Side by side the box sits at the bottom of the screen, under the board: suggestions open upwards. */
+  @media (min-width: 1100px) {
+    :global(.split .board) ul {
+      top: auto;
+      bottom: calc(100% + 6px);
+    }
+  }
+  @media (min-width: 1100px) and (max-height: 820px) {
+    :global(.split) input {
+      height: 50px;
+    }
+  }
 </style>
