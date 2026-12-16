@@ -36,12 +36,15 @@ Every day, Decorped shows one short sentence copied word for word from a real co
    share a spoiler-free result with friends.
 
 It also has an archive of past days, stats and streaks, and light and dark themes. It works on
-phones and laptops.
+phones and laptops: on a laptop the quote and clue sit next to the hint board, so a whole puzzle
+fits on one screen without scrolling (a button switches back to one column).
 
 ## How we built it
 
 - **The game:** Svelte 5 and TypeScript (strict), built with Vite and hosted as static files on
-  GitHub Pages. No backend, no accounts. Progress is stored on the player's device.
+  GitHub Pages. No backend, no accounts, no cookies. Progress is stored on the player's device;
+  the site only sends anonymous counts (visits, answers, results) to GoatCounter, which a stats
+  dashboard on our test version reads back.
 - **Game logic as pure functions:** picking the puzzle of the day, the game's state machine,
   company comparison, search and scoring live apart from the UI and are covered by Vitest tests.
   CI runs type checks, linting, tests and a content check on every pull request.
@@ -97,6 +100,7 @@ svelte, typescript, vite, vitest, python, github-pages, github-actions
 
 - [ ] At least 7 puzzles verified, so https://decorped.com/ has today's puzzle (unverified ones
       stay on https://decorped.com/preview/ only).
-- [ ] Screenshots: use `docs/screenshots/` (taken from the public site on 15 December).
+- [ ] Screenshots: use `docs/screenshots/` (phones from 15 December, the laptop one from the
+      side-by-side layout on 16 December).
 - [ ] Demo video recorded (issue #22).
 - [ ] Every claim above still true.
